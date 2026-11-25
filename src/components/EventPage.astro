@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import type { Lang, Place, EventItem } from "../lib/types";
+import { LANGS } from "../lib/types";
 import { loadData, placeHasPage as hasPage } from "../lib/data";
 import { t, eventPath, placePath, placeName, formatDate, formatAge, formatPrice, hasLang, summary } from "../lib/i18n";
 interface Props { lang: Lang; event: EventItem; places: Place[] }
@@ -13,7 +14,7 @@ const where = [e.venue_name, e.address, place && placeName(lang, place)].filter(
 const age = formatAge(lang, e.age_min, e.age_max);
 const price = formatPrice(lang, e.price_chf, e.price_note);
 const text = summary(e, lang);
-const alternates = Object.fromEntries((["de", "fr"] as Lang[]).filter((l) => hasLang(e, l)).map((l) => [l, eventPath(l, e)]));
+const alternates = Object.fromEntries(LANGS.filter((l) => hasLang(e, l)).map((l) => [l, eventPath(l, e)]));
 const url = new URL(eventPath(lang, e), Astro.site).href;
 
 // Event-Schema nur mit belegten Feldern.
@@ -28,7 +29,7 @@ const jsonLd: Record<string, unknown> = {
   url,
   ...(text && { description: text }),
   ...(where && { location: { "@type": "Place", name: e.venue_name ?? (place && placeName(lang, place)),
-      address: { "@type": "PostalAddress", ...(e.address && { streetAddress: e.address }), ...(place && { addressLocality: placeName(lang, place) }), addressRegion: "FR", addressCountry: "CH" } } }),
+      address: { "@type": "PostalAddress", ...(e.address && { streetAddress: e.address }), ...(place && { addressLocality: placeName(lang, place) }), ...(place && { addressRegion: place.canton }), addressCountry: "CH" } } }),
   ...(e.organizer_name && { organizer: { "@type": "Organization", name: e.organizer_name } }),
   ...(e.price_chf != null && { offers: { "@type": "Offer", price: e.price_chf, priceCurrency: "CHF", url: e.registration_url ?? e.source_url } }),
   ...((e.age_min != null || e.age_max != null) && { typicalAgeRange: `${e.age_min ?? 0}-${e.age_max ?? ""}` }),

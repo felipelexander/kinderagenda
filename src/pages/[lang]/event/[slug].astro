@@ -1,0 +1,15 @@
+---
+import EventPage from "../../../components/EventPage.astro";
+import { loadData } from "../../../lib/data";
+import { hasLang } from "../../../lib/i18n";
+import { PREFIXED_LANGS, type Lang } from "../../../lib/types";
+export async function getStaticPaths() {
+  const { places, events } = await loadData();
+  return PREFIXED_LANGS.flatMap((lang) =>
+    events.filter((e) => hasLang(e, lang)).map((event) => ({ params: { lang, slug: event.slug }, props: { event, places } })),
+  );
+}
+const lang = Astro.params.lang as Lang;
+const { event, places } = Astro.props;
+---
+<EventPage lang={lang} event={event} places={places} />

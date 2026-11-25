@@ -1,6 +1,6 @@
 # kinderagenda
 
-Kinderkalender Schweiz. Pilot: Kanton Freiburg, Deutsch und Französisch.
+Kinderkalender für die ganze Schweiz auf Deutsch, Französisch, Italienisch und Englisch.
 Astro (statische Seiten) · Cloudflare Pages · eigenes Supabase-Projekt (nicht AccoHub).
 
 ## Ausprobieren
@@ -18,7 +18,7 @@ Ohne Zugangsdaten baut die Seite leer; ein Supabase-Fehler bricht den Build ab, 
 
 ## Regeln (aus jugendsprachferien.ch gelernt)
 
-- Sprache nur aus der URL: Deutsch ohne Präfix, Französisch unter `/fr`.
+- Sprache nur aus der URL: Deutsch ohne Präfix, sonst `/fr`, `/it`, `/en`.
 - Genau ein Canonical pro Seite (`src/layouts/Base.astro`); hreflang nur zwischen Versionen, die es wirklich gibt.
 - Eine Event-Seite gibt es in einer Sprache nur mit Text in dieser Sprache.
 - Eine Ortsseite erst ab `MIN_EVENTS_PER_PAGE` (Standard 3) Einträgen in der jeweiligen Sprache.
@@ -31,12 +31,12 @@ Ohne Zugangsdaten baut die Seite leer; ein Supabase-Fehler bricht den Build ab, 
     src/lib/        Typen, Sprache/Formatierung, Datenzugriff, Demo-Daten
     src/layouts/    Grundvorlage (Canonical, hreflang, Demo-Hinweis)
     src/components/ Startseite, Ortsseite, Event-Seite, Event-Liste
-    src/pages/      DE-Routen; fr/ dieselben Routen auf Französisch; sitemap.xml
-    supabase/       Schema mit RLS und Grunddaten (Orte FR, Kategorien)
+    src/pages/      DE-Routen; [lang]/ dieselben Routen für fr, it, en; sitemap.xml
+    supabase/       Schema mit RLS und Grunddaten (Kantonshauptorte + grosse Orte, Kategorien)
 
 ## Nächste Schritte
 
 1. Repository `felipelexander/kinderagenda` anlegen, Code hochladen.
 2. Supabase-Projekt anlegen, Migration ausführen.
-3. Erste Quellen für Freiburg erfassen; Edge Function zum Abholen (iCal zuerst) und AI-Auswertung.
+3. Erste Quellen erfassen (grosse, verlässliche zuerst, aus allen Sprachregionen); Edge Function zum Abholen (iCal zuerst) und AI-Auswertung.
 4. Prüfliste (Admin-Seite) für Einträge mit `status = 'review'`.

@@ -3,12 +3,13 @@ import Base from "../layouts/Base.astro";
 import EventList from "./EventList.astro";
 import type { Lang, Place, EventItem } from "../lib/types";
 import { t, placePath, placeName } from "../lib/i18n";
+import { LANGS } from "../lib/types";
 import { loadData, placeHasPage } from "../lib/data";
 interface Props { lang: Lang; place: Place; events: EventItem[]; places: Place[] }
 const { lang, place, events, places } = Astro.props;
 const n = placeName(lang, place);
 const all = (await loadData()).events;
-const alternates = Object.fromEntries((["de", "fr"] as Lang[]).filter((l) => placeHasPage(all, place.id, l)).map((l) => [l, placePath(l, place)]));
+const alternates = Object.fromEntries(LANGS.filter((l) => placeHasPage(all, place.id, l)).map((l) => [l, placePath(l, place)]));
 const T = t[lang];
 ---
 <Base lang={lang} title={T.placeTitle(n)} description={T.placeDesc(n)}

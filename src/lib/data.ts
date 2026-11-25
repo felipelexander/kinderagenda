@@ -25,10 +25,10 @@ async function fromSupabase(): Promise<Data> {
   const sb = createClient(url, key);
   const now = new Date().toISOString();
   const [p, c, e] = await Promise.all([
-    sb.from("places").select("id,name_de,name_fr,slug_de,slug_fr"),
-    sb.from("categories").select("key,name_de,name_fr"),
+    sb.from("places").select("id,canton,name_de,name_fr,name_it,name_en,slug_de,slug_fr,slug_it,slug_en"),
+    sb.from("categories").select("key,name_de,name_fr,name_it,name_en"),
     sb.from("events")
-      .select("id,slug,source_url,title,lang,summary_de,summary_fr,starts_at,ends_at,all_day,place_id,venue_name,address,age_min,age_max,price_chf,price_note,registration_url,organizer_name,event_categories(categories(key))")
+      .select("id,slug,source_url,title,lang,summary_de,summary_fr,summary_it,summary_en,starts_at,ends_at,all_day,place_id,venue_name,address,age_min,age_max,price_chf,price_note,registration_url,organizer_name,event_categories(categories(key))")
       .eq("status", "published")
       .or(`ends_at.gte.${now},and(ends_at.is.null,starts_at.gte.${now})`)
       .order("starts_at"),

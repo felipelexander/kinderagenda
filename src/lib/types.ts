@@ -1,28 +1,18 @@
-export type Lang = "de" | "fr";
-export const LANGS: Lang[] = ["de", "fr"];
+export const LANGS = ["de", "fr", "it", "en"] as const;
+export type Lang = (typeof LANGS)[number];
+export const PREFIXED_LANGS = LANGS.filter((l) => l !== "de"); // Deutsch ohne Präfix
 
-export interface Place {
-  id: string;
-  name_de: string;
-  name_fr: string;
-  slug_de: string;
-  slug_fr: string;
-}
+type PerLang<K extends string, V> = { [L in Lang as `${K}_${L}`]: V };
 
-export interface Category {
-  key: string;
-  name_de: string;
-  name_fr: string;
-}
+export type Place = { id: string; canton: string } & PerLang<"name", string> & PerLang<"slug", string>;
+export type Category = { key: string } & PerLang<"name", string>;
 
-export interface EventItem {
+export type EventItem = {
   id: string;
   slug: string;
   source_url: string;
   title: string;
-  lang: string;
-  summary_de: string | null;
-  summary_fr: string | null;
+  lang: Lang;
   starts_at: string;
   ends_at: string | null;
   all_day: boolean;
@@ -35,5 +25,5 @@ export interface EventItem {
   price_note: string | null;
   registration_url: string | null;
   organizer_name: string | null;
-  categories: string[]; // category keys
-}
+  categories: string[];
+} & PerLang<"summary", string | null>;

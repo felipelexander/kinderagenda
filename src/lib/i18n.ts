@@ -4,19 +4,18 @@ import type { Lang, Place, Category, EventItem } from "./types";
 export const prefix = (lang: Lang) => (lang === "de" ? "" : `/${lang}`);
 
 export const homePath = (lang: Lang) => prefix(lang) || "/";
-export const placePath = (lang: Lang, p: Place) => `${prefix(lang)}/${lang === "de" ? p.slug_de : p.slug_fr}`;
+export const placePath = (lang: Lang, p: Place) => `${prefix(lang)}/${p[`slug_${lang}`]}`;
 export const eventPath = (lang: Lang, e: EventItem) => `${prefix(lang)}/event/${e.slug}`;
 
-export const placeName = (lang: Lang, p: Place) => (lang === "de" ? p.name_de : p.name_fr);
-export const categoryName = (lang: Lang, c: Category) => (lang === "de" ? c.name_de : c.name_fr);
+export const placeName = (lang: Lang, p: Place) => p[`name_${lang}`];
+export const categoryName = (lang: Lang, c: Category) => c[`name_${lang}`];
 
 // Eine Event-Seite gibt es in einer Sprache nur, wenn es dort einen Text gibt.
-export const hasLang = (e: EventItem, lang: Lang) =>
-  e.lang === lang || (lang === "de" ? !!e.summary_de : !!e.summary_fr);
-export const summary = (e: EventItem, lang: Lang) => (lang === "de" ? e.summary_de : e.summary_fr);
+export const summary = (e: EventItem, lang: Lang) => e[`summary_${lang}`];
+export const hasLang = (e: EventItem, lang: Lang) => !!summary(e, lang);
 
 const TZ = "Europe/Zurich";
-const locale = (lang: Lang) => (lang === "de" ? "de-CH" : "fr-CH");
+export const locale = (lang: Lang) => `${lang}-CH`;
 
 export function formatDate(lang: Lang, iso: string, withTime: boolean) {
   return new Intl.DateTimeFormat(locale(lang), {
@@ -29,48 +28,72 @@ export function formatDate(lang: Lang, iso: string, withTime: boolean) {
 }
 
 export function formatAge(lang: Lang, min: number | null, max: number | null) {
-  const y = lang === "de" ? "Jahre" : "ans";
-  if (min != null && max != null) return `${min}–${max} ${y}`;
-  if (min != null) return lang === "de" ? `ab ${min} ${y}` : `dès ${min} ${y}`;
-  if (max != null) return lang === "de" ? `bis ${max} ${y}` : `jusqu'à ${max} ${y}`;
+  const T = t[lang];
+  if (min != null && max != null) return `${min}–${max} ${T.years}`;
+  if (min != null) return T.ageFrom(min);
+  if (max != null) return T.ageTo(max);
   return null; // unbekannt → nichts anzeigen
 }
 
 export function formatPrice(lang: Lang, chf: number | null, note: string | null) {
-  if (chf === 0) return lang === "de" ? "Gratis" : "Gratuit";
+  if (chf === 0) return t[lang].free;
   if (chf != null) return `CHF ${chf.toFixed(2).replace(/\.00$/, ".–")}`;
   return note; // unbekannt → nur ein Hinweis, falls vorhanden
 }
 
+export const LANG_LABEL: Record<Lang, string> = { de: "Deutsch", fr: "Français", it: "Italiano", en: "English" };
+
 export const t = {
   de: {
     siteName: "Kinderagenda",
-    homeTitle: "Kinderagenda – Ausflüge und Angebote für Kinder im Kanton Freiburg",
-    homeDesc: "Kurse, Workshops, Museen, Theater und Märkte für Kinder und Familien im Kanton Freiburg, laufend aktualisiert.",
-    upcoming: "Nächste Angebote",
-    places: "Orte",
-    none: "Zurzeit sind keine Angebote eingetragen.",
+    tagline: "Ausflüge und Angebote für Kinder in der ganzen Schweiz",
+    homeDesc: "Kurse, Workshops, Museen, Theater und Märkte für Kinder und Familien in der ganzen Schweiz, laufend aktualisiert.",
+    upcoming: "Nächste Angebote", places: "Orte", none: "Zurzeit sind keine Angebote eingetragen.",
     placeTitle: (n: string) => `Kinder-Aktivitäten in ${n} – Kinderagenda`,
     placeDesc: (n: string) => `Angebote für Kinder und Familien in ${n}: Workshops, Museen, Sport, Theater und mehr.`,
     placeH1: (n: string) => `Mit Kindern in ${n}`,
     when: "Wann", where: "Wo", age: "Alter", price: "Preis",
     register: "Zur Anmeldung", source: "Quelle", allIn: "Alle Angebote in",
+    years: "Jahre", ageFrom: (n: number) => `ab ${n} Jahren`, ageTo: (n: number) => `bis ${n} Jahre`, free: "Gratis",
     demo: "Vorschau mit erfundenen Beispieldaten – nicht öffentlich.",
-    otherLang: "Français",
   },
   fr: {
     siteName: "Kinderagenda",
-    homeTitle: "Kinderagenda – sorties et activités pour enfants dans le canton de Fribourg",
-    homeDesc: "Cours, ateliers, musées, théâtre et marchés pour enfants et familles dans le canton de Fribourg, mis à jour en continu.",
-    upcoming: "Prochaines activités",
-    places: "Lieux",
-    none: "Aucune activité n'est inscrite pour le moment.",
+    tagline: "Sorties et activités pour enfants dans toute la Suisse",
+    homeDesc: "Cours, ateliers, musées, théâtre et marchés pour enfants et familles dans toute la Suisse, mis à jour en continu.",
+    upcoming: "Prochaines activités", places: "Lieux", none: "Aucune activité n'est inscrite pour le moment.",
     placeTitle: (n: string) => `Activités pour enfants à ${n} – Kinderagenda`,
     placeDesc: (n: string) => `Activités pour enfants et familles à ${n} : ateliers, musées, sport, théâtre et plus.`,
     placeH1: (n: string) => `Avec des enfants à ${n}`,
     when: "Quand", where: "Où", age: "Âge", price: "Prix",
     register: "S'inscrire", source: "Source", allIn: "Toutes les activités à",
+    years: "ans", ageFrom: (n: number) => `dès ${n} ans`, ageTo: (n: number) => `jusqu'à ${n} ans`, free: "Gratuit",
     demo: "Aperçu avec des données d'exemple inventées – non public.",
-    otherLang: "Deutsch",
   },
-} as const;
+  it: {
+    siteName: "Kinderagenda",
+    tagline: "Gite e attività per bambini in tutta la Svizzera",
+    homeDesc: "Corsi, laboratori, musei, teatro e mercati per bambini e famiglie in tutta la Svizzera, aggiornati di continuo.",
+    upcoming: "Prossime attività", places: "Luoghi", none: "Al momento non ci sono attività.",
+    placeTitle: (n: string) => `Attività per bambini a ${n} – Kinderagenda`,
+    placeDesc: (n: string) => `Attività per bambini e famiglie a ${n}: laboratori, musei, sport, teatro e altro.`,
+    placeH1: (n: string) => `Con i bambini a ${n}`,
+    when: "Quando", where: "Dove", age: "Età", price: "Prezzo",
+    register: "Iscrizione", source: "Fonte", allIn: "Tutte le attività a",
+    years: "anni", ageFrom: (n: number) => `da ${n} anni`, ageTo: (n: number) => `fino a ${n} anni`, free: "Gratuito",
+    demo: "Anteprima con dati di esempio inventati – non pubblica.",
+  },
+  en: {
+    siteName: "Kinderagenda",
+    tagline: "Days out and activities for kids across Switzerland",
+    homeDesc: "Courses, workshops, museums, theatre and markets for children and families across Switzerland, updated continuously.",
+    upcoming: "Coming up", places: "Places", none: "No activities listed at the moment.",
+    placeTitle: (n: string) => `Things to do with kids in ${n} – Kinderagenda`,
+    placeDesc: (n: string) => `Activities for children and families in ${n}: workshops, museums, sport, theatre and more.`,
+    placeH1: (n: string) => `With kids in ${n}`,
+    when: "When", where: "Where", age: "Age", price: "Price",
+    register: "Register", source: "Source", allIn: "All activities in",
+    years: "years", ageFrom: (n: number) => `${n}+ years`, ageTo: (n: number) => `up to ${n} years`, free: "Free",
+    demo: "Preview with made-up sample data – not public.",
+  },
+} satisfies Record<Lang, unknown>;

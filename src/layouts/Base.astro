@@ -1,6 +1,6 @@
 ---
 import type { Lang } from "../lib/types";
-import { t } from "../lib/i18n";
+import { t, LANG_LABEL, homePath } from "../lib/i18n";
 import { IS_DEMO } from "../lib/data";
 
 interface Props {
@@ -16,10 +16,9 @@ const site = Astro.site!;
 const abs = (p: string) => new URL(p, site).href;
 const canonical = abs(alternates[lang]!); // genau ein Canonical, immer die eigene URL
 const langs = Object.entries(alternates) as [Lang, string][];
-const other = lang === "de" ? "fr" : "de";
 ---
 <!doctype html>
-<html lang={lang === "de" ? "de-CH" : "fr-CH"}>
+<html lang={`${lang}-CH`}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -32,7 +31,7 @@ const other = lang === "de" ? "fr" : "de";
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:locale" content={lang === "de" ? "de_CH" : "fr_CH"} />
+    <meta property="og:locale" content={`${lang}_CH`} />
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     <style is:global>
       :root { --bg:#fffdf8; --fg:#1f2328; --muted:#5b6470; --accent:#c2410c; --card:#ffffff; --line:#e8e2d6; }
@@ -43,6 +42,7 @@ const other = lang === "de" ? "fr" : "de";
       .wrap { max-width: 880px; margin: 0 auto; padding: 0 16px; }
       header.top { border-bottom:1px solid var(--line); padding:12px 0; }
       header.top .wrap { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+      .langs { display:flex; gap:12px; flex-wrap:wrap; font-size:.95rem; }
       .brand { font-weight:700; font-size:1.15rem; color:var(--fg); text-decoration:none; }
       .demo { background:#fde68a; color:#422006; padding:8px 16px; text-align:center; font-size:.9rem; }
       main { padding: 24px 0 48px; }
@@ -62,8 +62,8 @@ const other = lang === "de" ? "fr" : "de";
     {IS_DEMO && <div class="demo">{t[lang].demo}</div>}
     <header class="top">
       <div class="wrap">
-        <a class="brand" href={lang === "de" ? "/" : "/fr"}>{t[lang].siteName}</a>
-        {alternates[other] && <a href={alternates[other]} hreflang={other} lang={other}>{t[lang].otherLang}</a>}
+        <a class="brand" href={homePath(lang)}>{t[lang].siteName}</a>
+        <nav class="langs">{langs.filter(([l]) => l !== lang).map(([l, p]) => <a href={p} hreflang={l} lang={l}>{LANG_LABEL[l]}</a>)}</nav>
       </div>
     </header>
     <main class="wrap"><slot /></main>

@@ -3,6 +3,7 @@ import Base from "../layouts/Base.astro";
 import EventList from "./EventList.astro";
 import type { Lang } from "../lib/types";
 import { t, homePath, placePath, placeName } from "../lib/i18n";
+import { LANGS } from "../lib/types";
 import { loadData, placeHasPage } from "../lib/data";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -10,8 +11,8 @@ const { places, events } = await loadData();
 const T = t[lang];
 const placesWithPage = places.filter((p) => placeHasPage(events, p.id, lang));
 ---
-<Base lang={lang} title={T.homeTitle} description={T.homeDesc} alternates={{ de: homePath("de"), fr: homePath("fr") }}>
-  <h1>{T.homeTitle.split(" – ")[1]}</h1>
+<Base lang={lang} title={`${T.siteName} – ${T.tagline}`} description={T.homeDesc} alternates={Object.fromEntries(LANGS.map((l) => [l, homePath(l)]))}>
+  <h1>{T.tagline}</h1>
   <p class="muted">{T.homeDesc}</p>
   {placesWithPage.length > 0 && (
     <>
@@ -20,5 +21,5 @@ const placesWithPage = places.filter((p) => placeHasPage(events, p.id, lang));
     </>
   )}
   <h2>{T.upcoming}</h2>
-  {events.length ? <EventList lang={lang} events={events.slice(0, 30)} places={places} /> : <p>{T.none}</p>}
+  {events.some((e) => e[`summary_${lang}`]) ? <EventList lang={lang} events={events.slice(0, 30)} places={places} /> : <p>{T.none}</p>}
 </Base>

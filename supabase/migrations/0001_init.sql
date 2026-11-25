@@ -1,4 +1,4 @@
--- kinderagenda: Grundschema für den Pilot im Kanton Freiburg.
+-- kinderagenda: Grundschema, ganze Schweiz, Sprachen de/fr/it/en.
 -- Eigenes Supabase-Projekt, nicht die AccoHub-Datenbank.
 -- Grundsatz: ein unbekannter Wert bleibt NULL, nie 0 oder geraten.
 
@@ -7,11 +7,15 @@ create extension if not exists pgcrypto;
 -- Orte (Gemeinden/Städte) mit Namen und URL-Slug pro Sprache
 create table places (
   id          uuid primary key default gen_random_uuid(),
-  canton      text not null,                 -- 'FR'
+  canton      text not null check (canton ~ '^[A-Z]{2}$'),  -- 'FR'
   name_de     text not null,
   name_fr     text not null,
+  name_it     text not null,
+  name_en     text not null,
   slug_de     text not null unique,          -- /freiburg
   slug_fr     text not null unique,          -- /fr/fribourg
+  slug_it     text not null unique,          -- /it/friburgo
+  slug_en     text not null unique,          -- /en/fribourg
   created_at  timestamptz not null default now()
 );
 
@@ -20,7 +24,9 @@ create table categories (
   id       uuid primary key default gen_random_uuid(),
   key      text not null unique,             -- 'museum'
   name_de  text not null,
-  name_fr  text not null
+  name_fr  text not null,
+  name_it  text not null,
+  name_en  text not null
 );
 
 -- Quellen, aus denen Events kommen
@@ -52,8 +58,10 @@ create table events (
   dedupe_key       text unique,                      -- gleiches Event aus zwei Quellen → ein Eintrag
   title            text not null,                    -- Originaltitel
   lang             text not null check (lang in ('de', 'fr', 'it', 'en')),
-  summary_de       text,                             -- eigene Kurzbeschreibung, keine Kopie
-  summary_fr       text,
+  summary_de       text,                             -- eigene Kurzbeschreibung, keine Kopie;
+  summary_fr       text,                             -- ohne Text in einer Sprache gibt es dort keine Seite
+  summary_it       text,
+  summary_en       text,
   starts_at        timestamptz not null,
   ends_at          timestamptz,
   all_day          boolean not null default false,
@@ -99,19 +107,47 @@ create policy "public read categories of published events" on event_categories
   using (exists (select 1 from events e where e.id = event_id and e.status = 'published'));
 -- sources: keine Policy → für anon unsichtbar.
 
--- Grunddaten Pilot Kanton Freiburg
-insert into places (canton, name_de, name_fr, slug_de, slug_fr) values
-  ('FR', 'Freiburg',    'Fribourg',    'freiburg',    'fribourg'),
-  ('FR', 'Murten',      'Morat',       'murten',      'morat'),
-  ('FR', 'Bulle',       'Bulle',       'bulle',       'bulle'),
-  ('FR', 'Düdingen',    'Guin',        'duedingen',   'guin'),
-  ('FR', 'Estavayer',   'Estavayer',   'estavayer',   'estavayer');
+-- Grunddaten: Kantonshauptorte und einige grosse Orte. Weitere Orte kommen mit den Quellen dazu.
+insert into places (canton, name_de, name_fr, name_it, name_en, slug_de, slug_fr, slug_it, slug_en) values
+  ('ZH', 'Zürich', 'Zurich', 'Zurigo', 'Zurich', 'zuerich', 'zurich', 'zurigo', 'zurich'),
+  ('BE', 'Bern', 'Berne', 'Berna', 'Bern', 'bern', 'berne', 'berna', 'bern'),
+  ('LU', 'Luzern', 'Lucerne', 'Lucerna', 'Lucerne', 'luzern', 'lucerne', 'lucerna', 'lucerne'),
+  ('UR', 'Altdorf', 'Altdorf', 'Altdorf', 'Altdorf', 'altdorf', 'altdorf', 'altdorf', 'altdorf'),
+  ('SZ', 'Schwyz', 'Schwytz', 'Svitto', 'Schwyz', 'schwyz', 'schwytz', 'svitto', 'schwyz'),
+  ('OW', 'Sarnen', 'Sarnen', 'Sarnen', 'Sarnen', 'sarnen', 'sarnen', 'sarnen', 'sarnen'),
+  ('NW', 'Stans', 'Stans', 'Stans', 'Stans', 'stans', 'stans', 'stans', 'stans'),
+  ('GL', 'Glarus', 'Glaris', 'Glarona', 'Glarus', 'glarus', 'glaris', 'glarona', 'glarus'),
+  ('ZG', 'Zug', 'Zoug', 'Zugo', 'Zug', 'zug', 'zoug', 'zugo', 'zug'),
+  ('FR', 'Freiburg', 'Fribourg', 'Friburgo', 'Fribourg', 'freiburg', 'fribourg', 'friburgo', 'fribourg'),
+  ('SO', 'Solothurn', 'Soleure', 'Soletta', 'Solothurn', 'solothurn', 'soleure', 'soletta', 'solothurn'),
+  ('BS', 'Basel', 'Bâle', 'Basilea', 'Basel', 'basel', 'bale', 'basilea', 'basel'),
+  ('BL', 'Liestal', 'Liestal', 'Liestal', 'Liestal', 'liestal', 'liestal', 'liestal', 'liestal'),
+  ('SH', 'Schaffhausen', 'Schaffhouse', 'Sciaffusa', 'Schaffhausen', 'schaffhausen', 'schaffhouse', 'sciaffusa', 'schaffhausen'),
+  ('AR', 'Herisau', 'Herisau', 'Herisau', 'Herisau', 'herisau', 'herisau', 'herisau', 'herisau'),
+  ('AI', 'Appenzell', 'Appenzell', 'Appenzello', 'Appenzell', 'appenzell', 'appenzell', 'appenzello', 'appenzell'),
+  ('SG', 'St. Gallen', 'Saint-Gall', 'San Gallo', 'St. Gallen', 'st-gallen', 'saint-gall', 'san-gallo', 'st-gallen'),
+  ('GR', 'Chur', 'Coire', 'Coira', 'Chur', 'chur', 'coire', 'coira', 'chur'),
+  ('AG', 'Aarau', 'Aarau', 'Aarau', 'Aarau', 'aarau', 'aarau', 'aarau', 'aarau'),
+  ('TG', 'Frauenfeld', 'Frauenfeld', 'Frauenfeld', 'Frauenfeld', 'frauenfeld', 'frauenfeld', 'frauenfeld', 'frauenfeld'),
+  ('TI', 'Bellinzona', 'Bellinzone', 'Bellinzona', 'Bellinzona', 'bellinzona', 'bellinzone', 'bellinzona', 'bellinzona'),
+  ('VD', 'Lausanne', 'Lausanne', 'Losanna', 'Lausanne', 'lausanne', 'lausanne', 'losanna', 'lausanne'),
+  ('VS', 'Sitten', 'Sion', 'Sion', 'Sion', 'sitten', 'sion', 'sion', 'sion'),
+  ('NE', 'Neuenburg', 'Neuchâtel', 'Neuchâtel', 'Neuchâtel', 'neuenburg', 'neuchatel', 'neuchatel', 'neuchatel'),
+  ('GE', 'Genf', 'Genève', 'Ginevra', 'Geneva', 'genf', 'geneve', 'ginevra', 'geneva'),
+  ('JU', 'Delsberg', 'Delémont', 'Delémont', 'Delémont', 'delsberg', 'delemont', 'delemont', 'delemont'),
+  ('ZH', 'Winterthur', 'Winterthour', 'Winterthur', 'Winterthur', 'winterthur', 'winterthour', 'winterthur', 'winterthur'),
+  ('TI', 'Lugano', 'Lugano', 'Lugano', 'Lugano', 'lugano', 'lugano', 'lugano', 'lugano'),
+  ('BE', 'Biel', 'Bienne', 'Bienne', 'Biel/Bienne', 'biel', 'bienne', 'bienne', 'biel-bienne'),
+  ('FR', 'Murten', 'Morat', 'Morat', 'Murten', 'murten', 'morat', 'morat', 'murten'),
+  ('FR', 'Bulle', 'Bulle', 'Bulle', 'Bulle', 'bulle', 'bulle', 'bulle', 'bulle'),
+  ('FR', 'Düdingen', 'Guin', 'Guin', 'Düdingen', 'duedingen', 'guin', 'guin', 'duedingen'),
+  ('FR', 'Estavayer', 'Estavayer', 'Estavayer', 'Estavayer', 'estavayer', 'estavayer', 'estavayer', 'estavayer');
 
-insert into categories (key, name_de, name_fr) values
-  ('museum',     'Museum',      'Musée'),
-  ('workshop',   'Workshop',    'Atelier'),
-  ('sport',      'Sport',       'Sport'),
-  ('theater',    'Theater',     'Théâtre'),
-  ('markt',      'Markt',       'Marché'),
-  ('ferienpass', 'Ferienpass',  'Passeport vacances'),
-  ('sprachcamp', 'Sprachcamp',  'Camp linguistique');
+insert into categories (key, name_de, name_fr, name_it, name_en) values
+  ('museum',     'Museum',      'Musée',              'Museo',               'Museum'),
+  ('workshop',   'Workshop',    'Atelier',            'Laboratorio',         'Workshop'),
+  ('sport',      'Sport',       'Sport',              'Sport',               'Sport'),
+  ('theater',    'Theater',     'Théâtre',            'Teatro',              'Theatre'),
+  ('markt',      'Markt',       'Marché',             'Mercato',             'Market'),
+  ('ferienpass', 'Ferienpass',  'Passeport vacances', 'Passaporto vacanze',  'Holiday pass'),
+  ('sprachcamp', 'Sprachcamp',  'Camp linguistique',  'Campo linguistico',   'Language camp');

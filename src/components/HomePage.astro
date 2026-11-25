@@ -1,0 +1,24 @@
+---
+import Base from "../layouts/Base.astro";
+import EventList from "./EventList.astro";
+import type { Lang } from "../lib/types";
+import { t, homePath, placePath, placeName } from "../lib/i18n";
+import { loadData, placeHasPage } from "../lib/data";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const { places, events } = await loadData();
+const T = t[lang];
+const placesWithPage = places.filter((p) => placeHasPage(events, p.id, lang));
+---
+<Base lang={lang} title={T.homeTitle} description={T.homeDesc} alternates={{ de: homePath("de"), fr: homePath("fr") }}>
+  <h1>{T.homeTitle.split(" – ")[1]}</h1>
+  <p class="muted">{T.homeDesc}</p>
+  {placesWithPage.length > 0 && (
+    <>
+      <h2>{T.places}</h2>
+      <p>{placesWithPage.map((p, i) => <>{i > 0 && " · "}<a href={placePath(lang, p)}>{placeName(lang, p)}</a></>)}</p>
+    </>
+  )}
+  <h2>{T.upcoming}</h2>
+  {events.length ? <EventList lang={lang} events={events.slice(0, 30)} places={places} /> : <p>{T.none}</p>}
+</Base>

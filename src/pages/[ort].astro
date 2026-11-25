@@ -1,0 +1,13 @@
+---
+import PlacePage from "../components/PlacePage.astro";
+import { loadData, eventsAt, MIN_EVENTS_PER_PAGE } from "../lib/data";
+export async function getStaticPaths() {
+  const { places, events } = await loadData();
+  return places
+    .map((place) => ({ place, list: eventsAt(events, place.id, "de") }))
+    .filter(({ list }) => list.length >= MIN_EVENTS_PER_PAGE)
+    .map(({ place, list }) => ({ params: { ort: place.slug_de }, props: { place, events: list, places } }));
+}
+const { place, events, places } = Astro.props;
+---
+<PlacePage lang="de" place={place} events={events} places={places} />

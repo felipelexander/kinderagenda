@@ -1,0 +1,72 @@
+---
+import type { Lang } from "../lib/types";
+import { t } from "../lib/i18n";
+import { IS_DEMO } from "../lib/data";
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  // Pfade der echten Sprachversionen dieser Seite; die eigene muss dabei sein.
+  alternates: Partial<Record<Lang, string>>;
+  jsonLd?: object;
+}
+const { lang, title, description, alternates, jsonLd } = Astro.props;
+const site = Astro.site!;
+const abs = (p: string) => new URL(p, site).href;
+const canonical = abs(alternates[lang]!); // genau ein Canonical, immer die eigene URL
+const langs = Object.entries(alternates) as [Lang, string][];
+const other = lang === "de" ? "fr" : "de";
+---
+<!doctype html>
+<html lang={lang === "de" ? "de-CH" : "fr-CH"}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {langs.length > 1 && langs.map(([l, p]) => <link rel="alternate" hreflang={`${l}-CH`} href={abs(p)} />)}
+    {langs.length > 1 && alternates.de && <link rel="alternate" hreflang="x-default" href={abs(alternates.de)} />}
+    {IS_DEMO && <meta name="robots" content="noindex, nofollow" />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={lang === "de" ? "de_CH" : "fr_CH"} />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    <style is:global>
+      :root { --bg:#fffdf8; --fg:#1f2328; --muted:#5b6470; --accent:#c2410c; --card:#ffffff; --line:#e8e2d6; }
+      @media (prefers-color-scheme: dark) { :root { --bg:#16181c; --fg:#e8e6e3; --muted:#a0a7b0; --accent:#fb923c; --card:#1e2126; --line:#2e3238; } }
+      * { box-sizing: border-box; }
+      body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+      a { color: var(--accent); }
+      .wrap { max-width: 880px; margin: 0 auto; padding: 0 16px; }
+      header.top { border-bottom:1px solid var(--line); padding:12px 0; }
+      header.top .wrap { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+      .brand { font-weight:700; font-size:1.15rem; color:var(--fg); text-decoration:none; }
+      .demo { background:#fde68a; color:#422006; padding:8px 16px; text-align:center; font-size:.9rem; }
+      main { padding: 24px 0 48px; }
+      h1 { font-size: clamp(1.5rem, 4vw, 2.1rem); line-height:1.2; margin:.2em 0 .6em; }
+      .muted { color: var(--muted); }
+      ul.events { list-style:none; padding:0; display:grid; gap:12px; }
+      ul.events li { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+      ul.events a.title { font-weight:600; text-decoration:none; color:var(--fg); }
+      .meta { font-size:.9rem; color:var(--muted); }
+      dl.facts { display:grid; grid-template-columns:auto 1fr; gap:6px 16px; }
+      dl.facts dt { color:var(--muted); }
+      dl.facts dd { margin:0; }
+      footer { border-top:1px solid var(--line); padding:16px 0; font-size:.85rem; color:var(--muted); }
+    </style>
+  </head>
+  <body>
+    {IS_DEMO && <div class="demo">{t[lang].demo}</div>}
+    <header class="top">
+      <div class="wrap">
+        <a class="brand" href={lang === "de" ? "/" : "/fr"}>{t[lang].siteName}</a>
+        {alternates[other] && <a href={alternates[other]} hreflang={other} lang={other}>{t[lang].otherLang}</a>}
+      </div>
+    </header>
+    <main class="wrap"><slot /></main>
+    <footer><div class="wrap">kinderagenda.ch</div></footer>
+  </body>
+</html>

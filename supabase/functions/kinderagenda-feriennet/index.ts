@@ -304,9 +304,9 @@ async function markFetched(db: any, src: Source, r: any, err: string | null) {
 const THEMES = ["sport", "workshop", "natur", "technik", "kochen", "musik", "theater", "museum", "ausflug", "markt", "sprachcamp"];
 
 async function classify(db: any, client: Anthropic, sourceId: string, catId: Map<string, string>, r: any) {
-  const { data } = await db.from("events").select("id,title,summary_de,event_categories(category_id)")
-    .eq("source_id", sourceId).not("summary_de", "is", null);
-  const todo = (data ?? []).filter((e: any) => !(e.event_categories ?? []).length);
+  const { data } = await db.from("events").select("id,title,summary_de")
+    .eq("source_id", sourceId).not("summary_de", "is", null).is("themes_classified_at", null);
+  const todo = data ?? [];
   if (!todo.length) return;
   const schema = {
     type: "object", additionalProperties: false, required: ["items"],
@@ -341,7 +341,9 @@ to a company, farm or institution; markt = market; sprachcamp = language camp. U
     if (links.length) {
       const { error } = await db.from("event_categories").upsert(links, { onConflict: "event_id,category_id", ignoreDuplicates: true });
       if (error) throw new Error(error.message);
-      r.classified = (r.classified ?? 0) + batch.length;
     }
+    const done = items.map((it) => batch[Number(it.id)]?.id).filter(Boolean);
+    if (done.length) await db.from("events").update({ themes_classified_at: new Date().toISOString() }).in("id", done);
+    r.classified = (r.classified ?? 0) + done.length;
   }
 }

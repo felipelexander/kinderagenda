@@ -1,25 +1,219 @@
 ---
 import Base from "../layouts/Base.astro";
-import EventList from "./EventList.astro";
+import EventCard from "./EventCard.astro";
 import type { Lang } from "../lib/types";
-import { t, homePath, placePath, placeName } from "../lib/i18n";
 import { LANGS } from "../lib/types";
+import { t, homePath, hasLang, dateParts, cantonName, categoryName, placePath, placeName } from "../lib/i18n";
 import { loadData, placeHasPage } from "../lib/data";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const { places, events } = await loadData();
 const T = t[lang];
-const placesWithPage = places.filter((p) => placeHasPage(events, p.id, lang));
+const { places, categories, events: all } = await loadData();
+const events = all.filter((e) => hasLang(e, lang));
+
+// Filter-Optionen nur aus vorhandenen Daten
+const cantons = [...new Set(events.map((e) => e.canton).filter(Boolean) as string[])]
+  .sort((a, b) => cantonName(lang, a).localeCompare(cantonName(lang, b), lang));
+const localities = [...new Map(events.filter((e) => e.locality).map((e) => [`${e.canton}|${e.locality}`, { canton: e.canton ?? "", name: e.locality! }])).values()]
+  .sort((a, b) => a.name.localeCompare(b.name, lang));
+const months = new Map<string, { label: string; events: typeof events }>();
+for (const e of events) {
+  const dp = dateParts(lang, e.starts_at);
+  if (!months.has(dp.monthKey)) months.set(dp.monthKey, { label: dp.monthLabel, events: [] });
+  months.get(dp.monthKey)!.events.push(e);
+}
+const usedCats = new Set(events.flatMap((e) => e.categories));
+const topics = categories.filter((c) => usedCats.has(c.key) && c.key !== "ferienpass");
+const ages = Array.from({ length: 17 }, (_, i) => i);
+const placesWithPage = places.filter((p) => placeHasPage(all, p.id, lang));
+const alternates = Object.fromEntries(LANGS.map((l) => [l, homePath(l)]));
+const next = events[0];
 ---
-<Base lang={lang} title={`${T.siteName} – ${T.tagline}`} description={T.homeDesc} alternates={Object.fromEntries(LANGS.map((l) => [l, homePath(l)]))}>
-  <h1>{T.tagline}</h1>
-  <p class="muted">{T.homeDesc}</p>
-  {placesWithPage.length > 0 && (
-    <>
-      <h2>{T.places}</h2>
-      <p>{placesWithPage.map((p, i) => <>{i > 0 && " · "}<a href={placePath(lang, p)}>{placeName(lang, p)}</a></>)}</p>
-    </>
-  )}
-  <h2>{T.upcoming}</h2>
-  {events.some((e) => e[`summary_${lang}`]) ? <EventList lang={lang} events={events.slice(0, 30)} places={places} /> : <p>{T.none}</p>}
+<Base lang={lang} title={`${T.siteName} – ${T.tagline}`} description={T.homeDesc} alternates={alternates}>
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow">{T.tagline}</p>
+        <h1>{T.heroTitle}</h1>
+        <p class="lead">{T.heroLead}</p>
+        {events.length > 0 && <p class="stats">{T.stats(events.length, cantons.length)}</p>}
+      </div>
+      {next && <div class="hero-ticket"><p class="next-label">{T.next}</p><EventCard lang={lang} e={next} categories={categories} /></div>}
+    </div>
+  </section>
+
+  <div class="wrap layout">
+    <details class="filters" open>
+      <summary><span>{T.filters}</span><span class="active-count" data-active hidden></span></summary>
+      <form id="f" class="filter-form" autocomplete="off">
+        <label class="field"><span>{T.fCanton}</span>
+          <select id="f-canton" name="canton">
+            <option value="">{T.allCantons}</option>
+            {cantons.map((c) => <option value={c}>{cantonName(lang, c)}</option>)}
+          </select>
+        </label>
+        <label class="field"><span>{T.fPlace}</span>
+          <select id="f-loc" name="loc">
+            <option value="">{T.allPlaces}</option>
+            {localities.map((l) => <option value={l.name} data-canton={l.canton}>{l.name}</option>)}
+          </select>
+        </label>
+        <label class="field"><span>{T.fAge}</span>
+          <select id="f-age" name="age">
+            <option value="">{T.anyAge}</option>
+            {ages.map((a) => <option value={a}>{T.ageN(a)}</option>)}
+          </select>
+        </label>
+        <fieldset class="field"><legend>{T.fWhen}</legend>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="month" value="" checked /><span>{T.all}</span></label>
+            {[...months].map(([k, m]) => <label class="chip"><input type="radio" name="month" value={k} /><span>{m.label}</span></label>)}
+          </div>
+        </fieldset>
+        {topics.length > 0 && (
+          <fieldset class="field"><legend>{T.fTopic}</legend>
+            <div class="chips">
+              {topics.map((c) => <label class="chip"><input type="checkbox" name="cat" value={c.key} /><span>{categoryName(lang, c)}</span></label>)}
+            </div>
+          </fieldset>
+        )}
+        <fieldset class="field"><legend>{T.fPrice}</legend>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="price" value="" checked /><span>{T.priceAny}</span></label>
+            <label class="chip"><input type="radio" name="price" value="0" /><span>{T.priceFree}</span></label>
+            <label class="chip"><input type="radio" name="price" value="20" /><span>{T.priceUpTo(20)}</span></label>
+            <label class="chip"><input type="radio" name="price" value="50" /><span>{T.priceUpTo(50)}</span></label>
+          </div>
+        </fieldset>
+        <button type="reset" class="reset">{T.reset}</button>
+      </form>
+    </details>
+
+    <div class="results">
+      <p class="count" aria-live="polite"><strong data-count>{T.results(events.length)}</strong></p>
+      {events.length === 0 && <p class="empty">{T.none}</p>}
+      <p class="empty" data-empty hidden>{T.noResults}</p>
+      {[...months].map(([k, m]) => (
+        <section class="month" data-month-section={k}>
+          <h2>{m.label}</h2>
+          <div class="grid">
+            {m.events.map((e) => <EventCard lang={lang} e={e} categories={categories} />)}
+          </div>
+        </section>
+      ))}
+      {placesWithPage.length > 0 && (
+        <nav class="places"><h2>{T.places}</h2>
+          <p>{placesWithPage.map((p) => <a href={placePath(lang, p)}>{placeName(lang, p)}</a>)}</p>
+        </nav>
+      )}
+    </div>
+  </div>
+
+  <script is:inline define:vars={{ one: T.results(1), many: T.results(2) }}>
+    (() => {
+      const form = document.getElementById("f");
+      if (!form) return;
+      const cards = [...document.querySelectorAll(".results .ticket")];
+      const sections = [...document.querySelectorAll("[data-month-section]")];
+      const countEl = document.querySelector("[data-count]");
+      const emptyEl = document.querySelector("[data-empty]");
+      const activeEl = document.querySelector("[data-active]");
+      const loc = document.getElementById("f-loc");
+      const fmt = (n) => (n === 1 ? one : many.replace(/\d+/, String(n)));
+      const details = document.querySelector("details.filters");
+      if (details && window.matchMedia("(max-width: 899px)").matches) details.open = false;
+
+      function apply() {
+        const fd = new FormData(form);
+        const canton = fd.get("canton") || "", age = fd.get("age") || "";
+        const month = fd.get("month") || "", price = fd.get("price") || "", cats = fd.getAll("cat");
+        for (const o of loc.options) if (o.value) o.hidden = !!canton && o.dataset.canton !== canton;
+        if (loc.value && loc.selectedOptions[0] && loc.selectedOptions[0].hidden) loc.value = "";
+        const a = age === "" ? null : Number(age);
+        let n = 0;
+        for (const c of cards) {
+          const d = c.dataset;
+          const ok = (!canton || d.canton === canton) && (!loc.value || d.loc === loc.value)
+            && (!month || d.month === month)
+            && (a == null || ((d.amin === "" || Number(d.amin) <= a) && (d.amax === "" || Number(d.amax) >= a)))
+            && (price === "" || (d.price !== "" && Number(d.price) <= Number(price)))
+            && (!cats.length || cats.some((k) => d.cats.split(" ").includes(k)));
+          c.hidden = !ok; if (ok) n++;
+        }
+        for (const s of sections) s.hidden = !s.querySelector(".ticket:not([hidden])");
+        countEl.textContent = fmt(n);
+        emptyEl.hidden = n !== 0 || !cards.length;
+        const active = [canton, loc.value, age, month, price].filter((v) => v !== "").length + cats.length;
+        activeEl.hidden = !active; activeEl.textContent = String(active);
+        try {
+          const q = new URLSearchParams();
+          for (const [k, v] of [["kanton", canton], ["ort", loc.value], ["alter", age], ["monat", month], ["preis", price]]) if (v !== "") q.set(k, v);
+          cats.forEach((c) => q.append("thema", c));
+          history.replaceState(null, "", q.toString() ? "?" + q : location.pathname);
+        } catch (e) {}
+      }
+      // Zustand aus der Adresse übernehmen (teilbare Links)
+      try {
+        const q = new URLSearchParams(location.search);
+        const set = (name, v) => { const el = form.elements[name]; if (el && v != null) el.value = v; };
+        set("canton", q.get("kanton")); set("loc", q.get("ort")); set("age", q.get("alter"));
+        if (q.get("monat")) set("month", q.get("monat"));
+        if (q.get("preis")) set("price", q.get("preis"));
+        for (const c of q.getAll("thema")) { const el = form.querySelector('input[name=cat][value="' + c + '"]'); if (el) el.checked = true; }
+      } catch (e) {}
+      form.addEventListener("change", apply);
+      form.addEventListener("reset", () => setTimeout(apply));
+      apply();
+    })();
+  </script>
+
+  <style>
+    .hero { background: var(--sun); color: var(--sun-ink); }
+    .hero-inner { padding-block: clamp(24px, 5vw, 52px) clamp(28px, 5vw, 48px); display: grid; gap: 12px; }
+    .hero-copy { display: grid; gap: 12px; min-width: 0; }
+    .hero-ticket { display: none; }
+    @media (min-width: 900px) {
+      .hero-inner { grid-template-columns: minmax(0, 1fr) 380px; column-gap: 56px; align-items: center; }
+      .hero-ticket { display: grid; gap: 10px; transform: rotate(-3deg); }
+      .hero-ticket .ticket { box-shadow: 0 18px 40px -18px rgba(58,42,0,.55); }
+      .next-label { margin: 0; font: 700 .78rem/1 var(--font-body); text-transform: uppercase; letter-spacing: .12em; }
+    }
+    .eyebrow { margin: 0; font: 600 .8rem/1.2 var(--font-body); text-transform: uppercase; letter-spacing: .12em; opacity: .8; }
+    .hero h1 { font-size: clamp(2.3rem, 7vw, 4.6rem); font-weight: 800; max-width: 14ch; letter-spacing: -0.03em; }
+    .lead { margin: 0; max-width: 52ch; font-size: clamp(1rem, 2.2vw, 1.2rem); }
+    .stats { margin: 6px 0 0; display: inline-flex; width: fit-content; font-weight: 600; padding: 8px 14px; border-radius: 999px; background: var(--sun-ink); color: var(--sun); }
+
+    .layout { display: grid; grid-template-columns: 1fr; gap: 24px; padding-block: 24px; }
+    @media (min-width: 900px) { .layout { grid-template-columns: 290px 1fr; align-items: start; } .filters { position: sticky; top: 76px; } }
+
+    .filters { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 4px 16px 16px; }
+    .filters:not([open]) { padding-bottom: 4px; }
+    .filters summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 0; font: 700 1.05rem/1 var(--font-display); }
+    .filters summary::-webkit-details-marker { display: none; }
+    .filters summary::after { content: "▾"; color: var(--muted); }
+    .filters[open] summary::after { content: "▴"; }
+    @media (min-width: 900px) { .filters summary { cursor: default; pointer-events: none; } .filters summary::after { content: none; } }
+    .active-count { margin-left: auto; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; display: inline-grid; place-items: center; background: var(--pine); color: var(--card); font: 700 .75rem/1 var(--font-body); }
+    .filter-form { display: grid; gap: 16px; }
+    .field { display: grid; gap: 6px; border: 0; padding: 0; margin: 0; min-width: 0; }
+    .field > span, .field legend { font: 600 .78rem/1.2 var(--font-body); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 0; margin-bottom: 6px; }
+    select { width: 100%; font: 500 1rem/1.2 var(--font-body); color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { position: relative; }
+    .chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+    .chip span { display: inline-block; padding: 7px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); font: 500 .88rem/1.1 var(--font-body); }
+    .chip input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+    .chip input:focus-visible + span { outline: 3px solid var(--sun); outline-offset: 2px; }
+    .reset { justify-self: start; background: none; border: 0; padding: 4px 0; color: var(--pine); font: 600 .9rem/1 var(--font-body); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+    .results { min-width: 0; display: grid; gap: 28px; }
+    .count { margin: 0; color: var(--muted); }
+    .count strong { color: var(--ink); font: 700 1.05rem/1 var(--font-body); }
+    .empty { margin: 0; padding: 20px; border-radius: var(--radius); border: 2px dashed var(--line); color: var(--muted); }
+    .month { display: grid; gap: 14px; }
+    .month h2 { font-size: 1.5rem; font-weight: 800; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 14px; }
+    .places h2 { font-size: 1.2rem; margin-bottom: 8px; }
+    .places p { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 0; }
+  </style>
 </Base>

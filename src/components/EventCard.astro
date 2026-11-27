@@ -1,0 +1,29 @@
+---
+import type { Lang, EventItem, Category } from "../lib/types";
+import { t, eventPath, dateParts, timeRange, formatAge, formatPrice, cantonName, categoryName } from "../lib/i18n";
+interface Props { lang: Lang; e: EventItem; categories: Category[] }
+const { lang, e, categories } = Astro.props;
+const T = t[lang];
+const dp = dateParts(lang, e.starts_at);
+const time = timeRange(lang, e.starts_at, e.ends_at, e.all_day);
+const cantonLabel = e.canton ? cantonName(lang, e.canton) : null;
+const where = [e.locality, cantonLabel && cantonLabel !== e.locality ? cantonLabel : null].filter(Boolean).join(", ") || e.venue_name;
+const age = formatAge(lang, e.age_min, e.age_max);
+const price = formatPrice(lang, e.price_chf, e.price_note);
+const topics = categories.filter((c) => e.categories.includes(c.key) && c.key !== "ferienpass").slice(0, 2);
+---
+<a class="ticket" href={eventPath(lang, e)}
+  data-canton={e.canton ?? ""} data-loc={e.locality ?? ""} data-month={dp.monthKey}
+  data-amin={e.age_min ?? ""} data-amax={e.age_max ?? ""} data-price={e.price_chf ?? ""}
+  data-cats={e.categories.join(" ")}>
+  <div class="stub" aria-hidden="true"><span class="wd">{dp.weekday}</span><span class="d">{dp.day}</span><span class="m">{dp.month}</span></div>
+  <div class="ticket-body">
+    <h3>{e.title}</h3>
+    <div class="where">{[time, where].filter(Boolean).join(" · ")}</div>
+    <div class="badges">
+      {age && <span class="badge">{age}</span>}
+      {price && <span class={`badge${e.price_chf === 0 ? " free" : ""}`}>{price}</span>}
+      {topics.map((c) => <span class="badge pass">{categoryName(lang, c)}</span>)}
+    </div>
+  </div>
+</a>

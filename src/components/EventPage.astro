@@ -1,21 +1,36 @@
 ---
 import Base from "../layouts/Base.astro";
+import EventCard from "./EventCard.astro";
 import type { Lang, Place, EventItem } from "../lib/types";
 import { LANGS } from "../lib/types";
 import { loadData, placeHasPage as hasPage } from "../lib/data";
-import { t, eventPath, placePath, placeName, formatDate, formatRange, formatAge, formatPrice, hasLang, summary } from "../lib/i18n";
+import { t, eventPath, homePath, placePath, placeName, formatDate, formatRange, formatAge, formatPrice, hasLang, summary, dateParts, cantonName, categoryName } from "../lib/i18n";
 interface Props { lang: Lang; event: EventItem; places: Place[] }
 const { lang, event: e, places } = Astro.props;
 const T = t[lang];
+const { events, categories } = await loadData();
 const place = places.find((p) => p.id === e.place_id);
-const { events } = await loadData();
 const placeHasPage = !!place && hasPage(events, place.id, lang);
-const where = [e.venue_name, e.address, place && placeName(lang, place)].filter(Boolean).join(", ");
+const dp = dateParts(lang, e.starts_at);
+const town = [e.zip, e.locality].filter(Boolean).join(" ");
+// PLZ/Ort nur ergänzen, wenn sie nicht schon in Name oder Adresse stehen
+const townShown = !!e.zip && [e.venue_name, e.address].some((s) => s?.includes(e.zip!));
+const cantonLabel = e.canton ? cantonName(lang, e.canton) : null;
+const whereLines = [...new Set([e.venue_name, e.address, town && !townShown ? town : null,
+  cantonLabel && cantonLabel !== e.locality ? cantonLabel : null].filter(Boolean) as string[])];
+const mapQuery = [e.venue_name, e.address, town].filter(Boolean).join(", ");
 const age = formatAge(lang, e.age_min, e.age_max);
 const price = formatPrice(lang, e.price_chf, e.price_note);
 const text = summary(e, lang);
+const isPass = e.categories.includes("ferienpass");
+const topics = categories.filter((c) => e.categories.includes(c.key));
 const alternates = Object.fromEntries(LANGS.filter((l) => hasLang(e, l)).map((l) => [l, eventPath(l, e)]));
 const url = new URL(eventPath(lang, e), Astro.site).href;
+const related = events.filter((x) => x.id !== e.id && hasLang(x, lang) && x.title !== e.title
+  && (e.locality ? x.locality === e.locality : x.canton === e.canton)).slice(0, 3);
+const relatedFill = related.length < 3
+  ? events.filter((x) => x.id !== e.id && hasLang(x, lang) && x.title !== e.title && x.canton === e.canton && !related.includes(x)).slice(0, 3 - related.length)
+  : [];
 
 // Event-Schema nur mit belegten Feldern.
 const jsonLd: Record<string, unknown> = {
@@ -28,26 +43,88 @@ const jsonLd: Record<string, unknown> = {
   eventStatus: "https://schema.org/EventScheduled",
   url,
   ...(text && { description: text }),
-  ...(where && { location: { "@type": "Place", name: e.venue_name ?? (place && placeName(lang, place)),
-      address: { "@type": "PostalAddress", ...(e.address && { streetAddress: e.address }), ...(place && { addressLocality: placeName(lang, place) }), ...(place && { addressRegion: place.canton }), addressCountry: "CH" } } }),
+  ...(whereLines.length && { location: { "@type": "Place", name: e.venue_name ?? e.locality ?? (place && placeName(lang, place)),
+      address: { "@type": "PostalAddress", ...(e.address && { streetAddress: e.address }), ...(e.zip && { postalCode: e.zip }),
+        ...((e.locality || place) && { addressLocality: e.locality ?? placeName(lang, place!) }),
+        ...((e.canton || place) && { addressRegion: e.canton ?? place!.canton }), addressCountry: "CH" } } }),
   ...(e.organizer_name && { organizer: { "@type": "Organization", name: e.organizer_name } }),
   ...(e.price_chf != null && { offers: { "@type": "Offer", price: e.price_chf, priceCurrency: "CHF", url: e.registration_url ?? e.source_url } }),
   ...((e.age_min != null || e.age_max != null) && { typicalAgeRange: `${e.age_min ?? 0}-${e.age_max ?? ""}` }),
 };
-const desc = (text ?? `${e.title} – ${formatDate(lang, e.starts_at, false)}${place ? ", " + placeName(lang, place) : ""}`).slice(0, 160);
+const desc = (text ?? `${e.title} – ${formatDate(lang, e.starts_at, false)}${e.locality ? ", " + e.locality : ""}`).slice(0, 160);
 ---
 <Base lang={lang} title={`${e.title} – ${T.siteName}`} description={desc} alternates={alternates} jsonLd={jsonLd}>
-  <h1>{e.title}</h1>
-  {text && <p>{text}</p>}
-  <dl class="facts">
-    <dt>{T.when}</dt><dd>{formatRange(lang, e.starts_at, e.ends_at, e.all_day)}</dd>
-    {where && <><dt>{T.where}</dt><dd>{where}</dd></>}
-    {age && <><dt>{T.age}</dt><dd>{age}</dd></>}
-    {price && <><dt>{T.price}</dt><dd>{price}</dd></>}
-  </dl>
-  <p>
-    {e.registration_url && <><a href={e.registration_url} rel="nofollow">{T.register}</a> · </>}
-    <a href={e.source_url} rel="nofollow">{T.source}</a>
-  </p>
-  {place && placeHasPage && <p><a href={placePath(lang, place)}>{T.allIn} {placeName(lang, place)}</a></p>}
+  <div class="wrap page">
+    <a class="back" href={homePath(lang)}>← {T.back}</a>
+    <article class="event">
+      <header class="head">
+        <div class="bigstub" aria-hidden="true"><span class="wd">{dp.weekday}</span><span class="d">{dp.day}</span><span class="m">{dp.month}</span></div>
+        <div class="titles">
+          {topics.length > 0 && <p class="topics">{topics.map((c) => <span class="badge pass">{categoryName(lang, c)}</span>)}</p>}
+          <h1>{e.title}</h1>
+          {e.organizer_name && <p class="muted org">{e.organizer_name}</p>}
+        </div>
+      </header>
+
+      <div class="cols">
+        <div class="text">
+          {text && <p class="summary">{text}</p>}
+          {isPass && <p class="note">{T.ferienpassNote}</p>}
+          <p class="actions">
+            {e.registration_url && <a class="btn primary" href={e.registration_url} rel="nofollow noopener" target="_blank">{T.register} ↗</a>}
+            <a class="btn" href={e.source_url} rel="nofollow noopener" target="_blank">{T.source} ↗</a>
+          </p>
+        </div>
+        <dl class="facts">
+          <div><dt>{T.when}</dt><dd>{formatRange(lang, e.starts_at, e.ends_at, e.all_day)}</dd></div>
+          {whereLines.length > 0 && <div><dt>{T.where}</dt><dd>{whereLines.map((l) => <span class="line">{l}</span>)}
+            {mapQuery && <a class="maplink" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`} rel="noopener" target="_blank">{T.map} ↗</a>}</dd></div>}
+          {age && <div><dt>{T.age}</dt><dd>{age}</dd></div>}
+          {price && <div><dt>{T.price}</dt><dd>{price}</dd></div>}
+        </dl>
+      </div>
+    </article>
+
+    {placeHasPage && <p><a href={placePath(lang, place!)}>{T.allIn} {placeName(lang, place!)}</a></p>}
+
+    {related.length + relatedFill.length > 0 && (
+      <section class="related">
+        <h2>{T.more}</h2>
+        <div class="grid">{[...related, ...relatedFill].map((x) => <EventCard lang={lang} e={x} categories={categories} />)}</div>
+      </section>
+    )}
+  </div>
+
+  <style>
+    .page { display: grid; gap: 28px; padding-block: 20px 0; }
+    .back { font-weight: 600; text-decoration: none; width: fit-content; }
+    .event { background: var(--card); border-radius: 20px; box-shadow: var(--shadow); overflow: hidden; }
+    .head { display: grid; grid-template-columns: auto 1fr; gap: 0; background: var(--sun); color: var(--sun-ink); }
+    .bigstub { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 20px clamp(16px, 4vw, 32px); border-right: 2px dashed color-mix(in srgb, var(--sun-ink) 35%, transparent); }
+    .bigstub .wd { font: 600 .8rem/1 var(--font-body); text-transform: uppercase; letter-spacing: .12em; }
+    .bigstub .d { font: 800 clamp(2.6rem, 8vw, 4rem)/1 var(--font-display); font-variant-numeric: tabular-nums; }
+    .bigstub .m { font: 700 .9rem/1 var(--font-body); text-transform: uppercase; letter-spacing: .1em; }
+    .titles { padding: clamp(18px, 4vw, 32px); display: grid; gap: 10px; align-content: center; min-width: 0; }
+    .titles h1 { font-size: clamp(1.5rem, 5.5vw, 2.8rem); font-weight: 800; overflow-wrap: break-word; hyphens: auto; }
+    .titles .org { margin: 0; color: inherit; opacity: .8; }
+    .topics { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+    .head .badge.pass { border-color: var(--sun-ink); color: var(--sun-ink); }
+    .cols { display: grid; gap: 24px; padding: clamp(18px, 4vw, 32px); }
+    @media (min-width: 820px) { .cols { grid-template-columns: 1.4fr 1fr; } }
+    .text { display: grid; gap: 16px; align-content: start; min-width: 0; }
+    .summary { margin: 0; font-size: 1.12rem; max-width: 62ch; }
+    .note { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--stub); font-size: .95rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 0; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 12px 18px; border-radius: 999px; border: 1px solid var(--line); font-weight: 700; text-decoration: none; color: var(--ink); }
+    .btn.primary { background: var(--pine); border-color: var(--pine); color: var(--card); }
+    .facts { margin: 0; display: grid; gap: 0; background: var(--paper); border-radius: 14px; padding: 6px 16px; align-content: start; }
+    .facts > div { display: grid; grid-template-columns: 92px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .facts > div:last-child { border-bottom: 0; }
+    .facts dt { font: 600 .78rem/1.6 var(--font-body); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+    .facts dd { margin: 0; display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+    .maplink { margin-top: 4px; font-weight: 600; font-size: .92rem; }
+    .related { display: grid; gap: 14px; }
+    .related h2 { font-size: 1.4rem; font-weight: 800; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 14px; }
+  </style>
 </Base>

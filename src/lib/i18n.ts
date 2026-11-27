@@ -54,58 +54,134 @@ export function formatPrice(lang: Lang, chf: number | null, note: string | null)
 }
 
 export const LANG_LABEL: Record<Lang, string> = { de: "Deutsch", fr: "Français", it: "Italiano", en: "English" };
+export const LANG_SHORT: Record<Lang, string> = { de: "DE", fr: "FR", it: "IT", en: "EN" };
+
+// Kantonsnamen [de, fr, it, en]
+const CANTONS: Record<string, [string, string, string, string]> = {
+  AG: ["Aargau", "Argovie", "Argovia", "Aargau"], AI: ["Appenzell Innerrhoden", "Appenzell Rhodes-Intérieures", "Appenzello Interno", "Appenzell Innerrhoden"],
+  AR: ["Appenzell Ausserrhoden", "Appenzell Rhodes-Extérieures", "Appenzello Esterno", "Appenzell Ausserrhoden"],
+  BE: ["Bern", "Berne", "Berna", "Bern"], BL: ["Basel-Landschaft", "Bâle-Campagne", "Basilea Campagna", "Basel-Landschaft"],
+  BS: ["Basel-Stadt", "Bâle-Ville", "Basilea Città", "Basel-Stadt"], FR: ["Freiburg", "Fribourg", "Friburgo", "Fribourg"],
+  GE: ["Genf", "Genève", "Ginevra", "Geneva"], GL: ["Glarus", "Glaris", "Glarona", "Glarus"], GR: ["Graubünden", "Grisons", "Grigioni", "Grisons"],
+  JU: ["Jura", "Jura", "Giura", "Jura"], LU: ["Luzern", "Lucerne", "Lucerna", "Lucerne"], NE: ["Neuenburg", "Neuchâtel", "Neuchâtel", "Neuchâtel"],
+  NW: ["Nidwalden", "Nidwald", "Nidvaldo", "Nidwalden"], OW: ["Obwalden", "Obwald", "Obvaldo", "Obwalden"], SG: ["St. Gallen", "Saint-Gall", "San Gallo", "St. Gallen"],
+  SH: ["Schaffhausen", "Schaffhouse", "Sciaffusa", "Schaffhausen"], SO: ["Solothurn", "Soleure", "Soletta", "Solothurn"], SZ: ["Schwyz", "Schwytz", "Svitto", "Schwyz"],
+  TG: ["Thurgau", "Thurgovie", "Turgovia", "Thurgau"], TI: ["Tessin", "Tessin", "Ticino", "Ticino"], UR: ["Uri", "Uri", "Uri", "Uri"],
+  VD: ["Waadt", "Vaud", "Vaud", "Vaud"], VS: ["Wallis", "Valais", "Vallese", "Valais"], ZG: ["Zug", "Zoug", "Zugo", "Zug"], ZH: ["Zürich", "Zurich", "Zurigo", "Zurich"],
+};
+export const cantonName = (lang: Lang, code: string) => CANTONS[code]?.[LANGS_INDEX[lang]] ?? code;
+const LANGS_INDEX: Record<Lang, number> = { de: 0, fr: 1, it: 2, en: 3 };
 
 export const t = {
   de: {
     siteName: "Kinderagenda",
     tagline: "Ausflüge und Angebote für Kinder in der ganzen Schweiz",
-    homeDesc: "Kurse, Workshops, Museen, Theater und Märkte für Kinder und Familien in der ganzen Schweiz, laufend aktualisiert.",
+    heroTitle: "Was machen wir heute?",
+    heroLead: "Kurse, Workshops, Ferienpass-Angebote und Ausflüge für Kinder, nach Ort, Alter und Datum sortiert.",
+    homeDesc: "Kurse, Workshops, Museen, Theater und Ferienpass-Angebote für Kinder und Familien in der ganzen Schweiz, laufend aktualisiert.",
     upcoming: "Nächste Angebote", places: "Orte", none: "Zurzeit sind keine Angebote eingetragen.",
     placeTitle: (n: string) => `Kinder-Aktivitäten in ${n} – Kinderagenda`,
     placeDesc: (n: string) => `Angebote für Kinder und Familien in ${n}: Workshops, Museen, Sport, Theater und mehr.`,
     placeH1: (n: string) => `Mit Kindern in ${n}`,
-    when: "Wann", where: "Wo", age: "Alter", price: "Preis",
-    register: "Zur Anmeldung", source: "Quelle", allIn: "Alle Angebote in",
+    when: "Wann", where: "Wo", age: "Alter", price: "Preis", organizer: "Veranstalter",
+    register: "Zur Anmeldung", source: "Quelle", allIn: "Alle Angebote in", map: "Auf der Karte",
     years: "Jahre", ageFrom: (n: number) => `ab ${n} Jahren`, ageTo: (n: number) => `bis ${n} Jahre`, free: "Gratis",
     demo: "Vorschau mit erfundenen Beispieldaten – nicht öffentlich.",
+    fCanton: "Kanton", fPlace: "Ort", fAge: "Alter des Kindes", fWhen: "Wann", fTopic: "Thema", fPrice: "Preis",
+    all: "Alle", allCantons: "Ganze Schweiz", allPlaces: "Alle Orte", anyAge: "Jedes Alter", ageN: (n: number) => `${n} Jahre`,
+    priceAny: "Egal", priceFree: "Gratis", priceUpTo: (n: number) => `bis CHF ${n}`,
+    results: (n: number) => (n === 1 ? "1 Angebot" : `${n} Angebote`), reset: "Filter zurücksetzen",
+    noResults: "Keine Angebote für diese Auswahl. Probier ein anderes Alter oder einen anderen Ort.",
+    stats: (n: number, c: number) => `${n} Angebote in ${c} ${c === 1 ? "Kanton" : "Kantonen"}`,
+    ferienpassNote: "Ferienpass-Angebot: Anmeldung über den Ferienpass der Region. Oft nur für Kinder aus den beteiligten Gemeinden.",
+    more: "Mehr in der Nähe", next: "Als Nächstes", back: "Alle Angebote", filters: "Filter",
+    footer: "Angaben ohne Gewähr. Massgeblich ist jeweils die verlinkte Quelle. Daten unter anderem von Pro Juventute Feriennet.",
   },
   fr: {
     siteName: "Kinderagenda",
     tagline: "Sorties et activités pour enfants dans toute la Suisse",
-    homeDesc: "Cours, ateliers, musées, théâtre et marchés pour enfants et familles dans toute la Suisse, mis à jour en continu.",
+    heroTitle: "On fait quoi aujourd'hui ?",
+    heroLead: "Cours, ateliers, passeports vacances et sorties pour enfants, triés par lieu, âge et date.",
+    homeDesc: "Cours, ateliers, musées, théâtre et passeports vacances pour enfants et familles dans toute la Suisse, mis à jour en continu.",
     upcoming: "Prochaines activités", places: "Lieux", none: "Aucune activité n'est inscrite pour le moment.",
     placeTitle: (n: string) => `Activités pour enfants à ${n} – Kinderagenda`,
     placeDesc: (n: string) => `Activités pour enfants et familles à ${n} : ateliers, musées, sport, théâtre et plus.`,
     placeH1: (n: string) => `Avec des enfants à ${n}`,
-    when: "Quand", where: "Où", age: "Âge", price: "Prix",
-    register: "S'inscrire", source: "Source", allIn: "Toutes les activités à",
+    when: "Quand", where: "Où", age: "Âge", price: "Prix", organizer: "Organisation",
+    register: "S'inscrire", source: "Source", allIn: "Toutes les activités à", map: "Voir sur la carte",
     years: "ans", ageFrom: (n: number) => `dès ${n} ans`, ageTo: (n: number) => `jusqu'à ${n} ans`, free: "Gratuit",
     demo: "Aperçu avec des données d'exemple inventées – non public.",
+    fCanton: "Canton", fPlace: "Lieu", fAge: "Âge de l'enfant", fWhen: "Quand", fTopic: "Thème", fPrice: "Prix",
+    all: "Tous", allCantons: "Toute la Suisse", allPlaces: "Tous les lieux", anyAge: "Tout âge", ageN: (n: number) => `${n} ans`,
+    priceAny: "Peu importe", priceFree: "Gratuit", priceUpTo: (n: number) => `jusqu'à CHF ${n}`,
+    results: (n: number) => (n === 1 ? "1 activité" : `${n} activités`), reset: "Réinitialiser les filtres",
+    noResults: "Aucune activité pour cette sélection. Essayez un autre âge ou un autre lieu.",
+    stats: (n: number, c: number) => `${n} activités dans ${c} canton${c === 1 ? "" : "s"}`,
+    ferienpassNote: "Passeport vacances : inscription via le passeport vacances de la région, souvent réservé aux enfants des communes participantes.",
+    more: "À proximité", next: "Prochainement", back: "Toutes les activités", filters: "Filtres",
+    footer: "Informations sans garantie. La source indiquée fait foi. Données notamment de Pro Juventute Feriennet.",
   },
   it: {
     siteName: "Kinderagenda",
     tagline: "Gite e attività per bambini in tutta la Svizzera",
-    homeDesc: "Corsi, laboratori, musei, teatro e mercati per bambini e famiglie in tutta la Svizzera, aggiornati di continuo.",
+    heroTitle: "Cosa facciamo oggi?",
+    heroLead: "Corsi, laboratori, passaporti vacanze e gite per bambini, ordinati per luogo, età e data.",
+    homeDesc: "Corsi, laboratori, musei, teatro e passaporti vacanze per bambini e famiglie in tutta la Svizzera, aggiornati di continuo.",
     upcoming: "Prossime attività", places: "Luoghi", none: "Al momento non ci sono attività.",
     placeTitle: (n: string) => `Attività per bambini a ${n} – Kinderagenda`,
     placeDesc: (n: string) => `Attività per bambini e famiglie a ${n}: laboratori, musei, sport, teatro e altro.`,
     placeH1: (n: string) => `Con i bambini a ${n}`,
-    when: "Quando", where: "Dove", age: "Età", price: "Prezzo",
-    register: "Iscrizione", source: "Fonte", allIn: "Tutte le attività a",
+    when: "Quando", where: "Dove", age: "Età", price: "Prezzo", organizer: "Organizzazione",
+    register: "Iscrizione", source: "Fonte", allIn: "Tutte le attività a", map: "Sulla mappa",
     years: "anni", ageFrom: (n: number) => `da ${n} anni`, ageTo: (n: number) => `fino a ${n} anni`, free: "Gratuito",
     demo: "Anteprima con dati di esempio inventati – non pubblica.",
+    fCanton: "Cantone", fPlace: "Luogo", fAge: "Età del bambino", fWhen: "Quando", fTopic: "Tema", fPrice: "Prezzo",
+    all: "Tutti", allCantons: "Tutta la Svizzera", allPlaces: "Tutti i luoghi", anyAge: "Ogni età", ageN: (n: number) => `${n} anni`,
+    priceAny: "Qualsiasi", priceFree: "Gratuito", priceUpTo: (n: number) => `fino a CHF ${n}`,
+    results: (n: number) => (n === 1 ? "1 attività" : `${n} attività`), reset: "Azzera i filtri",
+    noResults: "Nessuna attività per questa selezione. Prova un'altra età o un altro luogo.",
+    stats: (n: number, c: number) => `${n} attività in ${c} cantoni`,
+    ferienpassNote: "Passaporto vacanze: iscrizione tramite il passaporto vacanze della regione, spesso riservato ai bambini dei comuni partecipanti.",
+    more: "Nelle vicinanze", next: "Prossimamente", back: "Tutte le attività", filters: "Filtri",
+    footer: "Dati senza garanzia. Fa fede la fonte indicata. Dati tra l'altro da Pro Juventute Feriennet.",
   },
   en: {
     siteName: "Kinderagenda",
     tagline: "Days out and activities for kids across Switzerland",
-    homeDesc: "Courses, workshops, museums, theatre and markets for children and families across Switzerland, updated continuously.",
+    heroTitle: "What shall we do today?",
+    heroLead: "Courses, workshops, holiday-pass activities and outings for children, sorted by place, age and date.",
+    homeDesc: "Courses, workshops, museums, theatre and holiday-pass activities for children and families across Switzerland, updated continuously.",
     upcoming: "Coming up", places: "Places", none: "No activities listed at the moment.",
     placeTitle: (n: string) => `Things to do with kids in ${n} – Kinderagenda`,
     placeDesc: (n: string) => `Activities for children and families in ${n}: workshops, museums, sport, theatre and more.`,
     placeH1: (n: string) => `With kids in ${n}`,
-    when: "When", where: "Where", age: "Age", price: "Price",
-    register: "Register", source: "Source", allIn: "All activities in",
+    when: "When", where: "Where", age: "Age", price: "Price", organizer: "Organiser",
+    register: "Register", source: "Source", allIn: "All activities in", map: "Show on map",
     years: "years", ageFrom: (n: number) => `${n}+ years`, ageTo: (n: number) => `up to ${n} years`, free: "Free",
     demo: "Preview with made-up sample data – not public.",
+    fCanton: "Canton", fPlace: "Place", fAge: "Child's age", fWhen: "When", fTopic: "Topic", fPrice: "Price",
+    all: "All", allCantons: "All of Switzerland", allPlaces: "All places", anyAge: "Any age", ageN: (n: number) => `${n} years`,
+    priceAny: "Any", priceFree: "Free", priceUpTo: (n: number) => `up to CHF ${n}`,
+    results: (n: number) => (n === 1 ? "1 activity" : `${n} activities`), reset: "Reset filters",
+    noResults: "No activities for this selection. Try another age or place.",
+    stats: (n: number, c: number) => `${n} activities in ${c} canton${c === 1 ? "" : "s"}`,
+    ferienpassNote: "Holiday-pass activity: book through the region's holiday pass, often only for children from the participating municipalities.",
+    more: "Nearby", next: "Up next", back: "All activities", filters: "Filters",
+    footer: "No guarantee for the details. The linked source is authoritative. Data includes Pro Juventute Feriennet.",
   },
 } satisfies Record<Lang, unknown>;
+
+// Datumsteile für den Abriss-Abschnitt der Karte
+export function dateParts(lang: Lang, iso: string) {
+  const d = new Date(iso);
+  const f = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale(lang), { timeZone: "Europe/Zurich", ...o }).format(d);
+  return { weekday: f({ weekday: "short" }).replace(".", ""), day: f({ day: "numeric" }).replace(".", ""), month: f({ month: "short" }).replace(".", ""),
+    monthKey: new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Zurich", year: "numeric", month: "2-digit" }).format(d),
+    monthLabel: f({ month: "long", year: "numeric" }) };
+}
+export const timeRange = (lang: Lang, start: string, end: string | null, allDay: boolean) => {
+  if (allDay) return "";
+  const f = (iso: string) => new Intl.DateTimeFormat(locale(lang), { timeZone: "Europe/Zurich", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+  return end && new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Zurich" }).format(new Date(start)) === new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Zurich" }).format(new Date(end))
+    ? `${f(start)}–${f(end)}` : f(start);
+};

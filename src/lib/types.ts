@@ -17,6 +17,9 @@ export type EventItem = {
   ends_at: string | null;
   all_day: boolean;
   place_id: string | null;
+  zip: string | null;
+  locality: string | null;
+  canton: string | null;
   venue_name: string | null;
   address: string | null;
   age_min: number | null;

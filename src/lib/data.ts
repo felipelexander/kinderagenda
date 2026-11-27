@@ -22,7 +22,7 @@ async function fromSupabase(): Promise<Data> {
     console.warn("[kinderagenda] Keine Supabase-Zugangsdaten – baue ohne Events. Für eine Vorschau: npm run demo");
     return { places: [], categories: [], events: [] };
   }
-  const sb = createClient(url, key);
+  const sb = createClient(url, key, { db: { schema: "kinderagenda" } });
   const now = new Date().toISOString();
   const [p, c, e] = await Promise.all([
     sb.from("places").select("id,canton,name_de,name_fr,name_it,name_en,slug_de,slug_fr,slug_it,slug_en"),

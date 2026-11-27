@@ -1,7 +1,7 @@
 # kinderagenda
 
 Kinderkalender für die ganze Schweiz auf Deutsch, Französisch, Italienisch und Englisch.
-Astro (statische Seiten) · Cloudflare Pages · eigenes Supabase-Projekt (nicht AccoHub).
+Astro (statische Seiten) · Cloudflare Pages · Supabase-Projekt spark.connect.app, eigenes Schema `kinderagenda` (getrennt von AccoHub und allem anderen dort).
 
 ## Ausprobieren
 
@@ -10,7 +10,7 @@ Astro (statische Seiten) · Cloudflare Pages · eigenes Supabase-Projekt (nicht 
 
 ## Mit echten Daten
 
-1. Supabase-Projekt anlegen, `supabase/migrations/0001_init.sql` ausführen.
+1. Schema ist eingespielt (`supabase/migrations/0001_init.sql`). Damit die Website lesen kann, muss `kinderagenda` unter Supabase → Settings → API → Exposed schemas stehen.
 2. `.env` aus `.env.example` füllen (`PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY`).
 3. `npm run build` → `dist/` auf Cloudflare Pages (Build-Befehl `npm run build`, Ausgabe `dist`).
 
@@ -37,6 +37,6 @@ Ohne Zugangsdaten baut die Seite leer; ein Supabase-Fehler bricht den Build ab, 
 ## Nächste Schritte
 
 1. Repository `felipelexander/kinderagenda` anlegen, Code hochladen.
-2. Supabase-Projekt anlegen, Migration ausführen.
+2. Schema `kinderagenda` in der Supabase-API freigeben (Exposed schemas).
 3. Erste Quellen erfassen (grosse, verlässliche zuerst, aus allen Sprachregionen); Edge Function zum Abholen (iCal zuerst) und AI-Auswertung.
 4. Prüfliste (Admin-Seite) für Einträge mit `status = 'review'`.

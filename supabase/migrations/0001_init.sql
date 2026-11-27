@@ -1,11 +1,12 @@
 -- kinderagenda: Grundschema, ganze Schweiz, Sprachen de/fr/it/en.
--- Eigenes Supabase-Projekt, nicht die AccoHub-Datenbank.
+-- Liegt im gemeinsamen Supabase-Projekt spark.connect.app, aber in einem eigenen
+-- Schema `kinderagenda`: keine Tabelle in `public`, nichts Bestehendes wird berührt.
 -- Grundsatz: ein unbekannter Wert bleibt NULL, nie 0 oder geraten.
 
-create extension if not exists pgcrypto;
+create schema if not exists kinderagenda;
 
 -- Orte (Gemeinden/Städte) mit Namen und URL-Slug pro Sprache
-create table places (
+create table kinderagenda.places (
   id          uuid primary key default gen_random_uuid(),
   canton      text not null check (canton ~ '^[A-Z]{2}$'),  -- 'FR'
   name_de     text not null,
@@ -20,7 +21,7 @@ create table places (
 );
 
 -- Kategorien (Museum, Sport, Workshop, Markt, Sprachcamp, …)
-create table categories (
+create table kinderagenda.categories (
   id       uuid primary key default gen_random_uuid(),
   key      text not null unique,             -- 'museum'
   name_de  text not null,
@@ -30,14 +31,14 @@ create table categories (
 );
 
 -- Quellen, aus denen Events kommen
-create type source_kind as enum ('ical', 'rss', 'webpage', 'manual', 'own_db');
+create type kinderagenda.source_kind as enum ('ical', 'rss', 'webpage', 'manual', 'own_db');
 
-create table sources (
+create table kinderagenda.sources (
   id                uuid primary key default gen_random_uuid(),
   name              text not null,
-  kind              source_kind not null,
+  kind              kinderagenda.source_kind not null,
   url               text not null,
-  place_id          uuid references places(id),
+  place_id          uuid references kinderagenda.places(id),
   trusted           boolean not null default false,  -- bekannte Quelle: plausible Einträge gehen direkt online
   robots_checked_at timestamptz,                     -- robots.txt / Nutzungsbedingungen geprüft
   active            boolean not null default true,
@@ -47,13 +48,13 @@ create table sources (
   created_at        timestamptz not null default now()
 );
 
-create type event_status as enum ('draft', 'review', 'published', 'rejected');
+create type kinderagenda.event_status as enum ('draft', 'review', 'published', 'rejected');
 
-create table events (
+create table kinderagenda.events (
   id               uuid primary key default gen_random_uuid(),
   slug             text not null unique,             -- /event/<slug>, sprachunabhängig
-  status           event_status not null default 'review',
-  source_id        uuid references sources(id),
+  status           kinderagenda.event_status not null default 'review',
+  source_id        uuid references kinderagenda.sources(id),
   source_url       text not null,                    -- jedes Event verlinkt auf seine Quelle
   dedupe_key       text unique,                      -- gleiches Event aus zwei Quellen → ein Eintrag
   title            text not null,                    -- Originaltitel
@@ -65,7 +66,7 @@ create table events (
   starts_at        timestamptz not null,
   ends_at          timestamptz,
   all_day          boolean not null default false,
-  place_id         uuid references places(id),
+  place_id         uuid references kinderagenda.places(id),
   venue_name       text,
   address          text,
   age_min          smallint check (age_min between 0 and 18),
@@ -82,33 +83,40 @@ create table events (
   check (age_min is null or age_max is null or age_min <= age_max)
 );
 
-create index events_published_start on events (starts_at) where status = 'published';
-create index events_place on events (place_id);
+create index events_published_start on kinderagenda.events (starts_at) where status = 'published';
+create index events_place on kinderagenda.events (place_id);
 
-create table event_categories (
-  event_id    uuid not null references events(id) on delete cascade,
-  category_id uuid not null references categories(id) on delete cascade,
+create table kinderagenda.event_categories (
+  event_id    uuid not null references kinderagenda.events(id) on delete cascade,
+  category_id uuid not null references kinderagenda.categories(id) on delete cascade,
   primary key (event_id, category_id)
 );
 
 -- RLS: Besucher (anon) lesen nur Veröffentlichtes; schreiben tut nur der Service-Key (Edge Functions).
-alter table places           enable row level security;
-alter table categories       enable row level security;
-alter table sources          enable row level security;
-alter table events           enable row level security;
-alter table event_categories enable row level security;
+alter table kinderagenda.places           enable row level security;
+alter table kinderagenda.categories       enable row level security;
+alter table kinderagenda.sources          enable row level security;
+alter table kinderagenda.events           enable row level security;
+alter table kinderagenda.event_categories enable row level security;
 
-create policy "public read places"     on places     for select to anon, authenticated using (true);
-create policy "public read categories" on categories for select to anon, authenticated using (true);
-create policy "public read published events" on events
+create policy "public read places" on kinderagenda.places for select to anon, authenticated using (true);
+create policy "public read categories" on kinderagenda.categories for select to anon, authenticated using (true);
+create policy "public read published events" on kinderagenda.events
   for select to anon, authenticated using (status = 'published');
-create policy "public read categories of published events" on event_categories
+create policy "public read categories of published events" on kinderagenda.event_categories
   for select to anon, authenticated
-  using (exists (select 1 from events e where e.id = event_id and e.status = 'published'));
+  using (exists (select 1 from kinderagenda.events e where e.id = event_id and e.status = 'published'));
 -- sources: keine Policy → für anon unsichtbar.
 
+-- Rechte auf das Schema: anon/authenticated lesen (RLS filtert), service_role schreibt.
+grant usage on schema kinderagenda to anon, authenticated, service_role;
+grant select on all tables in schema kinderagenda to anon, authenticated;
+grant all on all tables in schema kinderagenda to service_role;
+alter default privileges in schema kinderagenda grant select on tables to anon, authenticated;
+alter default privileges in schema kinderagenda grant all on tables to service_role;
+
 -- Grunddaten: Kantonshauptorte und einige grosse Orte. Weitere Orte kommen mit den Quellen dazu.
-insert into places (canton, name_de, name_fr, name_it, name_en, slug_de, slug_fr, slug_it, slug_en) values
+insert into kinderagenda.places (canton, name_de, name_fr, name_it, name_en, slug_de, slug_fr, slug_it, slug_en) values
   ('ZH', 'Zürich', 'Zurich', 'Zurigo', 'Zurich', 'zuerich', 'zurich', 'zurigo', 'zurich'),
   ('BE', 'Bern', 'Berne', 'Berna', 'Bern', 'bern', 'berne', 'berna', 'bern'),
   ('LU', 'Luzern', 'Lucerne', 'Lucerna', 'Lucerne', 'luzern', 'lucerne', 'lucerna', 'lucerne'),
@@ -143,7 +151,7 @@ insert into places (canton, name_de, name_fr, name_it, name_en, slug_de, slug_fr
   ('FR', 'Düdingen', 'Guin', 'Guin', 'Düdingen', 'duedingen', 'guin', 'guin', 'duedingen'),
   ('FR', 'Estavayer', 'Estavayer', 'Estavayer', 'Estavayer', 'estavayer', 'estavayer', 'estavayer', 'estavayer');
 
-insert into categories (key, name_de, name_fr, name_it, name_en) values
+insert into kinderagenda.categories (key, name_de, name_fr, name_it, name_en) values
   ('museum',     'Museum',      'Musée',              'Museo',               'Museum'),
   ('workshop',   'Workshop',    'Atelier',            'Laboratorio',         'Workshop'),
   ('sport',      'Sport',       'Sport',              'Sport',               'Sport'),

@@ -135,6 +135,15 @@ Deno.serve(async (req) => {
   if (!given || !secret || given !== secret) return json({ error: "unauthorized" }, 401);
 
   const params = req.method === "POST" ? await req.json().catch(() => ({})) : {};
+  // Probelauf antwortet direkt; ein echter Lauf dauert wegen der Claude-Aufrufe länger als das
+  // 150-s-Limit der HTTP-Verbindung und läuft deshalb im Hintergrund weiter (Ergebnis im Log und in sources).
+  if (params.dryRun) return json(await run(db, params));
+  // @ts-ignore EdgeRuntime ist in Supabase Edge Functions global
+  EdgeRuntime.waitUntil(run(db, params).then((r) => console.log(JSON.stringify(r))).catch((e) => console.error(e)));
+  return json({ started: true }, 202);
+});
+
+async function run(db: any, params: any) {
   const dryRun = !!params.dryRun;
   const maxSummaries = Number(params.maxSummaries ?? 40);
   const apiKey = Deno.env.get("ANTHROPIC_API_KEY");
@@ -144,7 +153,7 @@ Deno.serve(async (req) => {
     .eq("active", true).eq("kind", "api").ilike("url", "%projuventute.ch%");
   if (params.source) q = q.eq("url", params.source);
   const { data: sources, error: srcErr } = await q;
-  if (srcErr) return json({ error: srcErr.message }, 500);
+  if (srcErr) return { error: srcErr.message };
 
   const [{ data: places }, { data: cats }] = await Promise.all([
     db.from("places").select("id,name_de,name_fr"),
@@ -265,8 +274,8 @@ Deno.serve(async (req) => {
     }
     report.push(r);
   }
-  return json({ dryRun, sources: report.length, report });
-});
+  return { dryRun, sources: report.length, report };
+}
 
 async function markFetched(db: any, src: Source, r: any, err: string | null) {
   await db.from("sources").update({

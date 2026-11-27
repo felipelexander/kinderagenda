@@ -35,7 +35,8 @@ const langs = Object.entries(alternates) as [Lang, string][];
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     <style is:global>
       :root { --bg:#fffdf8; --fg:#1f2328; --muted:#5b6470; --accent:#c2410c; --card:#ffffff; --line:#e8e2d6; }
-      @media (prefers-color-scheme: dark) { :root { --bg:#16181c; --fg:#e8e6e3; --muted:#a0a7b0; --accent:#fb923c; --card:#1e2126; --line:#2e3238; } }
+      @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#16181c; --fg:#e8e6e3; --muted:#a0a7b0; --accent:#fb923c; --card:#1e2126; --line:#2e3238; color-scheme: dark; } }
+      :root[data-theme="dark"] { --bg:#16181c; --fg:#e8e6e3; --muted:#a0a7b0; --accent:#fb923c; --card:#1e2126; --line:#2e3238; color-scheme: dark; }
       * { box-sizing: border-box; }
       body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
       a { color: var(--accent); }

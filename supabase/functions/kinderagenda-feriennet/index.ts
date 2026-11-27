@@ -1,0 +1,277 @@
+// kinderagenda-feriennet – holt Ferienpass-Angebote aus Pro-Juventute-Feriennet-Instanzen.
+//
+// Jede Instanz (z. B. https://engadin-stmoritz.feriennet.projuventute.ch) liefert unter
+// /activities/json eine strukturierte Liste: Titel, Lead, Alter, Preis, Daten, Ort, Tags, URL.
+// Daraus wird pro Termin ein Event in kinderagenda.events.
+//
+// Regeln (siehe README / Plan):
+// - Fakten übernehmen, keine fremden Texte: Die Kurzbeschreibung schreibt Claude neu, in vier Sprachen.
+// - Unbekannt bleibt NULL (Preis, Alter). Ein Preis von 0 nur, wenn Feriennet ihn so liefert.
+// - Neue Einträge: status 'review', ausser die Quelle ist als trusted markiert.
+// - Bestehende Einträge: Fakten aktualisieren, Status und Texte bleiben.
+// - Crawl-delay 10 s gilt pro Host; jede Instanz ist ein eigener Host und wird einmal abgefragt.
+//
+// Aufruf: POST mit Header x-cron-secret (Vault: kinderagenda_cron_secret),
+// Body { dryRun?: boolean, source?: "<url>", maxSummaries?: number }
+
+import { createClient } from "npm:@supabase/supabase-js@2.119.2";
+import Anthropic from "npm:@anthropic-ai/sdk@1.14.0";
+
+const MODEL = "claude-opus-5-5";
+const UA = "kinderagenda.ch-bot/0.1 (+https://kinderagenda.ch)";
+const LANGS = ["de", "fr", "it", "en"] as const;
+
+type Activity = {
+  provider?: string | null;
+  url: string;
+  title: string;
+  lead?: string | null;
+  age?: { min?: number | null; max?: number | null } | null;
+  cost?: { min?: number | null; max?: number | null } | null;
+  dates?: { start_date: string; start_time: string; end_date: string; end_time: string }[];
+  location?: string | null;
+  zip_code?: string | number | null;
+  tags?: string[];
+};
+
+type Source = { id: string; name: string; url: string; languages: string[] | null; trusted: boolean };
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body, null, 2), { status, headers: { "Content-Type": "application/json" } });
+
+// Lokale Zürcher Zeit → ISO mit richtigem Offset (Sommer-/Winterzeit).
+function zurichIso(date: string, time: string): string {
+  const t = time.length === 5 ? `${time}:00` : time;
+  const probe = new Date(`${date}T${t}Z`);
+  const tz = new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Zurich", timeZoneName: "longOffset" })
+    .formatToParts(probe).find((p) => p.type === "timeZoneName")?.value ?? "GMT+01:00";
+  const offset = tz.replace("GMT", "") || "+00:00";
+  return `${date}T${t}${offset}`;
+}
+
+function slugify(s: string): string {
+  return s.toLowerCase()
+    .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue")
+    .normalize("NFKD").replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60).replace(/-+$/g, "");
+}
+
+async function shortHash(s: string): Promise<string> {
+  const buf = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(s));
+  return [...new Uint8Array(buf)].slice(0, 3).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+const TAG_TO_CATEGORY: Record<string, string> = {
+  sport: "sport", museums: "museum", museum: "museum", museen: "museum", theater: "theater", théâtre: "theater",
+  handicraft: "workshop", basteln: "workshop", design: "workshop", cooking: "workshop", kochen: "workshop",
+  baking: "workshop", backen: "workshop", science: "workshop", computer: "workshop", wissenschaft: "workshop",
+};
+
+const SUMMARY_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["items"],
+  properties: {
+    items: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["id", "de", "fr", "it", "en"],
+        properties: {
+          id: { type: "string" },
+          de: { type: "string" }, fr: { type: "string" }, it: { type: "string" }, en: { type: "string" },
+        },
+      },
+    },
+  },
+};
+
+const SYSTEM = `You write short listing texts for kinderagenda.ch, a calendar of activities for children in Switzerland.
+For each activity you get the facts and the organiser's own description. Write a new description of two to three
+sentences in German (Swiss spelling, "ss" not "ß"), French, Italian and English.
+- Use only facts that are in the input. Do not invent prices, places, times, ages or equipment.
+- Do not copy sentences or distinctive phrases from the organiser's text; say it in your own words.
+- No marketing tone, no exclamation marks, no year numbers.
+- Leave out booking rules and internal details (e.g. "only with a valid SwissPass") unless they matter to a parent deciding.
+Return one item per activity, with the given id.`;
+
+async function writeSummaries(client: Anthropic, acts: Activity[]): Promise<Map<string, Record<string, string>>> {
+  const input = acts.map((a, i) => ({
+    id: String(i),
+    title: a.title,
+    organiser_text: a.lead ?? "",
+    age: a.age ?? null,
+    location: (a.location ?? "").trim(),
+    tags: a.tags ?? [],
+  }));
+  const res = await client.beta.messages.create({
+    model: MODEL,
+    max_tokens: 16000,
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+    output_config: { effort: "low", format: { type: "json_schema", schema: SUMMARY_SCHEMA } },
+    system: SYSTEM,
+    messages: [{ role: "user", content: JSON.stringify(input) }],
+  } as any);
+  if (res.stop_reason === "refusal") throw new Error("Claude refused the summary request");
+  const text = res.content.find((b: any) => b.type === "text") as any;
+  const parsed = JSON.parse(text?.text ?? "{}") as { items: ({ id: string } & Record<string, string>)[] };
+  const out = new Map<string, Record<string, string>>();
+  for (const it of parsed.items ?? []) {
+    const a = acts[Number(it.id)];
+    if (a) out.set(a.url, { de: it.de, fr: it.fr, it: it.it, en: it.en });
+  }
+  return out;
+}
+
+Deno.serve(async (req) => {
+  const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
+    db: { schema: "kinderagenda" },
+  });
+  // Nur der Zeitplan (pg_cron mit x-cron-secret aus dem Vault) darf starten: jeder Lauf kostet Claude-Aufrufe.
+  const given = req.headers.get("x-cron-secret");
+  const { data: secret } = await db.rpc("cron_secret");
+  if (!given || !secret || given !== secret) return json({ error: "unauthorized" }, 401);
+
+  const params = req.method === "POST" ? await req.json().catch(() => ({})) : {};
+  const dryRun = !!params.dryRun;
+  const maxSummaries = Number(params.maxSummaries ?? 40);
+  const apiKey = Deno.env.get("ANTHROPIC_API_KEY");
+  const claude = apiKey ? new Anthropic({ apiKey }) : null;
+
+  let q = db.from("sources").select("id,name,url,languages,trusted")
+    .eq("active", true).eq("kind", "api").ilike("url", "%projuventute.ch%");
+  if (params.source) q = q.eq("url", params.source);
+  const { data: sources, error: srcErr } = await q;
+  if (srcErr) return json({ error: srcErr.message }, 500);
+
+  const [{ data: places }, { data: cats }] = await Promise.all([
+    db.from("places").select("id,name_de,name_fr"),
+    db.from("categories").select("id,key"),
+  ]);
+  const catId = new Map((cats ?? []).map((c: any) => [c.key, c.id]));
+  const today = new Date().toISOString().slice(0, 10);
+  const report: any[] = [];
+  let summariesLeft = maxSummaries;
+
+  for (const src of (sources ?? []) as Source[]) {
+    const r: any = { source: src.name, activities: 0, upcoming: 0, inserted: 0, updated: 0, waitingForText: 0 };
+    try {
+      const res = await fetch(`${src.url.replace(/\/$/, "")}/activities/json`, { headers: { "User-Agent": UA } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const body = await res.json();
+      const acts: Activity[] = body.activities ?? [];
+      r.activities = acts.length;
+      r.period = body.period_name ?? null;
+      const lang = src.languages?.[0] ?? "de";
+
+      // Termine bauen (nur kommende, nur für Kinder)
+      type Row = Record<string, unknown> & { dedupe_key: string; source_url: string };
+      const rows: { row: Row; act: Activity; cats: string[] }[] = [];
+      for (const a of acts) {
+        const ageMin = a.age?.min ?? null;
+        const ageMax = a.age?.max ?? null;
+        if (ageMin != null && ageMin > 16) continue;
+        for (const d of a.dates ?? []) {
+          if (d.end_date < today) continue;
+          const dedupe_key = `feriennet:${a.url}#${d.start_date}T${d.start_time}`;
+          const loc = (a.location ?? "").trim();
+          const place = (places ?? []).find((p: any) =>
+            new RegExp(`\\b(${p.name_de}|${p.name_fr})\\b`, "i").test(loc));
+          const cMin = a.cost?.min ?? null, cMax = a.cost?.max ?? null;
+          const allDay = d.start_time.startsWith("00:00") && d.end_time.startsWith("23:59");
+          rows.push({
+            act: a,
+            cats: [...new Set((a.tags ?? []).map((t) => TAG_TO_CATEGORY[t.toLowerCase()]).filter(Boolean))],
+            row: {
+              dedupe_key,
+              slug: `${slugify(a.title)}-${d.start_date}-${await shortHash(dedupe_key)}`,
+              source_id: src.id,
+              source_url: a.url,
+              registration_url: a.url,
+              title: a.title.trim(),
+              lang,
+              starts_at: zurichIso(d.start_date, d.start_time),
+              ends_at: zurichIso(d.end_date, d.end_time),
+              all_day: allDay,
+              place_id: place?.id ?? null,
+              venue_name: loc.split(/\r?\n/)[0] || null,
+              address: [a.zip_code, loc.replace(/\s+/g, " ")].filter(Boolean).join(" ") || null,
+              age_min: ageMin != null && ageMin <= 18 ? ageMin : null,
+              age_max: ageMax != null && ageMax <= 18 ? ageMax : null,
+              price_chf: cMin != null && cMin === cMax ? cMin : null,
+              price_note: cMin != null && cMax != null && cMin !== cMax ? `CHF ${cMin}–${cMax}` : null,
+              organizer_name: a.provider?.trim() || null,
+              extracted_at: new Date().toISOString(),
+              updated_at: new Date().toISOString(),
+            },
+          });
+        }
+      }
+      r.upcoming = rows.length;
+      if (!rows.length || dryRun) { report.push(r); if (!dryRun) await markFetched(db, src, r, null); continue; }
+
+      // Bestehende Einträge und vorhandene Texte (pro Angebot) holen
+      const { data: existing } = await db.from("events")
+        .select("id,dedupe_key,source_url,summary_de,summary_fr,summary_it,summary_en")
+        .in("source_url", [...new Set(rows.map((x) => x.row.source_url))]);
+      const byKey = new Map((existing ?? []).map((e: any) => [e.dedupe_key, e]));
+      const textByUrl = new Map<string, Record<string, string>>();
+      for (const e of existing ?? []) if (e.summary_de) textByUrl.set(e.source_url, {
+        de: e.summary_de, fr: e.summary_fr, it: e.summary_it, en: e.summary_en });
+
+      // Neue Texte schreiben lassen (pro Angebot einmal, in Paketen)
+      const needText = [...new Map(rows.filter((x) => !textByUrl.has(x.row.source_url))
+        .map((x) => [x.act.url, x.act])).values()];
+      if (claude && needText.length && summariesLeft > 0) {
+        const todo = needText.slice(0, summariesLeft);
+        for (let i = 0; i < todo.length; i += 10) {
+          const got = await writeSummaries(claude, todo.slice(i, i + 10));
+          got.forEach((v, k) => textByUrl.set(k, v));
+        }
+        summariesLeft -= todo.length;
+      }
+
+      for (const { row, cats: rowCats } of rows) {
+        const prev = byKey.get(row.dedupe_key);
+        const text = textByUrl.get(row.source_url);
+        if (prev) {
+          const upd: Record<string, unknown> = { ...row };
+          delete upd.slug; // URL bleibt stabil
+          if (!prev.summary_de && text) LANGS.forEach((l) => (upd[`summary_${l}`] = text[l]));
+          const { error } = await db.from("events").update(upd).eq("id", prev.id);
+          if (error) throw new Error(error.message);
+          r.updated++;
+        } else {
+          const id = crypto.randomUUID(); // kein insert().select(): id selbst setzen
+          const ins: Record<string, unknown> = { ...row, id, status: src.trusted ? "published" : "review" };
+          if (text) LANGS.forEach((l) => (ins[`summary_${l}`] = text[l]));
+          else { ins.status = "draft"; ins.review_reason = "Kurzbeschreibung fehlt noch"; r.waitingForText++; }
+          const { error } = await db.from("events").insert(ins);
+          if (error) throw new Error(error.message);
+          const links = rowCats.map((k) => catId.get(k)).filter(Boolean).map((cid) => ({ event_id: id, category_id: cid }));
+          if (links.length) await db.from("event_categories").insert(links);
+          r.inserted++;
+        }
+      }
+      // Entwürfe, die inzwischen einen Text haben, in die Prüfung geben
+      await db.from("events").update({ status: src.trusted ? "published" : "review", review_reason: null })
+        .eq("source_id", src.id).eq("status", "draft").not("summary_de", "is", null);
+      await markFetched(db, src, r, null);
+    } catch (e) {
+      r.error = String((e as Error).message ?? e);
+      if (!dryRun) await markFetched(db, src, r, r.error);
+    }
+    report.push(r);
+  }
+  return json({ dryRun, sources: report.length, report });
+});
+
+async function markFetched(db: any, src: Source, r: any, err: string | null) {
+  await db.from("sources").update({
+    last_fetched_at: new Date().toISOString(),
+    last_event_count: r.upcoming ?? 0,
+    last_error: err,
+  }).eq("id", src.id);
+}

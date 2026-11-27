@@ -27,6 +27,18 @@ export function formatDate(lang: Lang, iso: string, withTime: boolean) {
   }).format(new Date(iso));
 }
 
+const dayKey = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date(iso));
+const timeOf = (lang: Lang, iso: string) =>
+  new Intl.DateTimeFormat(locale(lang), { timeZone: TZ, hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+
+// Gleicher Tag: „Mi., 31. März, 13:30–15:00“; sonst von–bis mit Datum.
+export function formatRange(lang: Lang, start: string, end: string | null, allDay: boolean) {
+  if (!end) return formatDate(lang, start, !allDay);
+  if (dayKey(start) === dayKey(end))
+    return allDay ? formatDate(lang, start, false) : `${formatDate(lang, start, false)}, ${timeOf(lang, start)}–${timeOf(lang, end)}`;
+  return `${formatDate(lang, start, !allDay)} – ${formatDate(lang, end, !allDay)}`;
+}
+
 export function formatAge(lang: Lang, min: number | null, max: number | null) {
   const T = t[lang];
   if (min != null && max != null) return `${min}–${max} ${T.years}`;

@@ -3,7 +3,7 @@ import Base from "../layouts/Base.astro";
 import type { Lang, Place, EventItem } from "../lib/types";
 import { LANGS } from "../lib/types";
 import { loadData, placeHasPage as hasPage } from "../lib/data";
-import { t, eventPath, placePath, placeName, formatDate, formatAge, formatPrice, hasLang, summary } from "../lib/i18n";
+import { t, eventPath, placePath, placeName, formatDate, formatRange, formatAge, formatPrice, hasLang, summary } from "../lib/i18n";
 interface Props { lang: Lang; event: EventItem; places: Place[] }
 const { lang, event: e, places } = Astro.props;
 const T = t[lang];
@@ -40,7 +40,7 @@ const desc = (text ?? `${e.title} – ${formatDate(lang, e.starts_at, false)}${p
   <h1>{e.title}</h1>
   {text && <p>{text}</p>}
   <dl class="facts">
-    <dt>{T.when}</dt><dd>{formatDate(lang, e.starts_at, !e.all_day)}{e.ends_at && ` – ${formatDate(lang, e.ends_at, !e.all_day)}`}</dd>
+    <dt>{T.when}</dt><dd>{formatRange(lang, e.starts_at, e.ends_at, e.all_day)}</dd>
     {where && <><dt>{T.where}</dt><dd>{where}</dd></>}
     {age && <><dt>{T.age}</dt><dd>{age}</dd></>}
     {price && <><dt>{T.price}</dt><dd>{price}</dd></>}

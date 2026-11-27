@@ -190,6 +190,12 @@ async function run(db: any, params: any) {
           if (d.end_date < today) continue;
           const dedupe_key = `feriennet:${a.url}#${d.start_date}T${d.start_time}`;
           const loc = (a.location ?? "").trim();
+          // Ort ist Freitext über mehrere Zeilen, oft mit E-Mail und Website: nur Adresszeilen behalten
+          const locLines = [...new Set(loc.split(/\r?\n/)
+            .map((l) => l.replace(/\S+@\S+|(https?:\/\/|www\.)\S+/gi, "").replace(/\s+/g, " ").trim())
+            .filter(Boolean))];
+          const zip = a.zip_code != null ? String(a.zip_code) : "";
+          const addrText = locLines.join(", ");
           const place = (places ?? []).find((p: any) =>
             new RegExp(`\\b(${p.name_de}|${p.name_fr})\\b`, "i").test(loc));
           const cMin = a.cost?.min ?? null, cMax = a.cost?.max ?? null;
@@ -209,8 +215,10 @@ async function run(db: any, params: any) {
               ends_at: zurichIso(d.end_date, d.end_time),
               all_day: allDay,
               place_id: place?.id ?? null,
-              venue_name: loc.split(/\r?\n/)[0] || null,
-              address: [a.zip_code, loc.replace(/\s+/g, " ")].filter(Boolean).join(" ") || null,
+              venue_name: locLines[0] || null,
+              address: locLines.length > 1 || (zip && !addrText.includes(zip))
+                ? [locLines.slice(1).join(", "), zip && !addrText.includes(zip) ? zip : ""].filter(Boolean).join(", ") || null
+                : null,
               age_min: ageMin != null && ageMin <= 18 ? ageMin : null,
               age_max: ageMax != null && ageMax <= 18 ? ageMax : null,
               price_chf: cMin != null && cMin === cMax ? cMin : null,

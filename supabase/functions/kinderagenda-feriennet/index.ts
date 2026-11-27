@@ -77,9 +77,10 @@ const SUMMARY_SCHEMA = {
       items: {
         type: "object",
         additionalProperties: false,
-        required: ["id", "de", "fr", "it", "en"],
+        required: ["id", "is_activity", "de", "fr", "it", "en"],
         properties: {
           id: { type: "string" },
+          is_activity: { type: "boolean" },
           de: { type: "string" }, fr: { type: "string" }, it: { type: "string" }, en: { type: "string" },
         },
       },
@@ -94,6 +95,9 @@ sentences in German (Swiss spelling, "ss" not "ß"), French, Italian and English
 - Do not copy sentences or distinctive phrases from the organiser's text; say it in your own words.
 - No marketing tone, no exclamation marks, no year numbers.
 - Leave out booking rules and internal details (e.g. "only with a valid SwissPass") unless they matter to a parent deciding.
+Set is_activity to false when the entry is not a bookable activity for children but a notice, placeholder or
+administrative item (e.g. "offers will be published here soon", a membership fee, a pass or ticket order on its own);
+still write the four texts.
 Return one item per activity, with the given id.`;
 
 async function writeSummaries(client: Anthropic, acts: Activity[]): Promise<Map<string, Record<string, string>>> {
@@ -120,7 +124,7 @@ async function writeSummaries(client: Anthropic, acts: Activity[]): Promise<Map<
   const out = new Map<string, Record<string, string>>();
   for (const it of parsed.items ?? []) {
     const a = acts[Number(it.id)];
-    if (a) out.set(a.url, { de: it.de, fr: it.fr, it: it.it, en: it.en });
+    if (a) out.set(a.url, { de: it.de, fr: it.fr, it: it.it, en: it.en, notActivity: it.is_activity === false ? "1" : "" });
   }
   return out;
 }
@@ -249,6 +253,7 @@ async function run(db: any, params: any) {
           const upd: Record<string, unknown> = { ...row };
           delete upd.slug; // URL bleibt stabil
           if (!prev.summary_de && text) LANGS.forEach((l) => (upd[`summary_${l}`] = text[l]));
+          if (!prev.summary_de && text?.notActivity) { upd.status = "rejected"; upd.review_reason = "Laut Claude kein Angebot (Hinweis/Platzhalter)"; }
           const { error } = await db.from("events").update(upd).eq("id", prev.id);
           if (error) throw new Error(error.message);
           r.updated++;
@@ -256,7 +261,8 @@ async function run(db: any, params: any) {
           const id = crypto.randomUUID(); // kein insert().select(): id selbst setzen
           const ins: Record<string, unknown> = { ...row, id, status: src.trusted ? "published" : "review" };
           if (text) LANGS.forEach((l) => (ins[`summary_${l}`] = text[l]));
-          else { ins.status = "draft"; ins.review_reason = "Kurzbeschreibung fehlt noch"; r.waitingForText++; }
+          if (text?.notActivity) { ins.status = "rejected"; ins.review_reason = "Laut Claude kein Angebot (Hinweis/Platzhalter)"; r.rejected = (r.rejected ?? 0) + 1; }
+          else if (!text) { ins.status = "draft"; ins.review_reason = "Kurzbeschreibung fehlt noch"; r.waitingForText++; }
           const { error } = await db.from("events").insert(ins);
           if (error) throw new Error(error.message);
           const links = rowCats.map((k) => catId.get(k)).filter(Boolean).map((cid) => ({ event_id: id, category_id: cid }));

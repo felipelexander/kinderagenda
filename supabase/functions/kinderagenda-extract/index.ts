@@ -152,7 +152,7 @@ async function run(db: any, params: any) {
           const ageOk = (n: any) => Number.isInteger(n) && n >= 0 && n <= 18;
           const row: Record<string, unknown> = {
             dedupe_key, source_id: src.id, source_url: page.url,
-            registration_url: ev.registration_url?.startsWith("http") ? ev.registration_url : page.url,
+            registration_url: ev.registration_url?.startsWith("http") && page.text.includes(ev.registration_url) ? ev.registration_url : page.url, // nur Links, die auf der Seite stehen
             title: String(ev.title).trim(), lang: (src.languages?.[0] ?? "de"),
             starts_at: zurichIso(ev.start_date, startTime ?? "00:00"),
             ends_at: endDate || endTime ? zurichIso(endDate ?? ev.start_date, endTime ?? "23:59") : null,

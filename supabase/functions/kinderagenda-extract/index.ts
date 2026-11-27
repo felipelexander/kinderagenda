@@ -148,7 +148,8 @@ async function run(db: any, params: any) {
           const startTime = /^\d{2}:\d{2}$/.test(ev.start_time ?? "") ? ev.start_time : null;
           const endTime = /^\d{2}:\d{2}$/.test(ev.end_time ?? "") ? ev.end_time : null;
           const endDate = /^\d{4}-\d{2}-\d{2}$/.test(ev.end_date ?? "") ? ev.end_date : null;
-          const dedupe_key = `web:${page.url}#${ev.start_date}T${startTime ?? "00:00"}`;
+          // gleicher Termin kann auf mehreren Seiten derselben Quelle stehen → Schlüssel aus Quelle, Titel, Start
+          const dedupe_key = `web:${src.id}:${slugify(String(ev.title))}#${ev.start_date}T${startTime ?? "00:00"}`;
           const ageOk = (n: any) => Number.isInteger(n) && n >= 0 && n <= 18;
           const row: Record<string, unknown> = {
             dedupe_key, source_id: src.id, source_url: page.url,
@@ -165,9 +166,16 @@ async function run(db: any, params: any) {
             extracted_at: new Date().toISOString(), updated_at: new Date().toISOString(), themes_classified_at: new Date().toISOString(),
           };
           if (params.dryRun) { r.sample ??= []; if (r.sample.length < 3) r.sample.push({ ...row, reasons }); continue; }
-          const { data: prev } = await db.from("events").select("id").eq("dedupe_key", dedupe_key).maybeSingle();
+          let { data: prev } = await db.from("events").select("id").eq("dedupe_key", dedupe_key).maybeSingle();
+          if (!prev) {
+            // gleiche Quelle, gleiche Startzeit, gleicher Ort = derselbe Termin (Titel variieren zwischen Seiten)
+            const place = String(ev.venue ?? ev.locality ?? "").toLowerCase();
+            const { data: same } = await db.from("events").select("id,venue_name,locality")
+              .eq("source_id", src.id).eq("starts_at", row.starts_at).neq("status", "rejected");
+            prev = (same ?? []).find((x: any) => String(x.venue_name ?? x.locality ?? "").toLowerCase() === place) ?? null;
+          }
           if (prev) {
-            const upd = { ...row }; for (const k of ["summary_de", "summary_fr", "summary_it", "summary_en"]) delete upd[k];
+            const upd = { ...row }; for (const k of ["summary_de", "summary_fr", "summary_it", "summary_en", "dedupe_key", "title", "source_url"]) delete upd[k];
             await db.from("events").update(upd).eq("id", prev.id); r.updated++; continue;
           }
           const id = crypto.randomUUID();

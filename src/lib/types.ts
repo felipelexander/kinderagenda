@@ -28,5 +28,6 @@ export type EventItem = {
   price_note: string | null;
   registration_url: string | null;
   organizer_name: string | null;
+  source_label: string | null;
   categories: string[];
 } & PerLang<"summary", string | null>;

@@ -1,0 +1,191 @@
+// kinderagenda-extract – liest Termine aus normalen Webseiten (Agenden, Museen) mit Claude.
+//
+// Ablauf pro Quelle (sources.kind = 'webpage', active):
+// 1. Übersichtsseite laden; Claude wählt die Links zu einzelnen Angeboten für Kinder (max. maxPages).
+//    Gibt es keine Einzelseiten, wird die Übersichtsseite selbst ausgewertet.
+// 2. Jede Seite laden; Claude liest Titel, Datum, Ort, Alter, Preis, schreibt eigene Texte in vier Sprachen,
+//    ordnet Themen zu und gibt einen wörtlichen Beleg (evidence) mit dem Datum aus der Seite zurück.
+// 3. Prüfung ohne Claude: Beleg steht wörtlich auf der Seite, Datum liegt in der Zukunft, Angebot für Kinder.
+//    Bestanden → veröffentlicht; sonst → status 'review' mit Grund. Unbekannte Werte bleiben NULL.
+//
+// Aufruf: POST mit Header x-cron-secret, Body { dryRun?, source?: "<url>", maxPages?: number }
+
+import { createClient } from "npm:@supabase/supabase-js@2.119.2";
+import Anthropic from "npm:@anthropic-ai/sdk@1.14.0";
+
+const MODEL = "claude-opus-5-5";
+const UA = "kinderagenda.ch-bot/0.1 (+https://kinderagenda.ch)";
+const THEMES = ["sport", "workshop", "natur", "technik", "kochen", "musik", "theater", "museum", "ausflug", "markt", "sprachcamp"];
+const json = (b: unknown, s = 200) => new Response(JSON.stringify(b, null, 2), { status: s, headers: { "Content-Type": "application/json" } });
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+// HTML → lesbarer Text, Links als "Text [url]"
+function pageText(html: string, base: string): string {
+  let h = html.replace(/<(script|style|noscript|svg|header|footer|nav)\b[\s\S]*?<\/\1>/gi, " ");
+  h = h.replace(/<a\b[^>]*href="([^"#]+)"[^>]*>([\s\S]*?)<\/a>/gi, (_m, href, inner) => {
+    let url = href; try { url = new URL(href, base).href; } catch { /* keep */ }
+    return ` ${inner} [${url}] `;
+  });
+  h = h.replace(/<(br|p|div|li|h\d|tr|section|article)\b[^>]*>/gi, "\n").replace(/<[^>]+>/g, " ");
+  h = h.replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#0?39;|&rsquo;|&lsquo;/g, "'")
+    .replace(/&agrave;/g, "à").replace(/&egrave;/g, "è").replace(/&eacute;/g, "é").replace(/&ograve;/g, "ò").replace(/&ugrave;/g, "ù")
+    .replace(/&auml;/g, "ä").replace(/&ouml;/g, "ö").replace(/&uuml;/g, "ü").replace(/&hellip;/g, "…").replace(/&[a-z]+;/g, " ");
+  return h.split("\n").map((l) => l.replace(/\s+/g, " ").trim()).filter(Boolean).join("\n").slice(0, 60000);
+}
+const norm = (s: string) => s.toLowerCase().replace(/[\s ]+/g, " ").replace(/[’‘]/g, "'").trim();
+
+function slugify(s: string) {
+  return s.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60).replace(/-+$/g, "");
+}
+async function shortHash(s: string) {
+  const b = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].slice(0, 3).map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+function zurichIso(date: string, time: string) {
+  const t = time.length === 5 ? `${time}:00` : time;
+  const tz = new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Zurich", timeZoneName: "longOffset" })
+    .formatToParts(new Date(`${date}T${t}Z`)).find((p) => p.type === "timeZoneName")?.value ?? "GMT+01:00";
+  return `${date}T${t}${tz.replace("GMT", "") || "+00:00"}`;
+}
+
+async function ask(client: Anthropic, system: string, user: string, schema: object, maxTokens = 16000) {
+  const res = await client.beta.messages.create({
+    model: MODEL, max_tokens: maxTokens,
+    betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
+    output_config: { effort: "low", format: { type: "json_schema", schema } },
+    system, messages: [{ role: "user", content: user }],
+  } as any);
+  if (res.stop_reason === "refusal") throw new Error("refused");
+  const text = res.content.find((b: any) => b.type === "text") as any;
+  return JSON.parse(text?.text ?? "{}");
+}
+
+const LINKS_SCHEMA = { type: "object", additionalProperties: false, required: ["urls"],
+  properties: { urls: { type: "array", items: { type: "string" } } } };
+
+const N = (t: string) => ({ anyOf: [{ type: t }, { type: "null" }] });
+const EVENTS_SCHEMA = { type: "object", additionalProperties: false, required: ["events"], properties: { events: { type: "array", items: {
+  type: "object", additionalProperties: false,
+  required: ["title", "start_date", "start_time", "end_date", "end_time", "venue", "address", "zip", "locality", "canton",
+    "age_min", "age_max", "price_chf", "price_note", "registration_url", "organizer", "for_children", "evidence", "summary_de", "summary_fr", "summary_it", "summary_en", "themes"],
+  properties: {
+    title: { type: "string" }, start_date: { type: "string" }, start_time: N("string"), end_date: N("string"), end_time: N("string"),
+    venue: N("string"), address: N("string"), zip: N("string"), locality: N("string"), canton: N("string"),
+    age_min: N("integer"), age_max: N("integer"), price_chf: N("number"), price_note: N("string"),
+    registration_url: N("string"), organizer: N("string"), for_children: { type: "boolean" }, evidence: { type: "string" },
+    summary_de: { type: "string" }, summary_fr: { type: "string" }, summary_it: { type: "string" }, summary_en: { type: "string" },
+    themes: { type: "array", items: { type: "string", enum: THEMES } },
+  } } } } };
+
+const PICK_SYSTEM = `You help build kinderagenda.ch, a calendar of activities for children (0-16) in Switzerland.
+You get the text of an agenda or overview page; links appear as "text [url]". Return the URLs of pages that each describe
+one dated activity, event, course or workshop suitable for children or families. Skip permanent exhibitions without a date,
+pages for adults only, navigation and general pages. Return absolute URLs exactly as given, at most the requested number.
+If the page lists complete events itself and has no such detail pages, return an empty list.`;
+
+const EXTRACT_SYSTEM = (today: string) => `You extract dated activities for children (0-16) from a web page for kinderagenda.ch (Switzerland). Today is ${today}.
+Rules:
+- Only facts that are on the page. Unknown values are null; never guess prices, ages, times or places. A price of 0 only if the page says it is free.
+- One item per date. Skip activities without a specific date, permanent exhibitions and past dates. Use ISO dates (YYYY-MM-DD) and 24h times (HH:MM).
+- canton: two-letter Swiss canton code only if certain from the address, else null.
+- for_children: true only if the activity is meant for children or families (not adults only).
+- evidence: copy a short passage (max 200 characters) exactly as written on the page that contains this activity's date.
+- summary_*: two to three sentences in German (Swiss spelling, "ss" not "ß"), French, Italian and English, in your own words,
+  no copying of distinctive phrases, no marketing tone, no exclamation marks, no year numbers.
+- themes: one to three from the list that clearly fit.`;
+
+Deno.serve(async (req) => {
+  const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { db: { schema: "kinderagenda" } });
+  const given = req.headers.get("x-cron-secret");
+  const { data: secret } = await db.rpc("cron_secret");
+  if (!given || !secret || given !== secret) return json({ error: "unauthorized" }, 401);
+  const params = req.method === "POST" ? await req.json().catch(() => ({})) : {};
+  if (params.dryRun) return json(await run(db, params));
+  // @ts-ignore EdgeRuntime ist global
+  EdgeRuntime.waitUntil(run(db, params).then((r) => console.log(JSON.stringify(r))).catch((e) => console.error(e)));
+  return json({ started: true }, 202);
+});
+
+async function run(db: any, params: any) {
+  const apiKey = Deno.env.get("ANTHROPIC_API_KEY");
+  if (!apiKey) return { error: "ANTHROPIC_API_KEY missing" };
+  const claude = new Anthropic({ apiKey });
+  const maxPages = Number(params.maxPages ?? 12);
+  const today = new Date().toISOString().slice(0, 10);
+  let q = db.from("sources").select("id,name,url,region,languages,trusted").eq("active", true).eq("kind", "webpage");
+  if (params.source) q = q.eq("url", params.source);
+  const { data: sources } = await q;
+  const { data: cats } = await db.from("categories").select("id,key");
+  const catId = new Map((cats ?? []).map((c: any) => [c.key, c.id]));
+  const report: any[] = [];
+
+  for (const src of sources ?? []) {
+    const r: any = { source: src.name, pages: 0, found: 0, published: 0, review: 0, skipped: 0, updated: 0 };
+    try {
+      const res = await fetch(src.url, { headers: { "User-Agent": UA } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const overview = pageText(await res.text(), res.url);
+      const pick = await ask(claude, PICK_SYSTEM, `Maximum ${maxPages} URLs.\n\n${overview}`, LINKS_SCHEMA, 4000);
+      const host = new URL(res.url).host;
+      const urls: string[] = [...new Set<string>((pick.urls ?? []).filter((u: string) => { try { return new URL(u).host === host; } catch { return false; } }))].slice(0, maxPages);
+      const pages: { url: string; text: string }[] = urls.length ? [] : [{ url: res.url, text: overview }];
+      for (const u of urls) {
+        await sleep(1500); // höflich zur Quelle
+        const p = await fetch(u, { headers: { "User-Agent": UA } });
+        if (p.ok) pages.push({ url: p.url, text: pageText(await p.text(), p.url) });
+      }
+      r.pages = pages.length;
+
+      for (const page of pages) {
+        const out = await ask(claude, EXTRACT_SYSTEM(today), `URL: ${page.url}\n\n${page.text}`, EVENTS_SCHEMA);
+        for (const ev of out.events ?? []) {
+          r.found++;
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(ev.start_date) || (ev.end_date ?? ev.start_date) < today) { r.skipped++; continue; }
+          const reasons: string[] = [];
+          if (!ev.for_children) reasons.push("nicht klar für Kinder");
+          if (!ev.evidence || !norm(page.text).includes(norm(ev.evidence))) reasons.push("Datum nicht wörtlich auf der Seite belegt");
+          const startTime = /^\d{2}:\d{2}$/.test(ev.start_time ?? "") ? ev.start_time : null;
+          const endTime = /^\d{2}:\d{2}$/.test(ev.end_time ?? "") ? ev.end_time : null;
+          const endDate = /^\d{4}-\d{2}-\d{2}$/.test(ev.end_date ?? "") ? ev.end_date : null;
+          const dedupe_key = `web:${page.url}#${ev.start_date}T${startTime ?? "00:00"}`;
+          const ageOk = (n: any) => Number.isInteger(n) && n >= 0 && n <= 18;
+          const row: Record<string, unknown> = {
+            dedupe_key, source_id: src.id, source_url: page.url,
+            registration_url: ev.registration_url?.startsWith("http") ? ev.registration_url : page.url,
+            title: String(ev.title).trim(), lang: (src.languages?.[0] ?? "de"),
+            starts_at: zurichIso(ev.start_date, startTime ?? "00:00"),
+            ends_at: endDate || endTime ? zurichIso(endDate ?? ev.start_date, endTime ?? "23:59") : null,
+            all_day: !startTime,
+            venue_name: ev.venue, address: ev.address, zip: ev.zip, locality: ev.locality,
+            canton: /^[A-Z]{2}$/.test(ev.canton ?? "") ? ev.canton : (/^[A-Z]{2}$/.test(src.region ?? "") ? src.region : null),
+            age_min: ageOk(ev.age_min) ? ev.age_min : null, age_max: ageOk(ev.age_max) ? ev.age_max : null,
+            price_chf: typeof ev.price_chf === "number" && ev.price_chf >= 0 ? ev.price_chf : null, price_note: ev.price_note,
+            organizer_name: ev.organizer, summary_de: ev.summary_de, summary_fr: ev.summary_fr, summary_it: ev.summary_it, summary_en: ev.summary_en,
+            extracted_at: new Date().toISOString(), updated_at: new Date().toISOString(), themes_classified_at: new Date().toISOString(),
+          };
+          if (params.dryRun) { r.sample ??= []; if (r.sample.length < 3) r.sample.push({ ...row, reasons }); continue; }
+          const { data: prev } = await db.from("events").select("id").eq("dedupe_key", dedupe_key).maybeSingle();
+          if (prev) {
+            const upd = { ...row }; for (const k of ["summary_de", "summary_fr", "summary_it", "summary_en"]) delete upd[k];
+            await db.from("events").update(upd).eq("id", prev.id); r.updated++; continue;
+          }
+          const id = crypto.randomUUID();
+          const status = reasons.length ? "review" : "published";
+          const { error } = await db.from("events").insert({ ...row, id, status, review_reason: reasons.join("; ") || null,
+            slug: `${slugify(row.title as string)}-${ev.start_date}-${await shortHash(dedupe_key)}` });
+          if (error) throw new Error(error.message);
+          const links = (ev.themes ?? []).map((k: string) => catId.get(k)).filter(Boolean).map((cid: string) => ({ event_id: id, category_id: cid }));
+          if (links.length) await db.from("event_categories").upsert(links, { onConflict: "event_id,category_id", ignoreDuplicates: true });
+          status === "published" ? r.published++ : r.review++;
+        }
+      }
+      if (!params.dryRun) await db.from("sources").update({ last_fetched_at: new Date().toISOString(), last_event_count: r.found, last_error: null, robots_checked_at: new Date().toISOString() }).eq("id", src.id);
+    } catch (e) {
+      r.error = String((e as Error).message ?? e);
+      if (!params.dryRun) await db.from("sources").update({ last_fetched_at: new Date().toISOString(), last_error: r.error }).eq("id", src.id);
+    }
+    report.push(r);
+  }
+  return { dryRun: !!params.dryRun, report };
+}

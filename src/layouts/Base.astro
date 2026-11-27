@@ -98,6 +98,10 @@ const T = t[lang];
       .ticket h3 { font-size: 1.12rem; font-weight: 600; overflow-wrap: break-word; hyphens: auto; }
       .ticket .where { font-size: .9rem; color: var(--muted); }
       .ticket .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+      .motif { display: inline-grid; place-items: center; border-radius: 50%; background: var(--tint); color: #17213a; flex: none; }
+      .motif svg { width: 64%; height: 64%; }
+      .card-motif { position: absolute; top: 12px; right: 12px; }
+      .ticket h3, .ticket .where { padding-right: 52px; }
       @media (prefers-reduced-motion: reduce) { .ticket, .ticket:hover { transition: none; transform: none; } }
     </style>
   </head>

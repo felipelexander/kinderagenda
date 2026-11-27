@@ -7,6 +7,16 @@ export const homePath = (lang: Lang) => prefix(lang) || "/";
 export const placePath = (lang: Lang, p: Place) => `${prefix(lang)}/${p[`slug_${lang}`]}`;
 export const eventPath = (lang: Lang, e: EventItem) => `${prefix(lang)}/event/${e.slug}`;
 
+export function slugify(s: string) {
+  return s.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue")
+    .normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+// Kantons- und Ortsseiten: /kanton/thurgau, /fr/canton/thurgovie, /it/cantone/turgovia, /en/canton/thurgau
+export const CANTON_SEG: Record<Lang, string> = { de: "kanton", fr: "canton", it: "cantone", en: "canton" };
+export const cantonSlug = (lang: Lang, code: string) => slugify(cantonName(lang, code));
+export const cantonPath = (lang: Lang, code: string) => `${prefix(lang)}/${CANTON_SEG[lang]}/${cantonSlug(lang, code)}`;
+export const localityPath = (lang: Lang, code: string, locality: string) => `${cantonPath(lang, code)}/${slugify(locality)}`;
+
 export const placeName = (lang: Lang, p: Place) => p[`name_${lang}`];
 export const categoryName = (lang: Lang, c: Category) => c[`name_${lang}`];
 
@@ -94,7 +104,7 @@ export const t = {
     noResults: "Keine Angebote für diese Auswahl. Probier ein anderes Alter oder einen anderen Ort.",
     stats: (n: number, c: number) => `${n} Angebote in ${c} ${c === 1 ? "Kanton" : "Kantonen"}`,
     ferienpassNote: "Ferienpass-Angebot: Anmeldung über den Ferienpass der Region. Oft nur für Kinder aus den beteiligten Gemeinden.",
-    more: "Mehr in der Nähe", next: "Als Nächstes", back: "Alle Angebote", filters: "Filter",
+    more: "Mehr in der Nähe", cantonH1: (n: string) => `Mit Kindern im Kanton ${n}`, cantonDesc: (n: string) => `Kurse, Workshops, Ferienpass-Angebote und Ausflüge für Kinder im Kanton ${n}.`, localityH1: (n: string) => `Mit Kindern in ${n}`, localityDesc: (n: string) => `Kurse, Workshops, Ferienpass-Angebote und Ausflüge für Kinder in ${n}.`, cantons: "Kantone", localitiesIn: "Orte", next: "Als Nächstes", back: "Alle Angebote", filters: "Filter",
     footer: "Angaben ohne Gewähr. Massgeblich ist jeweils die verlinkte Quelle. Daten unter anderem von Pro Juventute Feriennet.",
   },
   fr: {
@@ -118,7 +128,7 @@ export const t = {
     noResults: "Aucune activité pour cette sélection. Essayez un autre âge ou un autre lieu.",
     stats: (n: number, c: number) => `${n} activités dans ${c} canton${c === 1 ? "" : "s"}`,
     ferienpassNote: "Passeport vacances : inscription via le passeport vacances de la région, souvent réservé aux enfants des communes participantes.",
-    more: "À proximité", next: "Prochainement", back: "Toutes les activités", filters: "Filtres",
+    more: "À proximité", cantonH1: (n: string) => `Avec des enfants dans le canton de ${n}`, cantonDesc: (n: string) => `Cours, ateliers, passeports vacances et sorties pour enfants dans le canton de ${n}.`, localityH1: (n: string) => `Avec des enfants à ${n}`, localityDesc: (n: string) => `Cours, ateliers, passeports vacances et sorties pour enfants à ${n}.`, cantons: "Cantons", localitiesIn: "Lieux", next: "Prochainement", back: "Toutes les activités", filters: "Filtres",
     footer: "Informations sans garantie. La source indiquée fait foi. Données notamment de Pro Juventute Feriennet.",
   },
   it: {
@@ -142,7 +152,7 @@ export const t = {
     noResults: "Nessuna attività per questa selezione. Prova un'altra età o un altro luogo.",
     stats: (n: number, c: number) => `${n} attività in ${c} cantoni`,
     ferienpassNote: "Passaporto vacanze: iscrizione tramite il passaporto vacanze della regione, spesso riservato ai bambini dei comuni partecipanti.",
-    more: "Nelle vicinanze", next: "Prossimamente", back: "Tutte le attività", filters: "Filtri",
+    more: "Nelle vicinanze", cantonH1: (n: string) => `Con i bambini nel Canton ${n}`, cantonDesc: (n: string) => `Corsi, laboratori, passaporti vacanze e gite per bambini nel Canton ${n}.`, localityH1: (n: string) => `Con i bambini a ${n}`, localityDesc: (n: string) => `Corsi, laboratori, passaporti vacanze e gite per bambini a ${n}.`, cantons: "Cantoni", localitiesIn: "Luoghi", next: "Prossimamente", back: "Tutte le attività", filters: "Filtri",
     footer: "Dati senza garanzia. Fa fede la fonte indicata. Dati tra l'altro da Pro Juventute Feriennet.",
   },
   en: {
@@ -166,7 +176,7 @@ export const t = {
     noResults: "No activities for this selection. Try another age or place.",
     stats: (n: number, c: number) => `${n} activities in ${c} canton${c === 1 ? "" : "s"}`,
     ferienpassNote: "Holiday-pass activity: book through the region's holiday pass, often only for children from the participating municipalities.",
-    more: "Nearby", next: "Up next", back: "All activities", filters: "Filters",
+    more: "Nearby", cantonH1: (n: string) => `With kids in the canton of ${n}`, cantonDesc: (n: string) => `Courses, workshops, holiday-pass activities and outings for children in the canton of ${n}.`, localityH1: (n: string) => `With kids in ${n}`, localityDesc: (n: string) => `Courses, workshops, holiday-pass activities and outings for children in ${n}.`, cantons: "Cantons", localitiesIn: "Places", next: "Up next", back: "All activities", filters: "Filters",
     footer: "No guarantee for the details. The linked source is authoritative. Data includes Pro Juventute Feriennet.",
   },
 } satisfies Record<Lang, unknown>;

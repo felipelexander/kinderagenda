@@ -1,0 +1,48 @@
+---
+// Seite für einen Kanton oder einen Ort in einem Kanton (für Suchen wie „Kinder Ausflug Thurgau“).
+import Base from "../layouts/Base.astro";
+import EventCard from "./EventCard.astro";
+import type { Lang } from "../lib/types";
+import { LANGS } from "../lib/types";
+import { t, homePath, cantonName, cantonPath, localityPath } from "../lib/i18n";
+import { loadData, cantonEvents, localityEvents, cantonsWithPage, localitiesWithPage } from "../lib/data";
+interface Props { lang: Lang; canton: string; locality?: string }
+const { lang, canton, locality } = Astro.props;
+const T = t[lang];
+const { events: all, categories } = await loadData();
+const events = locality ? localityEvents(all, canton, locality, lang) : cantonEvents(all, canton, lang);
+const cName = cantonName(lang, canton);
+const name = locality ?? cName;
+const h1 = locality ? T.localityH1(locality) : T.cantonH1(cName);
+const desc = locality ? T.localityDesc(locality) : T.cantonDesc(cName);
+const has = (l: Lang) => locality ? localitiesWithPage(all, canton, l).includes(locality) : cantonsWithPage(all, l).includes(canton);
+const alternates = Object.fromEntries(LANGS.filter(has).map((l) => [l, locality ? localityPath(l, canton, locality) : cantonPath(l, canton)]));
+const subPlaces = locality ? [] : localitiesWithPage(all, canton, lang);
+---
+<Base lang={lang} title={`${h1} – ${T.siteName}`} description={desc} alternates={alternates}>
+  <section class="band"><div class="wrap">
+    <nav class="crumbs"><a href={homePath(lang)}>{T.siteName}</a>{locality && <> / <a href={cantonPath(lang, canton)}>{cName}</a></>}</nav>
+    <h1>{h1}</h1>
+    <p>{desc}</p>
+    <p class="stats">{T.results(events.length)}</p>
+  </div></section>
+  <div class="wrap body">
+    {subPlaces.length > 0 && (
+      <nav class="sub"><span>{T.localitiesIn}:</span>{subPlaces.map((l) => <a href={localityPath(lang, canton, l)}>{l}</a>)}</nav>
+    )}
+    <div class="grid">{events.map((e) => <EventCard lang={lang} e={e} categories={categories} />)}</div>
+  </div>
+  <style>
+    .band { background: var(--sun); color: var(--sun-ink); }
+    .band .wrap { padding-block: 22px 34px; display: grid; gap: 10px; }
+    .band h1 { font-size: clamp(2rem, 6vw, 3.6rem); font-weight: 800; letter-spacing: -0.02em; }
+    .band p { margin: 0; max-width: 60ch; }
+    .crumbs { font-size: .9rem; } .crumbs a { color: var(--sun-ink); font-weight: 600; }
+    .stats { width: fit-content; font-weight: 600; padding: 6px 12px; border-radius: 999px; background: var(--sun-ink); color: var(--sun); }
+    .body { display: grid; gap: 20px; padding-block: 24px; }
+    .sub { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .sub span { font: 600 .78rem/1 var(--font-body); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-right: 4px; }
+    .sub a { padding: 7px 12px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow); text-decoration: none; font-weight: 600; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 14px; }
+  </style>
+</Base>

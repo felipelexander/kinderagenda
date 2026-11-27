@@ -1,0 +1,11 @@
+---
+import RegionPage from "../../../components/RegionPage.astro";
+import { loadData, cantonsWithPage, localitiesWithPage } from "../../../lib/data";
+import { cantonSlug, slugify } from "../../../lib/i18n";
+export async function getStaticPaths() {
+  const { events } = await loadData();
+  return cantonsWithPage(events, "de").flatMap((code) => localitiesWithPage(events, code, "de")
+    .map((loc) => ({ params: { canton: cantonSlug("de", code), ort: slugify(loc) }, props: { code, loc } })));
+}
+---
+<RegionPage lang="de" canton={Astro.props.code} locality={Astro.props.loc} />

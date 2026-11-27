@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
-import { loadData, placeHasPage, IS_DEMO } from "../lib/data";
-import { homePath, placePath, eventPath, hasLang } from "../lib/i18n";
+import { loadData, placeHasPage, IS_DEMO, cantonsWithPage, localitiesWithPage } from "../lib/data";
+import { homePath, placePath, eventPath, hasLang, cantonPath, localityPath } from "../lib/i18n";
 import { LANGS, type Lang } from "../lib/types";
 
 // Eine Sitemap mit Sprachvarianten (xhtml:link) pro URL.
@@ -9,6 +9,12 @@ export const GET: APIRoute = async ({ site }) => {
   const abs = (p: string) => new URL(p, site).href;
   const groups: Partial<Record<Lang, string>>[] = [Object.fromEntries(LANGS.map((l) => [l, homePath(l)]))];
   for (const p of places) groups.push(Object.fromEntries(LANGS.filter((l) => placeHasPage(events, p.id, l)).map((l) => [l, placePath(l, p)])));
+  const codes = [...new Set(LANGS.flatMap((l) => cantonsWithPage(events, l)))];
+  for (const c of codes) {
+    groups.push(Object.fromEntries(LANGS.filter((l) => cantonsWithPage(events, l).includes(c)).map((l) => [l, cantonPath(l, c)])));
+    const locs = [...new Set(LANGS.flatMap((l) => localitiesWithPage(events, c, l)))];
+    for (const loc of locs) groups.push(Object.fromEntries(LANGS.filter((l) => localitiesWithPage(events, c, l).includes(loc)).map((l) => [l, localityPath(l, c, loc)])));
+  }
   for (const e of events) groups.push(Object.fromEntries(LANGS.filter((l) => hasLang(e, l)).map((l) => [l, eventPath(l, e)])));
 
   const body = IS_DEMO ? "" : groups.flatMap((g) => {

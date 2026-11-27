@@ -3,8 +3,8 @@ import Base from "../layouts/Base.astro";
 import EventCard from "./EventCard.astro";
 import type { Lang } from "../lib/types";
 import { LANGS } from "../lib/types";
-import { t, homePath, hasLang, dateParts, cantonName, categoryName, placePath, placeName } from "../lib/i18n";
-import { loadData, placeHasPage } from "../lib/data";
+import { t, homePath, hasLang, dateParts, cantonName, categoryName, placePath, placeName, cantonPath } from "../lib/i18n";
+import { loadData, placeHasPage, cantonsWithPage } from "../lib/data";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const T = t[lang];
@@ -28,6 +28,7 @@ const ages = Array.from({ length: 17 }, (_, i) => i);
 const placesWithPage = places.filter((p) => placeHasPage(all, p.id, lang));
 const alternates = Object.fromEntries(LANGS.map((l) => [l, homePath(l)]));
 const next = events[0];
+const cantonPages = cantonsWithPage(all, lang).sort((a, b) => cantonName(lang, a).localeCompare(cantonName(lang, b), lang));
 ---
 <Base lang={lang} title={`${T.siteName} – ${T.tagline}`} description={T.homeDesc} alternates={alternates}>
   <section class="hero">
@@ -101,6 +102,11 @@ const next = events[0];
           </div>
         </section>
       ))}
+      {cantonPages.length > 0 && (
+        <nav class="places"><h2>{T.cantons}</h2>
+          <p>{cantonPages.map((c) => <a href={cantonPath(lang, c)}>{cantonName(lang, c)}</a>)}</p>
+        </nav>
+      )}
       {placesWithPage.length > 0 && (
         <nav class="places"><h2>{T.places}</h2>
           <p>{placesWithPage.map((p) => <a href={placePath(lang, p)}>{placeName(lang, p)}</a>)}</p>

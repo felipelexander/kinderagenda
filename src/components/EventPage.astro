@@ -1,10 +1,11 @@
 ---
 import Base from "../layouts/Base.astro";
 import EventCard from "./EventCard.astro";
+import Motif from "./Motif.astro";
 import type { Lang, Place, EventItem } from "../lib/types";
 import { LANGS } from "../lib/types";
-import { loadData, placeHasPage as hasPage } from "../lib/data";
-import { t, eventPath, homePath, placePath, placeName, formatDate, formatRange, formatAge, formatPrice, hasLang, summary, dateParts, cantonName, categoryName } from "../lib/i18n";
+import { loadData, placeHasPage as hasPage, cantonsWithPage, localitiesWithPage } from "../lib/data";
+import { t, eventPath, homePath, placePath, placeName, formatDate, formatRange, formatAge, formatPrice, hasLang, summary, dateParts, cantonName, categoryName, cantonPath, localityPath } from "../lib/i18n";
 interface Props { lang: Lang; event: EventItem; places: Place[] }
 const { lang, event: e, places } = Astro.props;
 const T = t[lang];
@@ -59,6 +60,7 @@ const desc = (text ?? `${e.title} – ${formatDate(lang, e.starts_at, false)}${e
     <article class="event">
       <header class="head">
         <div class="bigstub" aria-hidden="true"><span class="wd">{dp.weekday}</span><span class="d">{dp.day}</span><span class="m">{dp.month}</span></div>
+        <Motif categories={e.categories} size={96} class="head-motif" />
         <div class="titles">
           {topics.length > 0 && <p class="topics">{topics.map((c) => <span class="badge pass">{categoryName(lang, c)}</span>)}</p>}
           <h1>{e.title}</h1>
@@ -86,6 +88,9 @@ const desc = (text ?? `${e.title} – ${formatDate(lang, e.starts_at, false)}${e
     </article>
 
     {placeHasPage && <p><a href={placePath(lang, place!)}>{T.allIn} {placeName(lang, place!)}</a></p>}
+    {e.canton && e.locality && localitiesWithPage(events, e.canton, lang).includes(e.locality)
+      ? <p><a href={localityPath(lang, e.canton, e.locality)}>{T.allIn} {e.locality}</a></p>
+      : e.canton && cantonsWithPage(events, lang).includes(e.canton) && <p><a href={cantonPath(lang, e.canton)}>{T.allIn} {cantonName(lang, e.canton)}</a></p>}
 
     {related.length + relatedFill.length > 0 && (
       <section class="related">
@@ -99,7 +104,10 @@ const desc = (text ?? `${e.title} – ${formatDate(lang, e.starts_at, false)}${e
     .page { display: grid; gap: 28px; padding-block: 20px 0; }
     .back { font-weight: 600; text-decoration: none; width: fit-content; }
     .event { background: var(--card); border-radius: 20px; box-shadow: var(--shadow); overflow: hidden; }
-    .head { display: grid; grid-template-columns: auto 1fr; gap: 0; background: var(--sun); color: var(--sun-ink); }
+    .head { position: relative; display: grid; grid-template-columns: auto 1fr; gap: 0; background: var(--sun); color: var(--sun-ink); }
+    .head :global(.head-motif) { position: absolute; right: clamp(16px, 4vw, 32px); top: 50%; transform: translateY(-50%) rotate(-6deg); box-shadow: 0 10px 24px -12px rgba(58,42,0,.5); }
+    @media (min-width: 641px) { .titles { padding-right: 140px; } }
+    @media (max-width: 640px) { .head :global(.head-motif) { display: none; } }
     .bigstub { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 20px clamp(16px, 4vw, 32px); border-right: 2px dashed color-mix(in srgb, var(--sun-ink) 35%, transparent); }
     .bigstub .wd { font: 600 .8rem/1 var(--font-body); text-transform: uppercase; letter-spacing: .12em; }
     .bigstub .d { font: 800 clamp(2.6rem, 8vw, 4rem)/1 var(--font-display); font-variant-numeric: tabular-nums; }

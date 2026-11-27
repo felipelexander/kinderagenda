@@ -1,3 +1,4 @@
+import { SITE } from "./site";
 import type { Lang, Place, Category, EventItem } from "./types";
 
 // Sprache kommt immer aus der URL: Deutsch ohne Präfix, Französisch unter /fr.
@@ -79,12 +80,18 @@ const CANTONS: Record<string, [string, string, string, string]> = {
   TG: ["Thurgau", "Thurgovie", "Turgovia", "Thurgau"], TI: ["Tessin", "Tessin", "Ticino", "Ticino"], UR: ["Uri", "Uri", "Uri", "Uri"],
   VD: ["Waadt", "Vaud", "Vaud", "Vaud"], VS: ["Wallis", "Valais", "Vallese", "Valais"], ZG: ["Zug", "Zoug", "Zugo", "Zug"], ZH: ["Zürich", "Zurich", "Zurigo", "Zurich"],
 };
+// Französisch braucht den Artikel: du Jura, du Valais, du Tessin, des Grisons, d'Argovie, de Fribourg
+export function cantonPhraseFr(code: string) {
+  const special: Record<string, string> = { JU: "du Jura", VS: "du Valais", TI: "du Tessin", GR: "des Grisons" };
+  const n = cantonName("fr", code);
+  return special[code] ?? (/^[AEIOUÂÉÈ]/i.test(n) ? `d'${n}` : `de ${n}`);
+}
 export const cantonName = (lang: Lang, code: string) => CANTONS[code]?.[LANGS_INDEX[lang]] ?? code;
 const LANGS_INDEX: Record<Lang, number> = { de: 0, fr: 1, it: 2, en: 3 };
 
 export const t = {
   de: {
-    siteName: "Kinderagenda",
+    siteName: SITE.name,
     tagline: "Ausflüge und Angebote für Kinder in der ganzen Schweiz",
     heroTitle: "Was machen wir heute?",
     heroLead: "Kurse, Workshops, Ferienpass-Angebote und Ausflüge für Kinder, nach Ort, Alter und Datum sortiert.",
@@ -104,11 +111,17 @@ export const t = {
     noResults: "Keine Angebote für diese Auswahl. Probier ein anderes Alter oder einen anderen Ort.",
     stats: (n: number, c: number) => `${n} Angebote in ${c} ${c === 1 ? "Kanton" : "Kantonen"}`,
     ferienpassNote: "Ferienpass-Angebot: Anmeldung über den Ferienpass der Region. Oft nur für Kinder aus den beteiligten Gemeinden.",
-    more: "Mehr in der Nähe", cantonH1: (n: string) => `Mit Kindern im Kanton ${n}`, cantonDesc: (n: string) => `Kurse, Workshops, Ferienpass-Angebote und Ausflüge für Kinder im Kanton ${n}.`, localityH1: (n: string) => `Mit Kindern in ${n}`, localityDesc: (n: string) => `Kurse, Workshops, Ferienpass-Angebote und Ausflüge für Kinder in ${n}.`, cantons: "Kantone", localitiesIn: "Orte", next: "Als Nächstes", back: "Alle Angebote", filters: "Filter",
+    more: "Mehr in der Nähe", submitPath: "/eintragen", submitCta: "Angebot eintragen", submitTitle: "Angebot eintragen", submitLead: "Sie organisieren etwas für Kinder? Tragen Sie es kostenlos ein. Wir prüfen jeden Eintrag, bevor er erscheint.",
+    fTitle: "Titel", fDesc: "Beschreibung", fDescHint: "Was erleben die Kinder? Mindestens ein, zwei Sätze.", fDate: "Datum", fEndDate: "Bis (bei mehrtägigen Angeboten)", fStart: "Beginn", fEnd: "Ende",
+    fVenue: "Ort / Lokal", fAddress: "Adresse", fZip: "PLZ", fLocality: "Ortschaft", fAgeFrom: "Alter von", fAgeTo: "bis", fPriceChf: "Preis in CHF", fFree: "Gratis",
+    fUrl: "Link zur Anmeldung oder Info", fOrganizer: "Veranstalter", fContactName: "Ihr Name", fContactEmail: "Ihre E-Mail (wird nicht veröffentlicht)",
+    fConsent: "Ich bestätige, dass die Angaben stimmen und veröffentlicht werden dürfen.", fSend: "Eintrag senden", fOptional: "optional", fChoose: "Bitte wählen",
+    sending: "Wird gesendet …", sent: "Danke! Wir prüfen Ihren Eintrag und melden uns per E-Mail, sobald er online ist.", sendError: "Das hat nicht geklappt. Bitte prüfen Sie die markierten Felder.", rateLimited: "Zu viele Einträge in kurzer Zeit. Bitte versuchen Sie es morgen wieder.",
+    fewHere: "Hier gibt es noch wenige Angebote. Kennen Sie eines? Tragen Sie es ein.", noneHere: "Im Moment ist hier noch nichts eingetragen.", allCantonsTitle: "Alle Kantone", cantonH1: (n: string) => `Mit Kindern im Kanton ${n}`, cantonDesc: (n: string) => `Kurse, Workshops, Ferienpass-Angebote und Ausflüge für Kinder im Kanton ${n}.`, localityH1: (n: string) => `Mit Kindern in ${n}`, localityDesc: (n: string) => `Kurse, Workshops, Ferienpass-Angebote und Ausflüge für Kinder in ${n}.`, cantons: "Kantone", localitiesIn: "Orte", next: "Als Nächstes", back: "Alle Angebote", filters: "Filter",
     footer: "Angaben ohne Gewähr. Massgeblich ist jeweils die verlinkte Quelle. Daten unter anderem von Pro Juventute Feriennet.",
   },
   fr: {
-    siteName: "Kinderagenda",
+    siteName: SITE.name,
     tagline: "Sorties et activités pour enfants dans toute la Suisse",
     heroTitle: "On fait quoi aujourd'hui ?",
     heroLead: "Cours, ateliers, passeports vacances et sorties pour enfants, triés par lieu, âge et date.",
@@ -128,11 +141,17 @@ export const t = {
     noResults: "Aucune activité pour cette sélection. Essayez un autre âge ou un autre lieu.",
     stats: (n: number, c: number) => `${n} activités dans ${c} canton${c === 1 ? "" : "s"}`,
     ferienpassNote: "Passeport vacances : inscription via le passeport vacances de la région, souvent réservé aux enfants des communes participantes.",
-    more: "À proximité", cantonH1: (n: string) => `Avec des enfants dans le canton de ${n}`, cantonDesc: (n: string) => `Cours, ateliers, passeports vacances et sorties pour enfants dans le canton de ${n}.`, localityH1: (n: string) => `Avec des enfants à ${n}`, localityDesc: (n: string) => `Cours, ateliers, passeports vacances et sorties pour enfants à ${n}.`, cantons: "Cantons", localitiesIn: "Lieux", next: "Prochainement", back: "Toutes les activités", filters: "Filtres",
+    more: "À proximité", submitPath: "/fr/proposer", submitCta: "Proposer une activité", submitTitle: "Proposer une activité", submitLead: "Vous organisez quelque chose pour les enfants ? Inscrivez-le gratuitement. Nous vérifions chaque proposition avant publication.",
+    fTitle: "Titre", fDesc: "Description", fDescHint: "Que vivent les enfants ? Une ou deux phrases au moins.", fDate: "Date", fEndDate: "Jusqu'au (activités sur plusieurs jours)", fStart: "Début", fEnd: "Fin",
+    fVenue: "Lieu / salle", fAddress: "Adresse", fZip: "NPA", fLocality: "Localité", fAgeFrom: "Âge de", fAgeTo: "à", fPriceChf: "Prix en CHF", fFree: "Gratuit",
+    fUrl: "Lien d'inscription ou d'information", fOrganizer: "Organisation", fContactName: "Votre nom", fContactEmail: "Votre e-mail (non publié)",
+    fConsent: "Je confirme que les informations sont exactes et peuvent être publiées.", fSend: "Envoyer", fOptional: "facultatif", fChoose: "Veuillez choisir",
+    sending: "Envoi …", sent: "Merci ! Nous vérifions votre proposition et vous écrivons dès qu'elle est en ligne.", sendError: "Cela n'a pas fonctionné. Veuillez vérifier les champs marqués.", rateLimited: "Trop de propositions en peu de temps. Veuillez réessayer demain.",
+    fewHere: "Encore peu d'activités ici. Vous en connaissez une ? Proposez-la.", noneHere: "Rien n'est encore inscrit ici pour le moment.", allCantonsTitle: "Tous les cantons", cantonH1: (n: string) => `Avec des enfants dans le canton ${n}`, cantonDesc: (n: string) => `Cours, ateliers, passeports vacances et sorties pour enfants dans le canton ${n}.`, localityH1: (n: string) => `Avec des enfants à ${n}`, localityDesc: (n: string) => `Cours, ateliers, passeports vacances et sorties pour enfants à ${n}.`, cantons: "Cantons", localitiesIn: "Lieux", next: "Prochainement", back: "Toutes les activités", filters: "Filtres",
     footer: "Informations sans garantie. La source indiquée fait foi. Données notamment de Pro Juventute Feriennet.",
   },
   it: {
-    siteName: "Kinderagenda",
+    siteName: SITE.name,
     tagline: "Gite e attività per bambini in tutta la Svizzera",
     heroTitle: "Cosa facciamo oggi?",
     heroLead: "Corsi, laboratori, passaporti vacanze e gite per bambini, ordinati per luogo, età e data.",
@@ -152,11 +171,17 @@ export const t = {
     noResults: "Nessuna attività per questa selezione. Prova un'altra età o un altro luogo.",
     stats: (n: number, c: number) => `${n} attività in ${c} cantoni`,
     ferienpassNote: "Passaporto vacanze: iscrizione tramite il passaporto vacanze della regione, spesso riservato ai bambini dei comuni partecipanti.",
-    more: "Nelle vicinanze", cantonH1: (n: string) => `Con i bambini nel Canton ${n}`, cantonDesc: (n: string) => `Corsi, laboratori, passaporti vacanze e gite per bambini nel Canton ${n}.`, localityH1: (n: string) => `Con i bambini a ${n}`, localityDesc: (n: string) => `Corsi, laboratori, passaporti vacanze e gite per bambini a ${n}.`, cantons: "Cantoni", localitiesIn: "Luoghi", next: "Prossimamente", back: "Tutte le attività", filters: "Filtri",
+    more: "Nelle vicinanze", submitPath: "/it/proponi", submitCta: "Proponi un'attività", submitTitle: "Proponi un'attività", submitLead: "Organizzate qualcosa per bambini? Inseritelo gratuitamente. Controlliamo ogni proposta prima della pubblicazione.",
+    fTitle: "Titolo", fDesc: "Descrizione", fDescHint: "Cosa vivono i bambini? Almeno una o due frasi.", fDate: "Data", fEndDate: "Fino al (attività su più giorni)", fStart: "Inizio", fEnd: "Fine",
+    fVenue: "Luogo / sala", fAddress: "Indirizzo", fZip: "NPA", fLocality: "Località", fAgeFrom: "Età da", fAgeTo: "a", fPriceChf: "Prezzo in CHF", fFree: "Gratuito",
+    fUrl: "Link per iscrizione o informazioni", fOrganizer: "Organizzazione", fContactName: "Il vostro nome", fContactEmail: "La vostra e-mail (non pubblicata)",
+    fConsent: "Confermo che i dati sono corretti e possono essere pubblicati.", fSend: "Invia", fOptional: "facoltativo", fChoose: "Scegliere",
+    sending: "Invio …", sent: "Grazie! Controlliamo la proposta e vi scriviamo appena è online.", sendError: "Non ha funzionato. Controllate i campi segnati.", rateLimited: "Troppe proposte in poco tempo. Riprovate domani.",
+    fewHere: "Qui ci sono ancora poche attività. Ne conoscete una? Proponetela.", noneHere: "Per ora qui non c'è ancora nulla.", allCantonsTitle: "Tutti i cantoni", cantonH1: (n: string) => `Con i bambini nel Canton ${n}`, cantonDesc: (n: string) => `Corsi, laboratori, passaporti vacanze e gite per bambini nel Canton ${n}.`, localityH1: (n: string) => `Con i bambini a ${n}`, localityDesc: (n: string) => `Corsi, laboratori, passaporti vacanze e gite per bambini a ${n}.`, cantons: "Cantoni", localitiesIn: "Luoghi", next: "Prossimamente", back: "Tutte le attività", filters: "Filtri",
     footer: "Dati senza garanzia. Fa fede la fonte indicata. Dati tra l'altro da Pro Juventute Feriennet.",
   },
   en: {
-    siteName: "Kinderagenda",
+    siteName: SITE.name,
     tagline: "Days out and activities for kids across Switzerland",
     heroTitle: "What shall we do today?",
     heroLead: "Courses, workshops, holiday-pass activities and outings for children, sorted by place, age and date.",
@@ -176,7 +201,13 @@ export const t = {
     noResults: "No activities for this selection. Try another age or place.",
     stats: (n: number, c: number) => `${n} activities in ${c} canton${c === 1 ? "" : "s"}`,
     ferienpassNote: "Holiday-pass activity: book through the region's holiday pass, often only for children from the participating municipalities.",
-    more: "Nearby", cantonH1: (n: string) => `With kids in the canton of ${n}`, cantonDesc: (n: string) => `Courses, workshops, holiday-pass activities and outings for children in the canton of ${n}.`, localityH1: (n: string) => `With kids in ${n}`, localityDesc: (n: string) => `Courses, workshops, holiday-pass activities and outings for children in ${n}.`, cantons: "Cantons", localitiesIn: "Places", next: "Up next", back: "All activities", filters: "Filters",
+    more: "Nearby", submitPath: "/en/submit", submitCta: "Add an activity", submitTitle: "Add an activity", submitLead: "Organising something for children? Add it for free. We check every entry before it goes live.",
+    fTitle: "Title", fDesc: "Description", fDescHint: "What will the children do? At least a sentence or two.", fDate: "Date", fEndDate: "Until (multi-day activities)", fStart: "Start", fEnd: "End",
+    fVenue: "Venue", fAddress: "Address", fZip: "Postcode", fLocality: "Town", fAgeFrom: "Age from", fAgeTo: "to", fPriceChf: "Price in CHF", fFree: "Free",
+    fUrl: "Link for booking or information", fOrganizer: "Organiser", fContactName: "Your name", fContactEmail: "Your email (not published)",
+    fConsent: "I confirm the details are correct and may be published.", fSend: "Send", fOptional: "optional", fChoose: "Please choose",
+    sending: "Sending …", sent: "Thank you! We will check your entry and email you once it is live.", sendError: "That didn't work. Please check the marked fields.", rateLimited: "Too many entries in a short time. Please try again tomorrow.",
+    fewHere: "Only a few activities here so far. Know one? Add it.", noneHere: "Nothing listed here yet.", allCantonsTitle: "All cantons", cantonH1: (n: string) => `With kids in the canton of ${n}`, cantonDesc: (n: string) => `Courses, workshops, holiday-pass activities and outings for children in the canton of ${n}.`, localityH1: (n: string) => `With kids in ${n}`, localityDesc: (n: string) => `Courses, workshops, holiday-pass activities and outings for children in ${n}.`, cantons: "Cantons", localitiesIn: "Places", next: "Up next", back: "All activities", filters: "Filters",
     footer: "No guarantee for the details. The linked source is authoritative. Data includes Pro Juventute Feriennet.",
   },
 } satisfies Record<Lang, unknown>;
@@ -195,3 +226,5 @@ export const timeRange = (lang: Lang, start: string, end: string | null, allDay:
   return end && new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Zurich" }).format(new Date(start)) === new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Zurich" }).format(new Date(end))
     ? `${f(start)}–${f(end)}` : f(start);
 };
+
+export const ALL_CANTONS = ["AG","AI","AR","BE","BL","BS","FR","GE","GL","GR","JU","LU","NE","NW","OW","SG","SH","SO","SZ","TG","TI","UR","VD","VS","ZG","ZH"];

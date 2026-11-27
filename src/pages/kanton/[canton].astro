@@ -1,10 +1,8 @@
 ---
 import RegionPage from "../../components/RegionPage.astro";
-import { loadData, cantonsWithPage } from "../../lib/data";
-import { cantonSlug } from "../../lib/i18n";
-export async function getStaticPaths() {
-  const { events } = await loadData();
-  return cantonsWithPage(events, "de").map((code) => ({ params: { canton: cantonSlug("de", code) }, props: { code } }));
+import { cantonSlug, ALL_CANTONS } from "../../lib/i18n";
+export function getStaticPaths() {
+  return ALL_CANTONS.map((code) => ({ params: { canton: cantonSlug("de", code) }, props: { code } }));
 }
 ---
 <RegionPage lang="de" canton={Astro.props.code} />

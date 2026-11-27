@@ -91,7 +91,7 @@ const desc = (text ?? `${e.title} – ${formatDate(lang, e.starts_at, false)}${e
     {placeHasPage && <p><a href={placePath(lang, place!)}>{T.allIn} {placeName(lang, place!)}</a></p>}
     {e.canton && e.locality && localitiesWithPage(events, e.canton, lang).includes(e.locality)
       ? <p><a href={localityPath(lang, e.canton, e.locality)}>{T.allIn} {e.locality}</a></p>
-      : e.canton && cantonsWithPage(events, lang).includes(e.canton) && <p><a href={cantonPath(lang, e.canton)}>{T.allIn} {cantonName(lang, e.canton)}</a></p>}
+      : e.canton && <p><a href={cantonPath(lang, e.canton)}>{T.allIn} {cantonName(lang, e.canton)}</a></p>}
 
     {related.length + relatedFill.length > 0 && (
       <section class="related">

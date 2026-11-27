@@ -1,11 +1,9 @@
 ---
 import RegionPage from "../../../components/RegionPage.astro";
-import { loadData, cantonsWithPage } from "../../../lib/data";
-import { cantonSlug, CANTON_SEG } from "../../../lib/i18n";
+import { cantonSlug, CANTON_SEG, ALL_CANTONS } from "../../../lib/i18n";
 import { PREFIXED_LANGS, type Lang } from "../../../lib/types";
-export async function getStaticPaths() {
-  const { events } = await loadData();
-  return PREFIXED_LANGS.flatMap((lang) => cantonsWithPage(events, lang)
+export function getStaticPaths() {
+  return PREFIXED_LANGS.flatMap((lang) => ALL_CANTONS
     .map((code) => ({ params: { lang, seg: CANTON_SEG[lang], canton: cantonSlug(lang, code) }, props: { code } })));
 }
 ---

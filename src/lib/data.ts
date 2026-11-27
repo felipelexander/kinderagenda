@@ -56,6 +56,8 @@ export const placeHasPage = (events: EventItem[], placeId: string, lang: Lang) =
 export const cantonEvents = (events: EventItem[], code: string, lang: Lang) => events.filter((e) => e.canton === code && hasLang(e, lang));
 export const localityEvents = (events: EventItem[], code: string, loc: string, lang: Lang) =>
   events.filter((e) => e.canton === code && e.locality === loc && hasLang(e, lang));
+// Jeder Kanton hat eine Seite; indexiert wird sie erst ab MIN_EVENTS_PER_PAGE Einträgen.
+export const cantonIndexable = (events: EventItem[], code: string, lang: Lang) => cantonEvents(events, code, lang).length >= MIN_EVENTS_PER_PAGE;
 export function cantonsWithPage(events: EventItem[], lang: Lang) {
   const codes = [...new Set(events.map((e) => e.canton).filter(Boolean) as string[])];
   return codes.filter((c) => cantonEvents(events, c, lang).length >= MIN_EVENTS_PER_PAGE);

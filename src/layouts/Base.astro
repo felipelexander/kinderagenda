@@ -2,6 +2,7 @@
 import type { Lang } from "../lib/types";
 import { t, LANG_SHORT, LANG_LABEL, homePath } from "../lib/i18n";
 import { IS_DEMO } from "../lib/data";
+import { SITE } from "../lib/site";
 
 interface Props {
   lang: Lang;
@@ -10,8 +11,9 @@ interface Props {
   // Pfade der echten Sprachversionen dieser Seite; die eigene muss dabei sein.
   alternates: Partial<Record<Lang, string>>;
   jsonLd?: object;
+  noindex?: boolean; // dünne Seiten (z. B. Kanton ohne Angebote) nicht indexieren
 }
-const { lang, title, description, alternates, jsonLd } = Astro.props;
+const { lang, title, description, alternates, jsonLd, noindex } = Astro.props;
 const site = Astro.site!;
 const abs = (p: string) => new URL(p, site).href;
 const canonical = abs(alternates[lang]!); // genau ein Canonical, immer die eigene URL
@@ -28,7 +30,7 @@ const T = t[lang];
     <link rel="canonical" href={canonical} />
     {langs.length > 1 && langs.map(([l, p]) => <link rel="alternate" hreflang={`${l}-CH`} href={abs(p)} />)}
     {langs.length > 1 && alternates.de && <link rel="alternate" hreflang="x-default" href={abs(alternates.de)} />}
-    {IS_DEMO && <meta name="robots" content="noindex, nofollow" />}
+    {(IS_DEMO || noindex) && <meta name="robots" content="noindex, follow" />}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -72,6 +74,10 @@ const T = t[lang];
       .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font: 800 1.25rem/1 var(--font-display); letter-spacing: -0.02em; }
       .brand svg { width: 34px; height: 34px; flex: none; }
       .langs { display: flex; gap: 4px; }
+      .top .wrap > .brand { margin-right: auto; }
+      .cta { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: var(--pine); color: var(--card); font: 700 .85rem/1 var(--font-body); text-decoration: none; white-space: nowrap; }
+      @media (max-width: 560px) { .cta span { display: none; } .cta { padding: 8px 12px; font-size: 1rem; } }
+      @media (max-width: 420px) { .top .wrap { gap: 6px; } .brand { font-size: 1.05rem; gap: 6px; } .brand svg { width: 28px; height: 28px; } .langs { gap: 0; } .langs a, .langs span { padding: 7px 6px; } }
       .langs a, .langs span { font: 600 .8rem/1 var(--font-body); letter-spacing: .06em; padding: 8px 9px; border-radius: 999px; text-decoration: none; color: var(--muted); }
       .langs span { background: var(--ink); color: var(--paper); }
       .langs a:hover { background: var(--line); color: var(--ink); }
@@ -115,8 +121,9 @@ const T = t[lang];
             <circle cx="20" cy="20" r="5.5" fill="none" stroke="var(--sun-ink)" stroke-width="2.4"/>
             <path d="M20 9.5v3M20 27.5v3M9.5 20h3M27.5 20h3" stroke="var(--sun-ink)" stroke-width="2.4" stroke-linecap="round"/>
           </svg>
-          kinderagenda
+          {SITE.wordmark}
         </a>
+        <a class="cta" href={T.submitPath}>+ <span>{T.submitCta}</span></a>
         <nav class="langs" aria-label="Sprache">
           {(["de", "fr", "it", "en"] as Lang[]).map((l) =>
             l === lang ? <span aria-current="true" title={LANG_LABEL[l]}>{LANG_SHORT[l]}</span>
@@ -128,7 +135,7 @@ const T = t[lang];
     <footer class="foot">
       <div class="wrap">
         <span>{T.footer}</span>
-        <span>kinderagenda.ch</span>
+        <span><a href={T.submitPath}>{T.submitCta}</a> · {SITE.domain}</span>
       </div>
     </footer>
   </body>

@@ -34,7 +34,7 @@ type Activity = {
   tags?: string[];
 };
 
-type Source = { id: string; name: string; url: string; languages: string[] | null; trusted: boolean };
+type Source = { id: string; name: string; url: string; languages: string[] | null; trusted: boolean; region: string | null };
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body, null, 2), { status, headers: { "Content-Type": "application/json" } });
@@ -60,12 +60,6 @@ async function shortHash(s: string): Promise<string> {
   const buf = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(s));
   return [...new Uint8Array(buf)].slice(0, 3).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
-
-const TAG_TO_CATEGORY: Record<string, string> = {
-  sport: "sport", museums: "museum", museum: "museum", museen: "museum", theater: "theater", théâtre: "theater",
-  handicraft: "workshop", basteln: "workshop", design: "workshop", cooking: "workshop", kochen: "workshop",
-  baking: "workshop", backen: "workshop", science: "workshop", computer: "workshop", wissenschaft: "workshop",
-};
 
 const SUMMARY_SCHEMA = {
   type: "object",
@@ -153,7 +147,7 @@ async function run(db: any, params: any) {
   const apiKey = Deno.env.get("ANTHROPIC_API_KEY");
   const claude = apiKey ? new Anthropic({ apiKey }) : null;
 
-  let q = db.from("sources").select("id,name,url,languages,trusted")
+  let q = db.from("sources").select("id,name,url,languages,trusted,region")
     .eq("active", true).eq("kind", "api").ilike("url", "%projuventute.ch%");
   if (params.source) q = q.eq("url", params.source);
   const { data: sources, error: srcErr } = await q;
@@ -181,7 +175,7 @@ async function run(db: any, params: any) {
 
       // Termine bauen (nur kommende, nur für Kinder)
       type Row = Record<string, unknown> & { dedupe_key: string; source_url: string };
-      const rows: { row: Row; act: Activity; cats: string[] }[] = [];
+      const rows: { row: Row; act: Activity }[] = [];
       for (const a of acts) {
         const ageMin = a.age?.min ?? null;
         const ageMax = a.age?.max ?? null;
@@ -196,13 +190,18 @@ async function run(db: any, params: any) {
             .filter(Boolean))];
           const zip = a.zip_code != null ? String(a.zip_code) : "";
           const addrText = locLines.join(", ");
+          // "8570 Weinfelden" in einer Zeile → PLZ und Ort
+          let zipFound = zip, locality: string | null = null;
+          for (const l of [...locLines].reverse()) {
+            const m = l.match(/\b(\d{4})\s+([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ .'\-\/]*?)\s*$/);
+            if (m) { zipFound = m[1]; locality = m[2].trim(); break; }
+          }
           const place = (places ?? []).find((p: any) =>
             new RegExp(`\\b(${p.name_de}|${p.name_fr})\\b`, "i").test(loc));
           const cMin = a.cost?.min ?? null, cMax = a.cost?.max ?? null;
           const allDay = d.start_time.startsWith("00:00") && d.end_time.startsWith("23:59");
           rows.push({
             act: a,
-            cats: [...new Set((a.tags ?? []).map((t) => TAG_TO_CATEGORY[t.toLowerCase()]).filter(Boolean))],
             row: {
               dedupe_key,
               slug: `${slugify(a.title)}-${d.start_date}-${await shortHash(dedupe_key)}`,
@@ -215,6 +214,9 @@ async function run(db: any, params: any) {
               ends_at: zurichIso(d.end_date, d.end_time),
               all_day: allDay,
               place_id: place?.id ?? null,
+              zip: zipFound || null,
+              locality,
+              canton: src.region && /^[A-Z]{2}$/.test(src.region) ? src.region : null,
               venue_name: locLines[0] || null,
               address: locLines.length > 1 || (zip && !addrText.includes(zip))
                 ? [locLines.slice(1).join(", "), zip && !addrText.includes(zip) ? zip : ""].filter(Boolean).join(", ") || null
@@ -254,7 +256,7 @@ async function run(db: any, params: any) {
         summariesLeft -= todo.length;
       }
 
-      for (const { row, cats: rowCats } of rows) {
+      for (const { row } of rows) {
         const prev = byKey.get(row.dedupe_key);
         const text = textByUrl.get(row.source_url);
         if (prev) {
@@ -273,11 +275,11 @@ async function run(db: any, params: any) {
           else if (!text) { ins.status = "draft"; ins.review_reason = "Kurzbeschreibung fehlt noch"; r.waitingForText++; }
           const { error } = await db.from("events").insert(ins);
           if (error) throw new Error(error.message);
-          const links = rowCats.map((k) => catId.get(k)).filter(Boolean).map((cid) => ({ event_id: id, category_id: cid }));
-          if (links.length) await db.from("event_categories").insert(links);
           r.inserted++;
         }
       }
+      // Kategorien: Feriennet-Angebote sind immer "ferienpass"; Claude ordnet die Themen zu
+      if (claude) await classify(db, claude, src.id, catId, r);
       // Entwürfe, die inzwischen einen Text haben, in die Prüfung geben
       await db.from("events").update({ status: src.trusted ? "published" : "review", review_reason: null })
         .eq("source_id", src.id).eq("status", "draft").not("summary_de", "is", null);
@@ -297,4 +299,49 @@ async function markFetched(db: any, src: Source, r: any, err: string | null) {
     last_event_count: r.upcoming ?? 0,
     last_error: err,
   }).eq("id", src.id);
+}
+
+const THEMES = ["sport", "workshop", "natur", "technik", "kochen", "musik", "theater", "museum", "ausflug", "markt", "sprachcamp"];
+
+async function classify(db: any, client: Anthropic, sourceId: string, catId: Map<string, string>, r: any) {
+  const { data } = await db.from("events").select("id,title,summary_de,event_categories(category_id)")
+    .eq("source_id", sourceId).not("summary_de", "is", null);
+  const todo = (data ?? []).filter((e: any) => !(e.event_categories ?? []).length);
+  if (!todo.length) return;
+  const schema = {
+    type: "object", additionalProperties: false, required: ["items"],
+    properties: { items: { type: "array", items: {
+      type: "object", additionalProperties: false, required: ["id", "themes"],
+      properties: { id: { type: "string" }, themes: { type: "array", items: { type: "string", enum: THEMES } } },
+    } } },
+  };
+  for (let i = 0; i < todo.length; i += 25) {
+    const batch = todo.slice(i, i + 25);
+    const res = await client.beta.messages.create({
+      model: MODEL, max_tokens: 8000,
+      betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
+      output_config: { effort: "low", format: { type: "json_schema", schema } },
+      system: `Assign one to three themes to each children's activity, from this list: ${THEMES.join(", ")}.
+workshop = arts and crafts; natur = nature and animals; technik = science, technology, professions; ausflug = outing or visit
+to a company, farm or institution; markt = market; sprachcamp = language camp. Use only themes that clearly fit.`,
+      messages: [{ role: "user", content: JSON.stringify(batch.map((e: any, k: number) => ({ id: String(k), title: e.title, text: e.summary_de }))) }],
+    } as any);
+    if (res.stop_reason === "refusal") continue;
+    const text = res.content.find((b: any) => b.type === "text") as any;
+    const items = (JSON.parse(text?.text ?? "{}").items ?? []) as { id: string; themes: string[] }[];
+    const links: { event_id: string; category_id: string }[] = [];
+    for (const it of items) {
+      const ev = batch[Number(it.id)];
+      if (!ev) continue;
+      for (const k of new Set([...it.themes, "ferienpass"])) {
+        const cid = catId.get(k);
+        if (cid) links.push({ event_id: ev.id, category_id: cid });
+      }
+    }
+    if (links.length) {
+      const { error } = await db.from("event_categories").upsert(links, { onConflict: "event_id,category_id", ignoreDuplicates: true });
+      if (error) throw new Error(error.message);
+      r.classified = (r.classified ?? 0) + batch.length;
+    }
+  }
 }

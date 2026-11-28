@@ -9,9 +9,8 @@
 // Regeln: unbekannte Werte bleiben NULL; kein insert().select() (id selbst gesetzt).
 
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
-import Anthropic from "npm:@anthropic-ai/sdk@1.14.0";
+import { makeAI } from "../_shared/ai.ts";
 
-const MODEL = "claude-opus-5-5";
 const FROM = "Kinderagenda <noreply@frilingue.ch>";
 const THEMES = ["sport", "workshop", "natur", "technik", "kochen", "musik", "theater", "museum", "ausflug", "markt", "sprachcamp"];
 const CANTONS = ["AG","AI","AR","BE","BL","BS","FR","GE","GL","GR","JU","LU","NE","NW","OW","SG","SH","SO","SZ","TG","TI","UR","VD","VS","ZG","ZH"];
@@ -126,15 +125,10 @@ async function handleSubmit(req: Request) {
   // Claude: Einschätzung + Texte
   let verdict: any = null;
   try {
-    const claude = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY")! });
-    const res = await claude.beta.messages.create({
-      model: MODEL, max_tokens: 6000, betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
-      output_config: { effort: "low", format: { type: "json_schema", schema: CHECK_SCHEMA } },
-      system: CHECK_SYSTEM,
-      messages: [{ role: "user", content: JSON.stringify({ title: v.title, description: v.description, date: v.start_date, time: v.start_time,
-        venue: v.venue, locality: v.locality, canton: v.canton, age: [v.age_min, v.age_max], price_chf: v.price_chf, organizer: v.organizer, url: v.url }) }],
-    } as any);
-    if (res.stop_reason !== "refusal") verdict = JSON.parse((res.content.find((b: any) => b.type === "text") as any)?.text ?? "null");
+    const ai = makeAI(sb, "submit");
+    if (ai) verdict = await ai.json({ tier: "write", maxTokens: 6000, schema: CHECK_SCHEMA, system: CHECK_SYSTEM,
+      user: JSON.stringify({ title: v.title, description: v.description, date: v.start_date, time: v.start_time,
+        venue: v.venue, locality: v.locality, canton: v.canton, age: [v.age_min, v.age_max], price_chf: v.price_chf, organizer: v.organizer, url: v.url }) });
   } catch (e) { console.error("claude", e); }
 
   const { data: src } = await sb.from("sources").select("id").eq("kind", "manual").eq("name", "Eingereicht von Veranstaltern").single();

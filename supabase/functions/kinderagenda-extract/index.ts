@@ -8,12 +8,15 @@
 // 3. Prüfung ohne Claude: Beleg steht wörtlich auf der Seite, Datum liegt in der Zukunft, Angebot für Kinder.
 //    Bestanden → veröffentlicht; sonst → status 'review' mit Grund. Unbekannte Werte bleiben NULL.
 //
-// Aufruf: POST mit Header x-cron-secret, Body { dryRun?, source?: "<url>", maxPages?: number }
+// Sparen: Jede geladene Seite bekommt einen Fingerabdruck (kinderagenda.page_seen). Unveränderte Seiten werden
+// nicht nochmals an Claude geschickt; bei unveränderter Übersicht wird die letzte Link-Auswahl wiederverwendet.
+// Mit force: true wird alles neu gelesen.
+//
+// Aufruf: POST mit Header x-cron-secret, Body { dryRun?, source?: "<url>", maxPages?: number, force?: boolean }
 
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
-import Anthropic from "npm:@anthropic-ai/sdk@1.14.0";
+import { makeAI, BudgetExceeded } from "../_shared/ai.ts";
 
-const MODEL = "claude-opus-5-5";
 const UA = "kinderagenda.ch-bot/0.1 (+https://kinderagenda.ch)";
 const THEMES = ["sport", "workshop", "natur", "technik", "kochen", "musik", "theater", "museum", "ausflug", "markt", "sprachcamp"];
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b, null, 2), { status: s, headers: { "Content-Type": "application/json" } });
@@ -38,6 +41,10 @@ function slugify(s: string) {
   return s.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").normalize("NFKD")
     .replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60).replace(/-+$/g, "");
 }
+async function hash(s: string) {
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
+}
 async function shortHash(s: string) {
   const b = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(s));
   return [...new Uint8Array(b)].slice(0, 3).map((x) => x.toString(16).padStart(2, "0")).join("");
@@ -47,18 +54,6 @@ function zurichIso(date: string, time: string) {
   const tz = new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Zurich", timeZoneName: "longOffset" })
     .formatToParts(new Date(`${date}T${t}Z`)).find((p) => p.type === "timeZoneName")?.value ?? "GMT+01:00";
   return `${date}T${t}${tz.replace("GMT", "") || "+00:00"}`;
-}
-
-async function ask(client: Anthropic, system: string, user: string, schema: object, maxTokens = 16000) {
-  const res = await client.beta.messages.create({
-    model: MODEL, max_tokens: maxTokens,
-    betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
-    output_config: { effort: "low", format: { type: "json_schema", schema } },
-    system, messages: [{ role: "user", content: user }],
-  } as any);
-  if (res.stop_reason === "refusal") throw new Error("refused");
-  const text = res.content.find((b: any) => b.type === "text") as any;
-  return JSON.parse(text?.text ?? "{}");
 }
 
 const LINKS_SCHEMA = { type: "object", additionalProperties: false, required: ["urls"],
@@ -108,9 +103,13 @@ Deno.serve(async (req) => {
 });
 
 async function run(db: any, params: any) {
-  const apiKey = Deno.env.get("ANTHROPIC_API_KEY");
-  if (!apiKey) return { error: "ANTHROPIC_API_KEY missing" };
-  const claude = new Anthropic({ apiKey });
+  const ai = makeAI(db, "extract");
+  if (!ai) return { error: "kein API-Schlüssel" };
+  const force = !!params.force;
+  const seen = async (url: string) => (await db.from("page_seen").select("hash,links").eq("url", url).maybeSingle()).data;
+  const remember = async (url: string, hash: string, links?: string[]) => {
+    if (!params.dryRun) await db.from("page_seen").upsert({ url, hash, links: links ?? null, seen_at: new Date().toISOString() }, { onConflict: "url" });
+  };
   const maxPages = Number(params.maxPages ?? 12);
   const today = new Date().toISOString().slice(0, 10);
   let q = db.from("sources").select("id,name,url,region,languages,trusted").eq("active", true).eq("kind", "webpage");
@@ -121,14 +120,19 @@ async function run(db: any, params: any) {
   const report: any[] = [];
 
   for (const src of sources ?? []) {
-    const r: any = { source: src.name, pages: 0, found: 0, published: 0, review: 0, skipped: 0, updated: 0 };
+    const r: any = { source: src.name, pages: 0, unchanged: 0, found: 0, published: 0, review: 0, skipped: 0, updated: 0 };
     try {
       const res = await fetch(src.url, { headers: { "User-Agent": UA } });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const overview = pageText(await res.text(), res.url);
-      const pick = await ask(claude, PICK_SYSTEM, `Maximum ${maxPages} URLs.\n\n${overview}`, LINKS_SCHEMA, 4000);
+      const overviewHash = await hash(overview);
+      const prevOverview = force ? null : await seen(res.url);
+      let picked: string[];
+      if (prevOverview?.hash === overviewHash && Array.isArray(prevOverview.links)) picked = prevOverview.links; // Übersicht unverändert
+      else picked = (await ai.json<{ urls: string[] }>({ tier: "light", system: PICK_SYSTEM, user: `Maximum ${maxPages} URLs.\n\n${overview}`, schema: LINKS_SCHEMA, maxTokens: 4000 }))?.urls ?? [];
       const host = new URL(res.url).host;
-      const urls: string[] = [...new Set<string>((pick.urls ?? []).filter((u: string) => { try { return new URL(u).host === host; } catch { return false; } }))].slice(0, maxPages);
+      const urls: string[] = [...new Set<string>(picked.filter((u: string) => { try { return new URL(u).host === host; } catch { return false; } }))].slice(0, maxPages);
+      await remember(res.url, overviewHash, urls);
       const pages: { url: string; text: string }[] = urls.length ? [] : [{ url: res.url, text: overview }];
       for (const u of urls) {
         await sleep(1500); // höflich zur Quelle
@@ -138,7 +142,9 @@ async function run(db: any, params: any) {
       r.pages = pages.length;
 
       for (const page of pages) {
-        const out = await ask(claude, EXTRACT_SYSTEM(today), `URL: ${page.url}\n\n${page.text}`, EVENTS_SCHEMA);
+        const pageHash = await hash(page.text);
+        if (!force && urls.length && (await seen(page.url))?.hash === pageHash) { r.unchanged++; continue; } // nichts Neues
+        const out: any = (await ai.json({ tier: "write", system: EXTRACT_SYSTEM(today), user: `URL: ${page.url}\n\n${page.text}`, schema: EVENTS_SCHEMA, maxTokens: 16000 })) ?? { events: [] };
         for (const ev of out.events ?? []) {
           r.found++;
           if (!/^\d{4}-\d{2}-\d{2}$/.test(ev.start_date) || (ev.end_date ?? ev.start_date) < today) { r.skipped++; continue; }
@@ -187,10 +193,12 @@ async function run(db: any, params: any) {
           if (links.length) await db.from("event_categories").upsert(links, { onConflict: "event_id,category_id", ignoreDuplicates: true });
           status === "published" ? r.published++ : r.review++;
         }
+        if (urls.length) await remember(page.url, pageHash);
       }
       if (!params.dryRun) await db.from("sources").update({ last_fetched_at: new Date().toISOString(), last_event_count: r.found, last_error: null, robots_checked_at: new Date().toISOString() }).eq("id", src.id);
     } catch (e) {
       r.error = String((e as Error).message ?? e);
+      if (e instanceof BudgetExceeded) { report.push(r); break; }
       if (!params.dryRun) await db.from("sources").update({ last_fetched_at: new Date().toISOString(), last_error: r.error }).eq("id", src.id);
     }
     report.push(r);

@@ -7,9 +7,8 @@
 // Aufruf: POST mit Header x-cron-secret (Vault: kinderagenda_cron_secret)
 
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
-import Anthropic from "npm:@anthropic-ai/sdk@1.14.0";
+import { makeAI } from "../_shared/ai.ts";
 
-const MODEL = "claude-opus-5-5";
 const BASE = "https://family-hostel.ch";
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b, null, 2), { status: s, headers: { "Content-Type": "application/json" } });
 
@@ -57,7 +56,8 @@ async function run(db: any) {
 
   const { data: existing } = await db.from("events").select("id,dedupe_key,summary_de").like("dedupe_key", "own:festival:%");
   const byKey = new Map((existing ?? []).map((e: any) => [e.dedupe_key, e]));
-  const claude = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY")! });
+  const ai = makeAI(db, "own");
+  if (!ai) return { error: "kein API-Schlüssel" };
 
   for (const f of rows ?? []) {
     const place = placeOf(f.location ?? "");
@@ -80,15 +80,11 @@ async function run(db: any) {
     if (prev?.summary_de) { await db.from("events").update(row).eq("id", prev.id); report.updated++; continue; }
 
     // eigene Texte in vier Sprachen aus unserer eigenen Beschreibung
-    const res = await claude.beta.messages.create({
-      model: MODEL, max_tokens: 4000, betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
-      output_config: { effort: "low", format: { type: "json_schema", schema: { type: "object", additionalProperties: false,
-        required: ["de", "fr", "it", "en"], properties: { de: { type: "string" }, fr: { type: "string" }, it: { type: "string" }, en: { type: "string" } } } } },
+    const text: any = await ai.json({ tier: "write", maxTokens: 4000, schema: { type: "object", additionalProperties: false, required: ["de", "fr", "it", "en"], properties: { de: { type: "string" }, fr: { type: "string" }, it: { type: "string" }, en: { type: "string" } } },
       system: `Write a two to three sentence listing text in German (Swiss spelling, "ss"), French, Italian and English for kinderagenda.ch.
 Use only the facts given. Plain, friendly, no marketing superlatives, no exclamation marks, no year numbers.`,
-      messages: [{ role: "user", content: JSON.stringify({ name: f.name, location: f.location, description: f.description, kind: isDaycamp ? "day camp for children 6-17" : "family stay with community" }) }],
-    } as any);
-    const text = JSON.parse((res.content.find((b: any) => b.type === "text") as any)?.text ?? "{}");
+      user: JSON.stringify({ name: f.name, location: f.location, description: f.description, kind: isDaycamp ? "day camp for children 6-17" : "family stay with community" }) });
+    if (!text) { report.skipped++; continue; }
     const id = prev?.id ?? crypto.randomUUID();
     const full = { ...row, summary_de: text.de, summary_fr: text.fr, summary_it: text.it, summary_en: text.en };
     if (prev) { await db.from("events").update(full).eq("id", id); report.updated++; }

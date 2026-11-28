@@ -15,9 +15,9 @@
 // Body { dryRun?: boolean, source?: "<url>", maxSummaries?: number }
 
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
-import Anthropic from "npm:@anthropic-ai/sdk@1.14.0";
+import { makeAI } from "../_shared/ai.ts";
+type AI = NonNullable<ReturnType<typeof makeAI>>;
 
-const MODEL = "claude-opus-5-5";
 const UA = "kinderagenda.ch-bot/0.1 (+https://kinderagenda.ch)";
 const LANGS = ["de", "fr", "it", "en"] as const;
 
@@ -94,7 +94,7 @@ administrative item (e.g. "offers will be published here soon", a membership fee
 still write the four texts.
 Return one item per activity, with the given id.`;
 
-async function writeSummaries(client: Anthropic, acts: Activity[]): Promise<Map<string, Record<string, string>>> {
+async function writeSummaries(ai: AI, acts: Activity[]): Promise<Map<string, Record<string, string>>> {
   const input = acts.map((a, i) => ({
     id: String(i),
     title: a.title,
@@ -103,18 +103,8 @@ async function writeSummaries(client: Anthropic, acts: Activity[]): Promise<Map<
     location: (a.location ?? "").trim(),
     tags: a.tags ?? [],
   }));
-  const res = await client.beta.messages.create({
-    model: MODEL,
-    max_tokens: 16000,
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
-    output_config: { effort: "low", format: { type: "json_schema", schema: SUMMARY_SCHEMA } },
-    system: SYSTEM,
-    messages: [{ role: "user", content: JSON.stringify(input) }],
-  } as any);
-  if (res.stop_reason === "refusal") throw new Error("Claude refused the summary request");
-  const text = res.content.find((b: any) => b.type === "text") as any;
-  const parsed = JSON.parse(text?.text ?? "{}") as { items: ({ id: string } & Record<string, string>)[] };
+  const parsed = ((await ai.json({ tier: "write", system: SYSTEM, user: JSON.stringify(input), schema: SUMMARY_SCHEMA, maxTokens: 16000 }))
+    ?? { items: [] }) as { items: ({ id: string } & Record<string, string>)[] };
   const out = new Map<string, Record<string, string>>();
   for (const it of parsed.items ?? []) {
     const a = acts[Number(it.id)];
@@ -144,8 +134,7 @@ Deno.serve(async (req) => {
 async function run(db: any, params: any) {
   const dryRun = !!params.dryRun;
   const maxSummaries = Number(params.maxSummaries ?? 40);
-  const apiKey = Deno.env.get("ANTHROPIC_API_KEY");
-  const claude = apiKey ? new Anthropic({ apiKey }) : null;
+  const claude = makeAI(db, "feriennet");
 
   let q = db.from("sources").select("id,name,url,languages,trusted,region")
     .eq("active", true).eq("kind", "api").ilike("url", "%projuventute.ch%");
@@ -303,7 +292,7 @@ async function markFetched(db: any, src: Source, r: any, err: string | null) {
 
 const THEMES = ["sport", "workshop", "natur", "technik", "kochen", "musik", "theater", "museum", "ausflug", "markt", "sprachcamp"];
 
-async function classify(db: any, client: Anthropic, sourceId: string, catId: Map<string, string>, r: any) {
+async function classify(db: any, ai: AI, sourceId: string, catId: Map<string, string>, r: any) {
   const { data } = await db.from("events").select("id,title,summary_de")
     .eq("source_id", sourceId).not("summary_de", "is", null).is("themes_classified_at", null);
   const todo = data ?? [];
@@ -317,18 +306,13 @@ async function classify(db: any, client: Anthropic, sourceId: string, catId: Map
   };
   for (let i = 0; i < todo.length; i += 25) {
     const batch = todo.slice(i, i + 25);
-    const res = await client.beta.messages.create({
-      model: MODEL, max_tokens: 8000,
-      betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
-      output_config: { effort: "low", format: { type: "json_schema", schema } },
+    const got: any = await ai.json({ tier: "light", maxTokens: 8000, schema,
       system: `Assign one to three themes to each children's activity, from this list: ${THEMES.join(", ")}.
 workshop = arts and crafts; natur = nature and animals; technik = science, technology, professions; ausflug = outing or visit
 to a company, farm or institution; markt = market; sprachcamp = language camp. Use only themes that clearly fit.`,
-      messages: [{ role: "user", content: JSON.stringify(batch.map((e: any, k: number) => ({ id: String(k), title: e.title, text: e.summary_de }))) }],
-    } as any);
-    if (res.stop_reason === "refusal") continue;
-    const text = res.content.find((b: any) => b.type === "text") as any;
-    const items = (JSON.parse(text?.text ?? "{}").items ?? []) as { id: string; themes: string[] }[];
+      user: JSON.stringify(batch.map((e: any, k: number) => ({ id: String(k), title: e.title, text: e.summary_de }))) });
+    if (!got) continue;
+    const items = (got.items ?? []) as { id: string; themes: string[] }[];
     const links: { event_id: string; category_id: string }[] = [];
     for (const it of items) {
       const ev = batch[Number(it.id)];

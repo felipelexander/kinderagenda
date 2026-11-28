@@ -8,12 +8,14 @@
 //    Veröffentlicht nur, wenn das Ziel in Betrieb ist, für Kinder passt und mindestens zwei belegte Höhepunkte hat.
 // Preise und Öffnungszeiten werden nie gespeichert.
 //
+// Ohne slug/canton: zuerst neue Ziele, dann veröffentlichte, die älter als ein Jahr geprüft sind,
+// dann Websites, die vor über 30 Tagen nicht erreichbar waren. Täglich wenige (Cron), damit die Kosten verteilt sind.
+//
 // Aufruf: POST mit Header x-cron-secret, Body { limit?: number, canton?: string, slug?: string, dryRun?: boolean }
 
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
-import Anthropic from "npm:@anthropic-ai/sdk@1.14.0";
+import { makeAI, BudgetExceeded } from "../_shared/ai.ts";
 
-const MODEL = "claude-opus-5-5";
 const UA = "kinderagenda.ch-bot/0.1 (+https://kinderagenda.ch)";
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b, null, 2), { status: s, headers: { "Content-Type": "application/json" } });
 
@@ -63,17 +65,6 @@ async function get(url: string): Promise<{ ok: boolean; status: number; url: str
   } catch (e) { return { ok: false, status: 0, url, text: String(e).slice(0, 200) }; }
 }
 
-async function ask(client: Anthropic, system: string, user: string, schema: object, maxTokens = 12000) {
-  const res = await client.beta.messages.create({
-    model: MODEL, max_tokens: maxTokens, betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
-    output_config: { effort: "low", format: { type: "json_schema", schema } },
-    system, messages: [{ role: "user", content: user }],
-  } as any);
-  if (res.stop_reason === "refusal") throw new Error("refused");
-  const t = res.content.find((b: any) => b.type === "text") as any;
-  return JSON.parse(t?.text ?? "{}");
-}
-
 const N = (t: string) => ({ anyOf: [{ type: t }, { type: "null" }] });
 const PICK = { type: "object", additionalProperties: false, required: ["urls"], properties: { urls: { type: "array", items: { type: "string" } } } };
 const FACT = (t: string) => ({ type: "object", additionalProperties: false, required: ["value", "quote"], properties: { value: N(t), quote: N("string") } });
@@ -118,21 +109,41 @@ Deno.serve(async (req) => {
 });
 
 async function run(db: any, params: any) {
-  const claude = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY")! });
-  let q = db.from("attractions").select("id,slug,name,kind,locality,canton,website").eq("status", "review").is("verified_at", null).not("website", "is", null);
-  q = params.slug ? q.eq("slug", params.slug) : q.is("evidence", null);
-  // parallele Aufrufe je Kanton überschneiden sich nicht
-  if (params.canton) q = q.eq("canton", params.canton);
-  const { data: list } = await q.order("slug").limit(params.limit ?? 5);
+  const ai = makeAI(db, "attractions");
+  if (!ai) return { error: "kein API-Schlüssel" };
+  const limit = params.limit ?? 5;
+  const cols = "id,slug,name,kind,locality,canton,website";
+  let list: any[] = [];
+  if (params.slug) {
+    ({ data: list } = await db.from("attractions").select(cols).eq("slug", params.slug));
+  } else {
+    let q = db.from("attractions").select(cols).eq("status", "review").is("evidence", null).not("website", "is", null);
+    if (params.canton) q = q.eq("canton", params.canton);
+    const { data: fresh } = await q.order("slug").limit(limit);
+    list = fresh ?? [];
+    if (!params.canton && list.length < limit) {
+      const yearAgo = new Date(Date.now() - 365 * 864e5).toISOString();
+      const { data: old } = await db.from("attractions").select(cols).eq("status", "published").lt("verified_at", yearAgo).order("verified_at").limit(limit - list.length);
+      list.push(...(old ?? []));
+    }
+    if (!params.canton && list.length < limit) {
+      const monthAgo = new Date(Date.now() - 30 * 864e5).toISOString();
+      const { data: retry } = await db.from("attractions").select(cols).eq("status", "review").eq("evidence->>result", "blocked").lt("evidence->>checked_at", monthAgo).limit(limit - list.length);
+      list.push(...(retry ?? []));
+    }
+  }
   const report: any[] = [];
-  for (const a of list ?? []) {
-    const r = await checkOne(db, claude, a, !!params.dryRun).catch((e) => ({ slug: a.slug, result: "error", reason: String(e).slice(0, 200) }));
-    report.push(r);
+  for (const a of list) {
+    try { report.push(await checkOne(db, ai, a, !!params.dryRun)); }
+    catch (e) {
+      report.push({ slug: a.slug, result: "error", reason: String(e).slice(0, 200) });
+      if (e instanceof BudgetExceeded) break; // Budget weg: sauber aufhören
+    }
   }
   return report;
 }
 
-async function checkOne(db: any, claude: Anthropic, a: any, dryRun: boolean) {
+async function checkOne(db: any, ai: NonNullable<ReturnType<typeof makeAI>>, a: any, dryRun: boolean) {
   const mark = async (patch: any) => { if (!dryRun) await db.from("attractions").update({ ...patch, updated_at: new Date().toISOString() }).eq("id", a.id); };
   const at = new Date().toISOString();
   if (!(await robotsAllows(a.website))) {
@@ -145,7 +156,7 @@ async function checkOne(db: any, claude: Anthropic, a: any, dryRun: boolean) {
     return { slug: a.slug, result: "blocked", status: home.status };
   }
   const origin = new URL(home.url).hostname.replace(/^www\./, "");
-  const picked = await ask(claude, PICK_SYSTEM, `Attraction: ${a.name}, ${a.locality} (${a.canton})\nHomepage ${home.url}:\n${home.text.slice(0, 40000)}`, PICK, 2000);
+  const picked = (await ai.json<{ urls: string[] }>({ tier: "light", system: PICK_SYSTEM, user: `Attraction: ${a.name}, ${a.locality} (${a.canton})\nHomepage ${home.url}:\n${home.text.slice(0, 40000)}`, schema: PICK, maxTokens: 2000 })) ?? { urls: [] };
   const pages = [home];
   for (const u of (picked.urls ?? []).slice(0, 3)) {
     try { if (new URL(u).hostname.replace(/^www\./, "") !== origin) continue; } catch { continue; }
@@ -154,7 +165,8 @@ async function checkOne(db: any, claude: Anthropic, a: any, dryRun: boolean) {
     if (p.ok) pages.push(p);
   }
   const corpus = pages.map((p) => `=== ${p.url}\n${p.text.slice(0, 30000)}`).join("\n\n");
-  const x = await ask(claude, EXTRACT_SYSTEM, `Attraction: ${a.name}, ${a.locality} (${a.canton}), type ${a.kind}\n\n${corpus}`, EXTRACT, 8000);
+  const x: any = await ai.json({ tier: "write", system: EXTRACT_SYSTEM, user: `Attraction: ${a.name}, ${a.locality} (${a.canton}), type ${a.kind}\n\n${corpus}`, schema: EXTRACT, maxTokens: 8000 });
+  if (!x) { await mark({ evidence: { checked_at: at, result: "review", reasons: ["Claude hat abgelehnt"] } }); return { slug: a.slug, result: "refused" }; }
 
   const all = pages.map((p) => p.text).join("\n");
   const keep = (f: any) => (f && f.value != null && found(all, f.quote) ? f.value : null);

@@ -1,0 +1,52 @@
+---
+// Übersicht aller Kinderwanderungen, oder einer Ortschaft (locality gesetzt).
+import Base from "../layouts/Base.astro";
+import HikeCard from "./HikeCard.astro";
+import type { Lang } from "../lib/types";
+import { LANGS } from "../lib/types";
+import { t, homePath, slugify, cantonName } from "../lib/i18n";
+import { loadHikes, HT, hikesPath, hikesLocalityPath, hikeHasLang } from "../lib/hikes";
+interface Props { lang: Lang; locality?: string }
+const { lang, locality } = Astro.props;
+const T = HT[lang], G = t[lang];
+const all = await loadHikes();
+const inLang = all.filter((h) => hikeHasLang(h, lang));
+const hikes = locality ? inLang.filter((h) => h.locality === locality) : inLang;
+const groups = [...new Map(hikes.map((h) => [h.locality, h.canton])).entries()];
+const has = (l: Lang) => locality ? all.some((h) => h.locality === locality && hikeHasLang(h, l)) : true;
+const alternates = Object.fromEntries(LANGS.filter(has).map((l) => [l, locality ? hikesLocalityPath(l, locality) : hikesPath(l)]));
+const h1 = locality ? T.locH1(locality) : T.title;
+const desc = locality ? T.locDesc(locality) : T.desc;
+---
+<Base lang={lang} title={`${h1} – ${G.siteName}`} description={desc} alternates={alternates} noindex={hikes.length === 0}>
+  <section class="band"><div class="wrap">
+    <nav class="crumbs"><a href={homePath(lang)}>{G.siteName}</a>{locality && <> / <a href={hikesPath(lang)}>{T.nav}</a></>}</nav>
+    <h1>{h1}</h1>
+    <p>{locality ? desc : T.lead}</p>
+    <p class="stats">{T.count(hikes.length)}</p>
+  </div></section>
+  <div class="wrap body">
+    {!locality && groups.length > 1 && <nav class="sub">{groups.map(([loc]) => <a href={hikesLocalityPath(lang, loc)}>{loc}</a>)}</nav>}
+    {groups.map(([loc, canton]) => (
+      <section class="group" id={slugify(loc)}>
+        {!locality && <h2><a href={hikesLocalityPath(lang, loc)}>{loc}</a> <span class="muted">{cantonName(lang, canton)}</span></h2>}
+        <div class="grid">{hikes.filter((h) => h.locality === loc).map((h) => <HikeCard lang={lang} h={h} />)}</div>
+      </section>
+    ))}
+  </div>
+  <style>
+    .band { background: var(--pine); color: var(--card); }
+    .band .wrap { padding-block: 22px 34px; display: grid; gap: 10px; }
+    .band h1 { font-size: clamp(2rem, 6vw, 3.4rem); font-weight: 800; letter-spacing: -0.02em; }
+    .band p { margin: 0; max-width: 62ch; }
+    .crumbs { font-size: .9rem; } .crumbs a { color: var(--card); font-weight: 600; }
+    .stats { width: fit-content; font-weight: 600; padding: 6px 12px; border-radius: 999px; background: var(--sun); color: var(--sun-ink); }
+    .body { display: grid; gap: 28px; padding-block: 24px; }
+    .sub { display: flex; flex-wrap: wrap; gap: 8px; }
+    .sub a { padding: 8px 14px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow); font-weight: 600; text-decoration: none; }
+    .group { display: grid; gap: 12px; }
+    .group h2 { font-size: 1.5rem; font-weight: 800; } .group h2 a { color: inherit; text-decoration: none; }
+    .group h2 .muted { font: 500 1rem var(--font-body); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 14px; }
+  </style>
+</Base>

@@ -2,6 +2,7 @@ import type { APIRoute } from "astro";
 import { loadData, placeHasPage, IS_DEMO, cantonsWithPage, localitiesWithPage } from "../lib/data";
 import { homePath, placePath, eventPath, hasLang, cantonPath, localityPath } from "../lib/i18n";
 import { LANGS, type Lang } from "../lib/types";
+import { loadHikes, hikeHasLang, hikesPath, hikesLocalityPath, hikePath } from "../lib/hikes";
 
 // Eine Sitemap mit Sprachvarianten (xhtml:link) pro URL.
 export const GET: APIRoute = async ({ site }) => {
@@ -14,6 +15,13 @@ export const GET: APIRoute = async ({ site }) => {
     groups.push(Object.fromEntries(LANGS.filter((l) => cantonsWithPage(events, l).includes(c)).map((l) => [l, cantonPath(l, c)])));
     const locs = [...new Set(LANGS.flatMap((l) => localitiesWithPage(events, c, l)))];
     for (const loc of locs) groups.push(Object.fromEntries(LANGS.filter((l) => localitiesWithPage(events, c, l).includes(loc)).map((l) => [l, localityPath(l, c, loc)])));
+  }
+  const hikes = await loadHikes();
+  if (hikes.length) {
+    groups.push(Object.fromEntries(LANGS.map((l) => [l, hikesPath(l)])));
+    for (const loc of new Set(hikes.map((h) => h.locality)))
+      groups.push(Object.fromEntries(LANGS.filter((l) => hikes.some((h) => h.locality === loc && hikeHasLang(h, l))).map((l) => [l, hikesLocalityPath(l, loc)])));
+    for (const h of hikes) groups.push(Object.fromEntries(LANGS.filter((l) => hikeHasLang(h, l)).map((l) => [l, hikePath(l, h)])));
   }
   for (const e of events) groups.push(Object.fromEntries(LANGS.filter((l) => hasLang(e, l)).map((l) => [l, eventPath(l, e)])));
 

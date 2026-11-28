@@ -1,0 +1,31 @@
+---
+import type { Lang, Hike } from "../lib/types";
+import Motif from "./Motif.astro";
+import { cantonName } from "../lib/i18n";
+import { HT, hikePath, formatDuration, formatKm } from "../lib/hikes";
+interface Props { lang: Lang; h: Hike }
+const { lang, h } = Astro.props;
+const T = HT[lang];
+const facts = [formatKm(lang, h.distance_km), formatDuration(lang, h.duration_min), h.ascent_m != null ? `↑ ${h.ascent_m} m` : null].filter(Boolean);
+---
+<a class="hike" href={hikePath(lang, h)}>
+  <Motif categories={["natur"]} size={48} class="hike-motif" />
+  <div class="hike-body">
+    <h3>{h.name}</h3>
+    <div class="where">{h.locality}, {cantonName(lang, h.canton)}</div>
+    <div class="badges">
+      {facts.map((f) => <span class="badge">{f}</span>)}
+      {h.min_age != null && <span class="badge">{T.from(h.min_age)}</span>}
+      {h.stroller_ok && <span class="badge pass">{T.stroller} ✓</span>}
+    </div>
+  </div>
+</a>
+<style>
+  .hike { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start; padding: 16px; background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); color: inherit; text-decoration: none; transition: transform .15s ease; min-width: 0; }
+  .hike:hover { transform: translateY(-2px); }
+  .hike-body { display: grid; gap: 6px; min-width: 0; }
+  .hike h3 { font-size: 1.1rem; font-weight: 600; overflow-wrap: break-word; hyphens: auto; }
+  .where { font-size: .9rem; color: var(--muted); }
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  @media (prefers-reduced-motion: reduce) { .hike, .hike:hover { transition: none; transform: none; } }
+</style>

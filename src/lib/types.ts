@@ -32,3 +32,28 @@ export type EventItem = {
   own_offer: boolean;
   categories: string[];
 } & PerLang<"summary", string | null>;
+
+export type Hike = {
+  id: string;
+  slug: string;
+  name: string;
+  canton: string;
+  locality: string;
+  start_point: string | null;
+  end_point: string | null;
+  transport_stop: string | null;
+  distance_km: number | null;
+  ascent_m: number | null;
+  descent_m: number | null;
+  duration_min: number | null;
+  min_age: number | null;
+  stroller_ok: boolean | null;
+  season: string | null;
+  highlights: string[];
+  highlights_fr: string[];
+  highlights_it: string[];
+  highlights_en: string[];
+  source_urls: string[];
+  stay_venue: string | null;
+  stay_url: string | null;
+} & PerLang<"summary", string | null>;

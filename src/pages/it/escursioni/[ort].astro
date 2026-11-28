@@ -1,0 +1,10 @@
+---
+import HikesPage from "../../../components/HikesPage.astro";
+import { slugify } from "../../../lib/i18n";
+import { loadHikes, hikeHasLang } from "../../../lib/hikes";
+export async function getStaticPaths() {
+  const hikes = (await loadHikes()).filter((h) => hikeHasLang(h, "it"));
+  return [...new Set(hikes.map((h) => h.locality))].map((loc) => ({ params: { ort: slugify(loc) }, props: { loc } }));
+}
+---
+<HikesPage lang="it" locality={Astro.props.loc} />

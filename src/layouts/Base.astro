@@ -3,6 +3,7 @@ import type { Lang } from "../lib/types";
 import { t, LANG_SHORT, LANG_LABEL, homePath } from "../lib/i18n";
 import { IS_DEMO } from "../lib/data";
 import { SITE } from "../lib/site";
+import { HT, hikesPath } from "../lib/hikes";
 
 interface Props {
   lang: Lang;
@@ -78,6 +79,9 @@ const T = t[lang];
       .cta { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: var(--pine); color: var(--card); font: 700 .85rem/1 var(--font-body); text-decoration: none; white-space: nowrap; }
       @media (max-width: 560px) { .cta span { display: none; } .cta { padding: 8px 12px; font-size: 1rem; } }
       @media (max-width: 420px) { .top .wrap { gap: 6px; } .brand { font-size: 1.05rem; gap: 6px; } .brand svg { width: 28px; height: 28px; } .langs { gap: 0; } .langs a, .langs span { padding: 7px 6px; } }
+      .navlink { font: 700 .9rem/1 var(--font-body); color: var(--ink); text-decoration: none; padding: 8px 10px; border-radius: 999px; }
+      .navlink:hover { background: var(--line); }
+      @media (max-width: 420px) { .navlink { padding: 8px 4px; font-size: .82rem; } }
       .langs a, .langs span { font: 600 .8rem/1 var(--font-body); letter-spacing: .06em; padding: 8px 9px; border-radius: 999px; text-decoration: none; color: var(--muted); }
       .langs span { background: var(--ink); color: var(--paper); }
       .langs a:hover { background: var(--line); color: var(--ink); }
@@ -124,6 +128,7 @@ const T = t[lang];
           </svg>
           {SITE.wordmark}
         </a>
+        <a class="navlink" href={hikesPath(lang)}>{HT[lang].nav}</a>
         <a class="cta" href={T.submitPath}>+ <span>{T.submitCta}</span></a>
         <nav class="langs" aria-label="Sprache">
           {(["de", "fr", "it", "en"] as Lang[]).map((l) =>

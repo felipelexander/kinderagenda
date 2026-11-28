@@ -24,7 +24,7 @@ const others = (await loadAttractions()).filter((x) => x.id !== a.id && x.canton
 const stay = stayLink(a.canton);
 const age = a.age_min != null && a.age_max != null ? `${a.age_min}–${a.age_max} ${G.years}` : a.age_min != null ? G.ageFrom(a.age_min) : null;
 const facts: [string, string | null][] = [
-  [T.kind, kindName(lang, a.kind)], [T.where, [a.address, a.locality].filter(Boolean).join(", ") + `, ${cantonName(lang, a.canton)}`],
+  [T.kind, kindName(lang, a.kind)], [T.where, [a.address, a.address?.includes(a.locality) ? null : a.locality, cantonName(lang, a.canton)].filter(Boolean).join(", ")],
   [T.age, age], [T.rain, a.rain_ok == null ? null : a.rain_ok ? T.rainYes : T.rainNo],
   [T.stroller, a.stroller_ok == null ? null : a.stroller_ok ? T.strollerYes : T.strollerNo], [T.duration, a.duration_hint],
 ];
@@ -59,7 +59,7 @@ const jsonLd = {
             <a class="btn" href={transit} rel="noopener" target="_blank">{G.map} ↗</a>
           </p>
           <p class="muted small">{T.sourceNote}</p>
-          {a.source_urls.length > 0 && <p class="small">{T.sources}: {a.source_urls.map((u, i) => <>{i > 0 && " · "}<a href={u} rel="nofollow noopener" target="_blank">{new URL(u).hostname.replace(/^www\./, "")}</a></>)}</p>}
+          {a.source_urls.length > 0 && <p class="small">{T.sources}: {[...new Map(a.source_urls.map((u) => [new URL(u).hostname.replace(/^www\./, ""), u])).entries()].map(([host, u], i) => <>{i > 0 && " · "}<a href={u} rel="nofollow noopener" target="_blank">{host}</a></>)}</p>}
         </div>
         <dl class="facts">{shown.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
       </div>

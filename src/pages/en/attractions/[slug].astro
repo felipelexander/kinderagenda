@@ -1,0 +1,8 @@
+---
+import AttractionPage from "../../../components/AttractionPage.astro";
+import { loadAttractions, attractionHasLang } from "../../../lib/attractions";
+export async function getStaticPaths() {
+  return (await loadAttractions()).filter((a) => attractionHasLang(a, "en")).map((a) => ({ params: { slug: a.slug }, props: { a } }));
+}
+---
+<AttractionPage lang="en" a={Astro.props.a} />

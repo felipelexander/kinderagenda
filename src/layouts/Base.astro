@@ -4,6 +4,7 @@ import { t, LANG_SHORT, LANG_LABEL, homePath } from "../lib/i18n";
 import { IS_DEMO } from "../lib/data";
 import { SITE } from "../lib/site";
 import { HT, hikesPath } from "../lib/hikes";
+import { AT, attractionsPath } from "../lib/attractions";
 
 interface Props {
   lang: Lang;
@@ -81,7 +82,8 @@ const T = t[lang];
       @media (max-width: 420px) { .top .wrap { gap: 6px; } .brand { font-size: 1.05rem; gap: 6px; } .brand svg { width: 28px; height: 28px; } .langs { gap: 0; } .langs a, .langs span { padding: 7px 6px; } }
       .navlink { font: 700 .9rem/1 var(--font-body); color: var(--ink); text-decoration: none; padding: 8px 10px; border-radius: 999px; }
       .navlink:hover { background: var(--line); }
-      @media (max-width: 420px) { .navlink { padding: 8px 4px; font-size: .82rem; } }
+      .main-nav { display: flex; gap: 2px; }
+      @media (max-width: 720px) { .main-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; justify-content: center; gap: 8px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); background: color-mix(in srgb, var(--paper) 94%, transparent); backdrop-filter: blur(10px); border-top: 1px solid var(--line); } body { padding-bottom: 56px; } }
       .langs a, .langs span { font: 600 .8rem/1 var(--font-body); letter-spacing: .06em; padding: 8px 9px; border-radius: 999px; text-decoration: none; color: var(--muted); }
       .langs span { background: var(--ink); color: var(--paper); }
       .langs a:hover { background: var(--line); color: var(--ink); }
@@ -128,7 +130,7 @@ const T = t[lang];
           </svg>
           {SITE.wordmark}
         </a>
-        <a class="navlink" href={hikesPath(lang)}>{HT[lang].nav}</a>
+        <nav class="main-nav"><a class="navlink" href={attractionsPath(lang)}>{AT[lang].nav}</a><a class="navlink" href={hikesPath(lang)}>{HT[lang].nav}</a></nav>
         <a class="cta" href={T.submitPath}>+ <span>{T.submitCta}</span></a>
         <nav class="langs" aria-label="Sprache">
           {(["de", "fr", "it", "en"] as Lang[]).map((l) =>

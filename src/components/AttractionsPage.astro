@@ -1,0 +1,85 @@
+---
+import Base from "../layouts/Base.astro";
+import AttractionCard from "./AttractionCard.astro";
+import type { Lang, AttractionKind } from "../lib/types";
+import { LANGS } from "../lib/types";
+import { t, homePath, cantonName } from "../lib/i18n";
+import { loadAttractions, AT, attractionsPath, attractionHasLang, kindName } from "../lib/attractions";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const T = AT[lang], G = t[lang];
+const list = (await loadAttractions()).filter((a) => attractionHasLang(a, lang));
+const kinds = [...new Set(list.map((a) => a.kind))] as AttractionKind[];
+const cantons = [...new Set(list.map((a) => a.canton))].sort((a, b) => cantonName(lang, a).localeCompare(cantonName(lang, b), lang));
+const alternates = Object.fromEntries(LANGS.map((l) => [l, attractionsPath(l)]));
+---
+<Base lang={lang} title={`${T.title} – ${G.siteName}`} description={T.desc} alternates={alternates} noindex={list.length === 0}>
+  <section class="band"><div class="wrap">
+    <nav class="crumbs"><a href={homePath(lang)}>{G.siteName}</a></nav>
+    <h1>{T.title}</h1>
+    <p>{T.lead}</p>
+    <p class="stats"><span id="acount">{T.count(list.length)}</span></p>
+  </div></section>
+  <div class="wrap body">
+    <form id="af" class="filters" onsubmit="return false">
+      <label>{G.fCanton}
+        <select name="kanton"><option value="">{G.allCantons}</option>{cantons.map((c) => <option value={c}>{cantonName(lang, c)}</option>)}</select>
+      </label>
+      <label>{G.fAge}
+        <select name="alter"><option value="">{G.anyAge}</option>{Array.from({ length: 17 }, (_, i) => <option value={i}>{G.ageN(i)}</option>)}</select>
+      </label>
+      <fieldset><legend>{T.fKind}</legend>
+        <div class="chips">{kinds.map((k) => <label class="chip"><input type="checkbox" name="art" value={k} /><span>{kindName(lang, k)}</span></label>)}</div>
+      </fieldset>
+      <label class="chip rain"><input type="checkbox" name="regen" value="1" /><span>☂ {T.rainOnly}</span></label>
+    </form>
+    <div class="grid" id="alist">{list.map((a) => <AttractionCard lang={lang} a={a} />)}</div>
+    <p id="anone" class="muted" hidden>{T.noResults}</p>
+  </div>
+  <script is:inline define:vars={{ counts: [T.count(0), T.count(1), T.count(2)].map(String), countTpl: T.count(99) }}>
+    const f = document.getElementById("af"), cards = [...document.querySelectorAll("#alist .attr")];
+    const fmt = (n) => (n === 0 ? counts[0] : n === 1 ? counts[1] : countTpl.replace("99", String(n)));
+    const qs = new URLSearchParams(location.search);
+    for (const [k, v] of qs) { const el = f.elements[k]; if (!el) continue;
+      if (el instanceof RadioNodeList || el.length) [...(el.length ? el : [el])].forEach((i) => { if (i.type === "checkbox" && v.split(",").includes(i.value)) i.checked = true; });
+      else if (el.type === "checkbox") el.checked = v === "1"; else el.value = v; }
+    function apply() {
+      const canton = f.kanton.value, age = f.alter.value === "" ? null : Number(f.alter.value), rain = f.regen.checked;
+      const kinds = [...f.querySelectorAll("input[name=art]:checked")].map((i) => i.value);
+      let n = 0;
+      for (const c of cards) {
+        const d = c.dataset;
+        const ok = (!canton || d.canton === canton) && (!rain || d.rain === "1") && (!kinds.length || kinds.includes(d.kind))
+          && (age == null || ((d.amin === "" || Number(d.amin) <= age) && (d.amax === "" || Number(d.amax) >= age)));
+        c.hidden = !ok; if (ok) n++;
+      }
+      document.getElementById("acount").textContent = fmt(n);
+      document.getElementById("anone").hidden = n > 0;
+      const p = new URLSearchParams();
+      if (canton) p.set("kanton", canton); if (age != null) p.set("alter", String(age)); if (rain) p.set("regen", "1"); if (kinds.length) p.set("art", kinds.join(","));
+      history.replaceState(null, "", p.toString() ? `?${p}` : location.pathname);
+    }
+    f.addEventListener("change", apply); apply();
+  </script>
+  <style>
+    .band { background: var(--ink); color: var(--paper); }
+    .band .wrap { padding-block: 22px 34px; display: grid; gap: 10px; }
+    .band h1 { font-size: clamp(2rem, 6vw, 3.4rem); font-weight: 800; letter-spacing: -0.02em; }
+    .band p { margin: 0; max-width: 64ch; }
+    .crumbs { font-size: .9rem; } .crumbs a { color: var(--paper); font-weight: 600; }
+    .stats { width: fit-content; font-weight: 600; padding: 6px 12px; border-radius: 999px; background: var(--sun); color: var(--sun-ink); }
+    .body { display: grid; gap: 20px; padding-block: 24px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: end; background: var(--card); padding: 16px; border-radius: var(--radius); box-shadow: var(--shadow); }
+    .filters > label { display: grid; gap: 6px; font: 600 .8rem/1.2 var(--font-body); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+    .filters select { font: 500 1rem var(--font-body); padding: 9px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); min-width: 0; max-width: 100%; }
+    fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 6px; min-width: 0; }
+    legend { font: 600 .8rem/1.2 var(--font-body); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 0; margin-bottom: 6px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { position: relative; cursor: pointer; }
+    .chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+    .chip span { display: inline-block; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); font: 600 .88rem/1 var(--font-body); color: var(--ink); }
+    .chip input:checked + span { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+    .chip input:focus-visible + span { outline: 3px solid var(--sun); outline-offset: 2px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 14px; }
+  </style>
+</Base>

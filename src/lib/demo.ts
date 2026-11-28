@@ -22,7 +22,7 @@ const day = (n: number, h: number) => {
   return d.toISOString();
 };
 
-const base = { source_label: null, own_offer: false, zip: null, locality: null, canton: null, source_url: "https://example.org/beispiel", address: null, all_day: false, organizer_name: null, registration_url: null,
+const base = { source_label: null, own_offer: false, attraction_id: null, zip: null, locality: null, canton: null, source_url: "https://example.org/beispiel", address: null, all_day: false, organizer_name: null, registration_url: null,
   price_note: null, ends_at: null, venue_name: null, summary_de: null, summary_fr: null, summary_it: null, summary_en: null, categories: [] };
 
 // Texte in allen vier Sprachen, damit die Vorschau jede Sprache zeigt.

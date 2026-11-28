@@ -23,6 +23,7 @@ const topics = categories.filter((c) => e.categories.includes(c.key) && c.key !=
     <h3>{e.title}</h3>
     <div class="where">{[time, where].filter(Boolean).join(" · ")}</div>
     <div class="badges">
+      {e.own_offer && <span class="badge own">{T.ownBadge}</span>}
       {age && <span class="badge">{age}</span>}
       {price && <span class={`badge${e.price_chf === 0 ? " free" : ""}`}>{price}</span>}
       {topics.map((c) => <span class="badge pass">{categoryName(lang, c)}</span>)}

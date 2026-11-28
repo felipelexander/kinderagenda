@@ -4,6 +4,7 @@ import EventCard from "./EventCard.astro";
 import Motif from "./Motif.astro";
 import type { Lang, Place, EventItem } from "../lib/types";
 import { LANGS } from "../lib/types";
+import { stayLink } from "../lib/site";
 import { loadData, placeHasPage as hasPage, cantonsWithPage, localitiesWithPage } from "../lib/data";
 import { t, eventPath, homePath, placePath, placeName, formatDate, formatRange, formatAge, formatPrice, hasLang, summary, dateParts, cantonName, categoryName, cantonPath, localityPath } from "../lib/i18n";
 interface Props { lang: Lang; event: EventItem; places: Place[] }
@@ -52,6 +53,7 @@ const jsonLd: Record<string, unknown> = {
   ...(e.price_chf != null && { offers: { "@type": "Offer", price: e.price_chf, priceCurrency: "CHF", url: e.registration_url ?? e.source_url } }),
   ...((e.age_min != null || e.age_max != null) && { typicalAgeRange: `${e.age_min ?? 0}-${e.age_max ?? ""}` }),
 };
+const stay = e.own_offer ? null : stayLink(e.canton);
 const desc = (text ?? `${e.title} – ${formatDate(lang, e.starts_at, false)}${e.locality ? ", " + e.locality : ""}`).slice(0, 160);
 ---
 <Base lang={lang} title={`${e.title} – ${T.siteName}`} description={desc} alternates={alternates} jsonLd={jsonLd}>
@@ -72,6 +74,7 @@ const desc = (text ?? `${e.title} – ${formatDate(lang, e.starts_at, false)}${e
         <div class="text">
           {text && <p class="summary">{text}</p>}
           {isPass && <p class="note">{T.ferienpassNote}</p>}
+          {e.own_offer && <p class="note own">{T.ownNote}</p>}
           <p class="actions">
             {e.registration_url && <a class="btn primary" href={e.registration_url} rel="nofollow noopener" target="_blank">{T.register} ↗</a>}
             <a class="btn" href={e.source_url} rel="nofollow noopener" target="_blank">{T.source} ↗</a>
@@ -87,6 +90,8 @@ const desc = (text ?? `${e.title} – ${formatDate(lang, e.starts_at, false)}${e
         </dl>
       </div>
     </article>
+
+    {stay && <aside class="stay"><h2>{T.stayTitle}</h2><p>{T.stayText}</p><a class="btn primary" href={stay} rel="noopener" target="_blank">{T.stayLink} ↗</a></aside>}
 
     {placeHasPage && <p><a href={placePath(lang, place!)}>{T.allIn} {placeName(lang, place!)}</a></p>}
     {e.canton && e.locality && localitiesWithPage(events, e.canton, lang).includes(e.locality)
@@ -133,6 +138,10 @@ const desc = (text ?? `${e.title} – ${formatDate(lang, e.starts_at, false)}${e
     .facts dt { font: 600 .78rem/1.6 var(--font-body); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
     .facts dd { margin: 0; display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
     .maplink { margin-top: 4px; font-weight: 600; font-size: .92rem; }
+    .stay { background: var(--pine-soft); border-radius: 18px; padding: clamp(18px, 4vw, 28px); display: grid; gap: 10px; justify-items: start; }
+    .stay h2 { font-size: 1.3rem; font-weight: 800; }
+    .stay p { margin: 0; max-width: 62ch; }
+    .note.own { background: var(--pine-soft); }
     .related { display: grid; gap: 14px; }
     .related h2 { font-size: 1.4rem; font-weight: 800; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 14px; }

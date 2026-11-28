@@ -5,6 +5,7 @@ import EventCard from "./EventCard.astro";
 import type { Lang } from "../lib/types";
 import { LANGS } from "../lib/types";
 import { t, homePath, cantonName, cantonPhraseFr, cantonPath, localityPath, ALL_CANTONS } from "../lib/i18n";
+import { stayLink } from "../lib/site";
 import { loadData, cantonEvents, localityEvents, localitiesWithPage, cantonIndexable, MIN_EVENTS_PER_PAGE } from "../lib/data";
 interface Props { lang: Lang; canton: string; locality?: string }
 const { lang, canton, locality } = Astro.props;
@@ -20,6 +21,7 @@ const desc = locality ? T.localityDesc(locality) : T.cantonDesc(cPhrase);
 const has = (l: Lang) => locality ? localitiesWithPage(all, canton, l).includes(locality) : ALL_CANTONS.includes(canton);
 const thin = events.length < MIN_EVENTS_PER_PAGE;
 const alternates = Object.fromEntries(LANGS.filter(has).map((l) => [l, locality ? localityPath(l, canton, locality) : cantonPath(l, canton)]));
+const stay = stayLink(canton);
 const subPlaces = locality ? [] : localitiesWithPage(all, canton, lang);
 ---
 <Base lang={lang} title={`${h1} – ${T.siteName}`} description={desc} alternates={alternates} noindex={thin}>
@@ -35,6 +37,7 @@ const subPlaces = locality ? [] : localitiesWithPage(all, canton, lang);
     )}
     {thin && <p class="few">{events.length ? T.fewHere : T.noneHere} <a class="btn" href={T.submitPath}>{T.submitCta}</a></p>}
     <div class="grid">{events.map((e) => <EventCard lang={lang} e={e} categories={categories} />)}</div>
+    {stay && <aside class="stay"><h2>{T.stayTitle}</h2><p>{T.stayText}</p><a class="btn" href={stay} rel="noopener" target="_blank">{T.stayLink} ↗</a></aside>}
   </div>
   <style>
     .band { background: var(--sun); color: var(--sun-ink); }
@@ -50,5 +53,9 @@ const subPlaces = locality ? [] : localitiesWithPage(all, canton, lang);
     .few { margin: 0; padding: 16px 18px; border-radius: var(--radius); border: 2px dashed var(--line); display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
     .few .btn { padding: 9px 14px; border-radius: 999px; background: var(--pine); color: var(--card); font-weight: 700; text-decoration: none; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 14px; }
+    .stay { background: var(--pine-soft); border-radius: 18px; padding: clamp(18px, 4vw, 28px); display: grid; gap: 10px; justify-items: start; }
+    .stay h2 { font-size: 1.3rem; font-weight: 800; }
+    .stay p { margin: 0; max-width: 62ch; }
+    .stay .btn { padding: 11px 16px; border-radius: 999px; background: var(--pine); color: var(--card); font-weight: 700; text-decoration: none; }
   </style>
 </Base>

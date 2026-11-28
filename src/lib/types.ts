@@ -29,5 +29,6 @@ export type EventItem = {
   registration_url: string | null;
   organizer_name: string | null;
   source_label: string | null;
+  own_offer: boolean;
   categories: string[];
 } & PerLang<"summary", string | null>;

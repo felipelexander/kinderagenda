@@ -37,6 +37,26 @@ function pageText(html: string, base: string): string {
 }
 const norm = (s: string) => s.toLowerCase().replace(/[\s ]+/g, " ").replace(/[’‘]/g, "'").trim();
 
+// sehr einfacher robots.txt-Check für "User-agent: *" und unseren Bot
+async function robotsAllows(url: string): Promise<boolean> {
+  try {
+    const u = new URL(url);
+    const r = await fetch(`${u.origin}/robots.txt`, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(10000) });
+    if (!r.ok) return true;
+    const lines = (await r.text()).split("\n").map((l) => l.replace(/#.*/, "").trim()).filter(Boolean);
+    let applies = false; const dis: string[] = []; const allow: string[] = [];
+    for (const l of lines) {
+      const [k, ...rest] = l.split(":"); const v = rest.join(":").trim(); const key = k.toLowerCase();
+      if (key === "user-agent") applies = v === "*" || v.toLowerCase().includes("kinderagenda");
+      else if (applies && key === "disallow" && v) dis.push(v);
+      else if (applies && key === "allow" && v) allow.push(v);
+    }
+    const p = u.pathname || "/";
+    const longest = (arr: string[]) => Math.max(-1, ...arr.filter((x) => p.startsWith(x.replace(/\*.*$/, ""))).map((x) => x.length));
+    return longest(allow) >= longest(dis);
+  } catch { return true; }
+}
+
 function slugify(s: string) {
   return s.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").normalize("NFKD")
     .replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60).replace(/-+$/g, "");
@@ -122,6 +142,7 @@ async function run(db: any, params: any) {
   for (const src of sources ?? []) {
     const r: any = { source: src.name, pages: 0, unchanged: 0, found: 0, published: 0, review: 0, skipped: 0, updated: 0 };
     try {
+      if (!(await robotsAllows(src.url))) throw new Error("robots.txt verbietet den Abruf");
       const res = await fetch(src.url, { headers: { "User-Agent": UA } });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const overview = pageText(await res.text(), res.url);
@@ -135,6 +156,7 @@ async function run(db: any, params: any) {
       await remember(res.url, overviewHash, urls);
       const pages: { url: string; text: string }[] = urls.length ? [] : [{ url: res.url, text: overview }];
       for (const u of urls) {
+        if (!(await robotsAllows(u))) continue;
         await sleep(1500); // höflich zur Quelle
         const p = await fetch(u, { headers: { "User-Agent": UA } });
         if (p.ok) pages.push({ url: p.url, text: pageText(await p.text(), p.url) });

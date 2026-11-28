@@ -1,0 +1,22 @@
+# Täglicher Neubau der Website (ohne KI, kostenlos): vergangene Termine verschwinden,
+# neue Daten aus Supabase erscheinen. Cloudflare Pages baut aus diesem Repository;
+# dieser Job stösst den Build nur an. Die Datensammlung selbst läuft wöchentlich in Supabase.
+#
+# Einrichten (einmalig, nach dem Aufschalten):
+#   Cloudflare Pages → Projekt → Settings → Builds → Deploy hooks → Hook anlegen,
+#   URL als GitHub-Secret CF_PAGES_DEPLOY_HOOK speichern.
+name: Website täglich neu bauen
+on:
+  schedule:
+    - cron: "47 5 * * *"   # 05:47 UTC, nach der Prüfung der Ausflugsziele (05:13 UTC)
+  workflow_dispatch:
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Cloudflare-Build anstossen
+        env:
+          HOOK: ${{ secrets.CF_PAGES_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "CF_PAGES_DEPLOY_HOOK fehlt – noch nicht aufgeschaltet, nichts zu tun."; exit 0; fi
+          curl -fsS -X POST "$HOOK"

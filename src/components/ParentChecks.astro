@@ -1,0 +1,112 @@
+---
+// Eltern-Check: Zusammenfassung (ab 2 Familien) und Formular. Sendet an die Edge Function kinderagenda-check.
+import type { Lang } from "../lib/types";
+import { CT, summarize, durationLabel, type Check } from "../lib/checks";
+interface Props { lang: Lang; kind: "attraction" | "hike"; slug: string; checks: Check[] }
+const { lang, kind, slug, checks } = Astro.props;
+const T = CT[lang];
+const s = summarize(checks);
+const endpoint = `${import.meta.env.PUBLIC_SUPABASE_URL ?? "https://agabxkqmhuzkvorxopkw.supabase.co"}/functions/v1/kinderagenda-check`;
+const TIMES = [45, 90, 150, 240, 420];
+const facts = s ? [T.ideal(s.ageFrom, s.ageTo), s.minutes != null ? durationLabel(lang, s.minutes) : null,
+  s.stroller == null ? null : T.stroller[s.stroller ? 0 : 1], s.rain == null ? null : T.rain[s.rain ? 0 : 1]].filter(Boolean) : [];
+const stars = (r: number) => "★".repeat(Math.round(r)) + "☆".repeat(5 - Math.round(r));
+---
+<section class="checks" id="eltern-check">
+  <h2>{T.title}</h2>
+  {s ? (
+    <div class="sum">
+      <p class="says"><span class="stars" aria-label={`${s.rating}/5`}>{stars(s.rating)}</span> <strong>{T.says(s.count)}:</strong> {facts.join(" · ")}</p>
+      {s.tips.length > 0 && <div><h3>{T.tips}</h3><ul class="tips">{s.tips.map((t) => <li>„{t.text}“{t.name && <span class="muted"> – {t.name}</span>}</li>)}</ul></div>}
+    </div>
+  ) : <p class="muted">{checks.length === 1 ? T.few : T.none}</p>}
+
+  <details class="form-wrap">
+    <summary class="btn primary">{T.cta}</summary>
+    <form class="check-form" data-endpoint={endpoint} data-kind={kind} data-slug={slug} data-lang={lang} novalidate>
+      <fieldset><legend>{T.ages}</legend>
+        <div class="chips">{Array.from({ length: 17 }, (_, i) => <label class="chip"><input type="checkbox" name="age" value={i} /><span>{i}</span></label>)}</div>
+      </fieldset>
+      <fieldset><legend>{T.rating}</legend>
+        <div class="rate">{[5, 4, 3, 2, 1].map((n) => <label><input type="radio" name="rating" value={n} /><span>{"★".repeat(n)}</span></label>)}</div>
+      </fieldset>
+      <fieldset><legend>{T.time}</legend>
+        <div class="chips">{TIMES.map((m, i) => <label class="chip"><input type="radio" name="minutes" value={m} /><span>{T.times[i]}</span></label>)}</div>
+      </fieldset>
+      <div class="two">
+        {[["stroller", T.strollerQ], ["rain", T.rainQ]].map(([n, q]) => (
+          <fieldset><legend>{q}</legend><div class="chips">
+            <label class="chip"><input type="radio" name={n} value="yes" /><span>{T.yes}</span></label>
+            <label class="chip"><input type="radio" name={n} value="no" /><span>{T.no}</span></label>
+            <label class="chip"><input type="radio" name={n} value="" checked /><span>{T.skip}</span></label>
+          </div></fieldset>
+        ))}
+      </div>
+      <label class="field">{T.tip}<textarea name="tip" rows="3" maxlength="400"></textarea><small class="muted">{T.tipHint}</small></label>
+      <div class="two">
+        <label class="field">{T.name}<input name="display_name" maxlength="40" /><small class="muted">{T.nameHint}</small></label>
+        <label class="field">{T.email}<input name="contact_email" type="email" maxlength="120" /><small class="muted">{T.emailHint}</small></label>
+      </div>
+      <label class="hp" aria-hidden="true">Website<input name="website2" tabindex="-1" autocomplete="off" /></label>
+      <label class="consent"><input type="checkbox" name="consent" /> {T.consent}</label>
+      <button class="btn primary" type="submit">{T.send}</button>
+      <p class="status" role="status" hidden></p>
+    </form>
+  </details>
+</section>
+<script is:inline define:vars={{ msg: { sent: T.sent, dup: T.dup, err: T.err, rate: T.rate } }}>
+  for (const f of document.querySelectorAll(".check-form")) {
+    f.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const st = f.querySelector(".status"), btn = f.querySelector("button[type=submit]");
+      const val = (n) => f.querySelector(`input[name=${n}]:checked`)?.value ?? "";
+      const body = {
+        lang: f.dataset.lang, kind: f.dataset.kind, slug: f.dataset.slug,
+        child_ages: [...f.querySelectorAll("input[name=age]:checked")].map((i) => Number(i.value)),
+        rating: Number(val("rating")) || null, stayed_minutes: val("minutes") ? Number(val("minutes")) : null,
+        stroller_ok: val("stroller") || null, rain_ok: val("rain") || null,
+        tip: f.tip.value, display_name: f.display_name.value, contact_email: f.contact_email.value,
+        consent: f.consent.checked, website2: f.website2.value,
+      };
+      st.hidden = false;
+      if (!body.child_ages.length || !body.rating || !body.consent) { st.textContent = msg.err; return; }
+      btn.disabled = true;
+      try {
+        const r = await fetch(f.dataset.endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+        st.textContent = r.ok ? msg.sent : r.status === 409 ? msg.dup : r.status === 429 ? msg.rate : msg.err;
+        if (r.ok || r.status === 409) { f.querySelectorAll("fieldset, .field, .consent, button").forEach((e) => e.setAttribute("hidden", "")); }
+        else btn.disabled = false;
+      } catch { st.textContent = msg.err; btn.disabled = false; }
+    });
+  }
+</script>
+<style>
+  .checks { background: var(--card); border-radius: 18px; box-shadow: var(--shadow); padding: clamp(18px, 4vw, 28px); display: grid; gap: 14px; }
+  .checks h2 { font-size: 1.3rem; font-weight: 800; }
+  .checks h3 { font-size: 1rem; font-weight: 700; margin: 6px 0; }
+  .says { margin: 0; font-size: 1.05rem; }
+  .stars { color: #e0a100; letter-spacing: 1px; }
+  .tips { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+  .form-wrap > summary { list-style: none; cursor: pointer; width: fit-content; }
+  .form-wrap > summary::-webkit-details-marker { display: none; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 12px 18px; border-radius: 999px; border: 1px solid var(--line); font: 700 1rem var(--font-body); text-decoration: none; color: var(--ink); background: var(--card); }
+  .btn.primary { background: var(--pine); border-color: var(--pine); color: var(--card); }
+  .check-form { display: grid; gap: 16px; margin-top: 16px; }
+  fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; min-width: 0; }
+  legend { font-weight: 700; padding: 0; margin-bottom: 8px; }
+  .chips, .rate { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip, .rate label { position: relative; cursor: pointer; }
+  .chip input, .rate input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .chip span, .rate span { display: inline-block; min-width: 40px; text-align: center; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); font: 600 .92rem/1 var(--font-body); }
+  .rate span { color: #e0a100; }
+  .chip input:checked + span, .rate input:checked + span { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .chip input:focus-visible + span, .rate input:focus-visible + span { outline: 3px solid var(--sun); outline-offset: 2px; }
+  .two { display: grid; gap: 16px; }
+  @media (min-width: 640px) { .two { grid-template-columns: 1fr 1fr; } }
+  .field { display: grid; gap: 6px; font-weight: 700; }
+  .field input, .field textarea { font: 400 1rem var(--font-body); padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); width: 100%; }
+  .field small { font-weight: 400; }
+  .consent { display: flex; gap: 8px; align-items: flex-start; font-size: .92rem; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .status { margin: 0; font-weight: 600; }
+</style>

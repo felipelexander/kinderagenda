@@ -3,6 +3,8 @@ import Base from "../layouts/Base.astro";
 import HikeCard from "./HikeCard.astro";
 import EventCard from "./EventCard.astro";
 import Motif from "./Motif.astro";
+import ParentChecks from "./ParentChecks.astro";
+import { loadChecks } from "../lib/checks";
 import type { Lang, Hike } from "../lib/types";
 import { LANGS } from "../lib/types";
 import { t, cantonName, hasLang } from "../lib/i18n";
@@ -10,6 +12,7 @@ import { loadData } from "../lib/data";
 import { loadHikes, HT, hikesPath, hikesLocalityPath, hikePath, hikeSummary, hikeHasLang, formatDuration, formatKm } from "../lib/hikes";
 interface Props { lang: Lang; hike: Hike }
 const { lang, hike: h } = Astro.props;
+const myChecks = (await loadChecks()).filter((c) => c.hike_id === h.id);
 const T = HT[lang], G = t[lang];
 const text = hikeSummary(h, lang);
 const highlights = (lang === "de" ? h.highlights : h[`highlights_${lang}`]) ?? [];
@@ -61,6 +64,7 @@ const title = `${h.name} – ${T.locH1(h.locality)}`;
         <dl class="facts">{shown.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
       </div>
     </article>
+    <ParentChecks lang={lang} kind="hike" slug={h.slug} checks={myChecks} />
 
     {h.stay_url && (
       <aside class="stay">

@@ -4,6 +4,8 @@ import AttractionCard from "./AttractionCard.astro";
 import EventCard from "./EventCard.astro";
 import HikeCard from "./HikeCard.astro";
 import Motif from "./Motif.astro";
+import ParentChecks from "./ParentChecks.astro";
+import { loadChecks } from "../lib/checks";
 import type { Lang, Attraction } from "../lib/types";
 import { LANGS } from "../lib/types";
 import { t, cantonName, hasLang } from "../lib/i18n";
@@ -13,6 +15,7 @@ import { stayLink } from "../lib/site";
 import { loadAttractions, AT, attractionsPath, attractionPath, attractionSummary, attractionHasLang, attractionHighlights, kindName, KIND_MOTIF } from "../lib/attractions";
 interface Props { lang: Lang; a: Attraction }
 const { lang, a } = Astro.props;
+const myChecks = (await loadChecks()).filter((c) => c.attraction_id === a.id);
 const T = AT[lang], G = t[lang];
 const text = attractionSummary(a, lang);
 const highlights = attractionHighlights(a, lang);
@@ -64,6 +67,7 @@ const jsonLd = {
         <dl class="facts">{shown.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
       </div>
     </article>
+    <ParentChecks lang={lang} kind="attraction" slug={a.slug} checks={myChecks} />
     {linked.length > 0 && <section class="rel"><h2>{T.events}</h2><div class="grid">{linked.map((e) => <EventCard lang={lang} e={e} categories={categories} />)}</div></section>}
     {hikes.length > 0 && <section class="rel"><h2>{T.hikes}</h2><div class="grid">{hikes.map((h) => <HikeCard lang={lang} h={h} />)}</div></section>}
     {stay && <aside class="stay"><h2>{G.stayTitle}</h2><p>{G.stayText}</p><a class="btn primary" href={stay} rel="noopener" target="_blank">{G.stayLink} ↗</a></aside>}

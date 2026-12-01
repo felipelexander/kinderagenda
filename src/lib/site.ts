@@ -18,10 +18,10 @@ export const stayLink = (canton: string | null) => (canton && STAY[canton]) || n
 // Betreiber für Impressum und Datenschutz. Solange etwas fehlt, sind die Seiten nicht indexiert und
 // der Produktions-Build (PRODUCTION=1) bricht ab, damit nie eine Website ohne Impressum online geht.
 export const OPERATOR = {
-  name: null as string | null,        // Firma, z. B. „friLingue GmbH“
-  address: null as string | null,     // Strasse, PLZ Ort
-  email: null as string | null,       // Kontakt für Anfragen und Datenschutz
-  responsible: null as string | null, // verantwortliche Person
+  name: "frilingue GmbH" as string | null,
+  address: "Stöckackerstrasse, 3018 Bern" as string | null, // wie auf family-hostel.ch
+  email: "info@frilingue.ch" as string | null,
+  responsible: "Philipp Weber" as string | null,
   uid: null as string | null,         // UID/Handelsregister, falls vorhanden (optional)
 };
 export const operatorComplete = !!(OPERATOR.name && OPERATOR.address && OPERATOR.email && OPERATOR.responsible);

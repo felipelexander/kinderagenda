@@ -1,4 +1,4 @@
-# Kinderagenda aufschalten
+# FamilyMap (familymap.ch) aufschalten
 
 Was noch fehlt, bevor die Website öffentlich wird, und wie man sie aufschaltet.
 

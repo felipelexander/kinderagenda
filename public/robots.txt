@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://kinderagenda.ch/sitemap.xml
+Sitemap: https://familymap.ch/sitemap.xml

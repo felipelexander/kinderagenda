@@ -1,8 +1,8 @@
 // Marke an einer Stelle: für einen Wechsel (z. B. „Kinder und Lernen“) nur hier ändern.
 export const SITE = {
-  name: "Kinderagenda",
-  wordmark: "kinderagenda",
-  domain: "kinderagenda.ch",
+  name: "FamilyMap",
+  wordmark: "familymap",
+  domain: "familymap.ch",
   // Cloudflare Web Analytics (ohne Cookies): Token nach dem Aufschalten hier eintragen, sonst wird nichts geladen.
   cfAnalyticsToken: null as string | null,
   submitEndpoint: `${import.meta.env.PUBLIC_SUPABASE_URL ?? "https://agabxkqmhuzkvorxopkw.supabase.co"}/functions/v1/kinderagenda-submit`,

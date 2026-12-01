@@ -5,6 +5,8 @@ import type { Lang } from "../lib/types";
 import { LANGS } from "../lib/types";
 import { t, homePath, hasLang, dateParts, cantonName, categoryName, placePath, placeName, cantonPath, ALL_CANTONS } from "../lib/i18n";
 import { loadData, placeHasPage, cantonsWithPage } from "../lib/data";
+import { loadAttractions, attractionHasLang, attractionsPath, AT } from "../lib/attractions";
+import { loadHikes, hikeHasLang, hikesPath, HT } from "../lib/hikes";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const T = t[lang];
@@ -31,6 +33,14 @@ const next = events[0];
 const cantonCounts = ALL_CANTONS.map((c) => ({ c, n: events.filter((e) => e.canton === c).length }))
   .sort((a, b) => cantonName(lang, a.c).localeCompare(cantonName(lang, b.c), lang));
 void cantonsWithPage;
+const nAttr = (await loadAttractions()).filter((a) => attractionHasLang(a, lang)).length;
+const nHikes = (await loadHikes()).filter((h) => hikeHasLang(h, lang)).length;
+const PH = {
+  de: { winter: "Kinder mit Helm und Schlitten im Schnee", summer: "Kindergruppe auf einer Alpwiese im Sommer", ski: "Familien auf der Skipiste vor Bergpanorama", hike: "Familie wandert über eine Alpwiese", agenda: "Agenda", explore: "Entdecken" },
+  fr: { winter: "Enfants casqués avec des luges dans la neige", summer: "Groupe d’enfants sur un alpage en été", ski: "Familles sur les pistes face aux montagnes", hike: "Famille en randonnée sur un alpage", agenda: "Agenda", explore: "Découvrir" },
+  it: { winter: "Bambini con casco e slitte sulla neve", summer: "Gruppo di bambini su un alpeggio d’estate", ski: "Famiglie sulle piste con vista sulle montagne", hike: "Famiglia in escursione su un alpeggio", agenda: "Agenda", explore: "Scoprire" },
+  en: { winter: "Children with helmets and sledges in the snow", summer: "Group of children on an alpine meadow in summer", ski: "Families on the slopes with a mountain view", hike: "Family hiking across an alpine meadow", agenda: "What's on", explore: "Explore" },
+}[lang];
 ---
 <Base lang={lang} title={`${T.siteName} – ${T.tagline}`} description={T.homeDesc} alternates={alternates}>
   <section class="hero">
@@ -39,13 +49,32 @@ void cantonsWithPage;
         <p class="eyebrow">{T.tagline}</p>
         <h1>{T.heroTitle}</h1>
         <p class="lead">{T.heroLead}</p>
-        {events.length > 0 && <p class="stats">{T.stats(events.length, cantons.length)}</p>}
+        <nav class="quick" aria-label={PH.explore}>
+          <a href="#agenda">{PH.agenda} <span>{events.length}</span></a>
+          <a href={attractionsPath(lang)}>{AT[lang].nav} <span>{nAttr}</span></a>
+          <a href={hikesPath(lang)}>{HT[lang].nav} <span>{nHikes}</span></a>
+        </nav>
       </div>
-      {next && <div class="hero-ticket"><p class="next-label">{T.next}</p><EventCard lang={lang} e={next} categories={categories} /></div>}
+      <div class="collage">
+        <img class="ph ph-main" src="/img/winter-schlitteln.webp" width="1200" height="900" alt={PH.winter} fetchpriority="high" />
+        <img class="ph ph-side" src="/img/sommer-alp.webp" width="900" height="675" alt={PH.summer} loading="lazy" />
+        {next && <div class="hero-ticket"><p class="next-label">{T.next}</p><EventCard lang={lang} e={next} categories={categories} /></div>}
+      </div>
     </div>
   </section>
 
-  <div class="wrap layout">
+  <section class="wrap tiles" aria-label={PH.explore}>
+    <a class="tile" href={attractionsPath(lang)}>
+      <img src="/img/ski.webp" width="900" height="600" alt={PH.ski} loading="lazy" />
+      <span class="tile-txt"><strong>{AT[lang].nav}</strong><span>{AT[lang].count(nAttr)}</span></span>
+    </a>
+    <a class="tile" href={hikesPath(lang)}>
+      <img src="/img/wandern.webp" width="900" height="600" alt={PH.hike} loading="lazy" />
+      <span class="tile-txt"><strong>{HT[lang].nav}</strong><span>{HT[lang].count(nHikes)}</span></span>
+    </a>
+  </section>
+
+  <div class="wrap layout" id="agenda">
     <details class="filters" open>
       <summary><span>{T.filters}</span><span class="active-count" data-active hidden></span></summary>
       <form id="f" class="filter-form" autocomplete="off">
@@ -176,20 +205,40 @@ void cantonsWithPage;
   </script>
 
   <style>
-    .hero { background: var(--sun); color: var(--sun-ink); }
-    .hero-inner { padding-block: clamp(24px, 5vw, 52px) clamp(28px, 5vw, 48px); display: grid; gap: 12px; }
-    .hero-copy { display: grid; gap: 12px; min-width: 0; }
-    .hero-ticket { display: none; }
+    .hero { background: var(--sun); color: var(--sun-ink); overflow: hidden; }
+    .hero-inner { padding-block: clamp(24px, 5vw, 56px) clamp(28px, 5vw, 56px); display: grid; gap: 22px; }
+    .hero-copy { display: grid; gap: 14px; min-width: 0; align-content: center; }
+    .eyebrow { margin: 0; font: 600 .8rem/1.2 var(--font-body); text-transform: uppercase; letter-spacing: .12em; opacity: .8; }
+    .hero h1 { font-size: clamp(2.4rem, 7vw, 4.8rem); font-weight: 800; max-width: 12ch; letter-spacing: -0.03em; }
+    .lead { margin: 0; max-width: 46ch; font-size: clamp(1rem, 2.2vw, 1.2rem); }
+    .quick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .quick a { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; background: var(--sun-ink); color: var(--sun); font: 700 .95rem/1 var(--font-body); text-decoration: none; }
+    .quick a span { background: var(--sun); color: var(--sun-ink); border-radius: 999px; padding: 3px 8px; font-size: .8rem; }
+    .quick a:hover { transform: translateY(-1px); }
+    .collage { position: relative; min-width: 0; }
+    .ph { display: block; width: 100%; height: auto; object-fit: cover; border-radius: 22px; box-shadow: 0 24px 50px -24px rgba(58,42,0,.6); }
+    .ph-main { aspect-ratio: 2 / 1; }
+    .ph-side, .hero-ticket { display: none; }
     @media (min-width: 900px) {
-      .hero-inner { grid-template-columns: minmax(0, 1fr) 380px; column-gap: 56px; align-items: center; }
-      .hero-ticket { display: grid; gap: 10px; transform: rotate(-3deg); }
+      .hero-inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); column-gap: 48px; align-items: center; }
+      .collage { padding: 10px 0 70px 40px; }
+      .ph-main { aspect-ratio: 4 / 3; transform: rotate(2deg); border: 6px solid #fff; }
+      .ph-side { display: block; position: absolute; left: 0; bottom: 10px; width: 46%; aspect-ratio: 4 / 3; transform: rotate(-5deg); border: 6px solid #fff; }
+      .hero-ticket { display: grid; gap: 8px; position: absolute; right: -8px; bottom: -6px; width: 330px; transform: rotate(-2deg); }
       .hero-ticket .ticket { box-shadow: 0 18px 40px -18px rgba(58,42,0,.55); }
       .next-label { margin: 0; font: 700 .78rem/1 var(--font-body); text-transform: uppercase; letter-spacing: .12em; }
     }
-    .eyebrow { margin: 0; font: 600 .8rem/1.2 var(--font-body); text-transform: uppercase; letter-spacing: .12em; opacity: .8; }
-    .hero h1 { font-size: clamp(2.3rem, 7vw, 4.6rem); font-weight: 800; max-width: 14ch; letter-spacing: -0.03em; }
-    .lead { margin: 0; max-width: 52ch; font-size: clamp(1rem, 2.2vw, 1.2rem); }
-    .stats { margin: 6px 0 0; display: inline-flex; width: fit-content; font-weight: 600; padding: 8px 14px; border-radius: 999px; background: var(--sun-ink); color: var(--sun); }
+    @media (prefers-reduced-motion: reduce) { .quick a:hover { transform: none; } }
+
+    .tiles { display: grid; gap: 14px; padding-top: 24px; }
+    @media (min-width: 640px) { .tiles { grid-template-columns: 1fr 1fr; } }
+    .tile { position: relative; display: block; border-radius: 20px; overflow: hidden; box-shadow: var(--shadow); color: #fff; text-decoration: none; }
+    .tile img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; transition: transform .3s ease; }
+    .tile:hover img { transform: scale(1.03); }
+    .tile-txt { position: absolute; inset: auto 0 0 0; padding: 40px 18px 16px; display: grid; gap: 2px; background: linear-gradient(transparent, rgba(10,20,40,.72)); }
+    .tile-txt strong { font: 800 clamp(1.4rem, 3.5vw, 2rem)/1.1 var(--font-display); }
+    .tile-txt span { font-weight: 600; opacity: .9; }
+    @media (prefers-reduced-motion: reduce) { .tile img, .tile:hover img { transition: none; transform: none; } }
 
     .layout { display: grid; grid-template-columns: 1fr; gap: 24px; padding-block: 24px; }
     @media (min-width: 900px) { .layout { grid-template-columns: 290px 1fr; align-items: start; } .filters { position: sticky; top: 76px; } }

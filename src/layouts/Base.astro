@@ -83,7 +83,12 @@ const T = t[lang];
       .navlink { font: 700 .9rem/1 var(--font-body); color: var(--ink); text-decoration: none; padding: 8px 10px; border-radius: 999px; }
       .navlink:hover { background: var(--line); }
       .main-nav { display: flex; gap: 2px; }
-      @media (max-width: 720px) { .main-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; justify-content: center; gap: 8px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); background: color-mix(in srgb, var(--paper) 94%, transparent); backdrop-filter: blur(10px); border-top: 1px solid var(--line); } body { padding-bottom: 56px; } }
+      .bottom-nav { display: none; }
+      @media (max-width: 720px) {
+        .top .main-nav { display: none; }
+        .bottom-nav { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; justify-content: center; gap: 8px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); background: color-mix(in srgb, var(--paper) 94%, transparent); backdrop-filter: blur(10px); border-top: 1px solid var(--line); }
+        body { padding-bottom: 60px; }
+      }
       .langs a, .langs span { font: 600 .8rem/1 var(--font-body); letter-spacing: .06em; padding: 8px 9px; border-radius: 999px; text-decoration: none; color: var(--muted); }
       .langs span { background: var(--ink); color: var(--paper); }
       .langs a:hover { background: var(--line); color: var(--ink); }
@@ -140,6 +145,7 @@ const T = t[lang];
       </div>
     </header>
     <main><slot /></main>
+    <nav class="bottom-nav" aria-label="Navigation"><a class="navlink" href={attractionsPath(lang)}>{AT[lang].nav}</a><a class="navlink" href={hikesPath(lang)}>{HT[lang].nav}</a></nav>
     <footer class="foot">
       <div class="wrap">
         <span>{T.footer}</span>

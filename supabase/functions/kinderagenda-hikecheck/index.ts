@@ -82,7 +82,7 @@ Return up to 2 URLs on the same website that describe THIS trail in more detail 
 
 const EXTRACT_SYSTEM = `You check a hike or themed trail for familymap.ch, a website for families with children in Switzerland, using only the official pages provided.
 Rules:
-- is_this_trail: true only if the pages clearly describe the named trail. for_families: true if it is meant for or suitable for children/families. open: false only if the pages say it is closed or discontinued.
+- is_this_trail: true only if the pages clearly describe the named trail. for_families: true if it is meant for or suitable for children/families. open: false only if the pages say the trail was permanently closed, removed or discontinued. A seasonal closure (e.g. closed in winter, open June to October) is NOT closed: set open true and put the season into "season".
 - Every fact needs "quote": a short passage (max 160 characters) copied EXACTLY from the pages that proves it. If not stated, set quote to "" (empty) and value to 0, "" or false. Never estimate or convert from a map.
   - distance_km: route length in km. ascent_m / descent_m: metres of ascent/descent. duration_min: walking time in minutes (e.g. "1 h 30" = 90).
   - min_age only if an age is stated. stroller_ok only if prams/pushchairs (Kinderwagen, poussette, passeggino) are mentioned.
@@ -150,13 +150,18 @@ async function checkOne(db: any, ai: NonNullable<ReturnType<typeof makeAI>>, h: 
   const all = pages.map((p) => p.text).join("\n");
   const ok = (f: any) => f && f.value != null && found(all, f.quote);
   const numOk = (f: any) => ok(f) && numIn(f.quote, f.value);
+  // Gehzeit steht oft nur als "1:50 h" da – kurzes Zitat zulassen, wenn es auf der Seite steht und genau dem Wert entspricht
+  const hm = (q: string) => { const m = /^\s*(\d{1,2})[:.](\d{2})\s*h\s*$/i.exec(q ?? ""); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
+  const onPage = (q: string) => !!q && q.length >= 4 && norm(all).includes(norm(q));
+  const kmOk = (f: any) => numOk(f) || (onPage(f?.quote) && /^\s*[\d.,]+\s*km\s*$/i.test(f.quote) && numIn(f.quote, f.value));
+  const durOk = (f: any) => ok(f) || (!!f?.quote && f.quote.length >= 4 && norm(all).includes(norm(f.quote)) && hm(f.quote) === f.value);
   const ev: Record<string, unknown> = { checked_at: at, pages: pages.map((p) => p.url) };
   for (const k of ["distance_km", "ascent_m", "descent_m", "duration_min", "min_age", "stroller_ok", "season", "start_point", "end_point", "transport_stop"]) {
     if (x[k]?.quote) ev[k] = { quote: x[k].quote, verified: ok(x[k]) };
   }
   const hls = (x.highlights ?? []).filter((t: any) => found(all, t.quote)).slice(0, 6);
-  const distance = numOk(x.distance_km) && x.distance_km.value > 0 && x.distance_km.value < 40 ? x.distance_km.value : null;
-  const duration = ok(x.duration_min) && x.duration_min.value >= 10 && x.duration_min.value <= 600 ? x.duration_min.value : null;
+  const distance = kmOk(x.distance_km) && x.distance_km.value > 0 && x.distance_km.value < 40 ? x.distance_km.value : null;
+  const duration = durOk(x.duration_min) && x.duration_min.value >= 10 && x.duration_min.value <= 600 ? x.duration_min.value : null;
   const reasons: string[] = [];
   if (!x.is_this_trail) reasons.push("Seite beschreibt den Weg nicht eindeutig");
   if (!x.for_families) reasons.push("nicht für Familien");

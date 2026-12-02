@@ -1,7 +1,7 @@
 // kinderagenda-submit – Veranstalter tragen Angebote selbst ein.
 //
 // POST (JSON, öffentlich): Eingaben prüfen → Claude schätzt ein (Kinderangebot? Spam?) und schreibt Texte in vier Sprachen
-//   → Event mit status 'review' → E-Mail an die Redaktion (KINDERAGENDA_REVIEW_EMAIL) mit Link zur Freigabe.
+//   → Event mit status 'review' → zentrale Inbox (Hub-Glocke + Mail an die zentrale Empfängerliste, _shared/notify.ts) mit Link zur Freigabe.
 // GET ?token=…&decision=approve|reject (Links in der Redaktions-E-Mail): Entscheid speichern, Antwort als Text
 //   (Supabase liefert HTML aus Funktionen nur als Text aus). Bei Freigabe Bestätigung an den Veranstalter.
 //
@@ -10,8 +10,8 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 import { makeAI } from "../_shared/ai.ts";
+import { notifyCentral, sendMail } from "../_shared/notify.ts";
 
-const FROM = "Kinderagenda <noreply@frilingue.ch>";
 const THEMES = ["sport", "workshop", "natur", "technik", "kochen", "musik", "theater", "museum", "ausflug", "markt", "sprachcamp"];
 const CANTONS = ["AG","AI","AR","BE","BL","BS","FR","GE","GL","GR","JU","LU","NE","NW","OW","SG","SH","SO","SZ","TG","TI","UR","VD","VS","ZG","ZH"];
 const LANGS = ["de", "fr", "it", "en"];
@@ -35,14 +35,7 @@ function zurichIso(date: string, time: string) {
     .formatToParts(new Date(`${date}T${t}Z`)).find((p) => p.type === "timeZoneName")?.value ?? "GMT+01:00";
   return `${date}T${t}${tz.replace("GMT", "") || "+00:00"}`;
 }
-async function mail(to: string, subject: string, body: string) {
-  const key = Deno.env.get("RESEND_API_KEY");
-  if (!key) throw new Error("RESEND_API_KEY missing");
-  const r = await fetch("https://api.resend.com/emails", { method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: FROM, to: [to], subject, html: body }) });
-  if (!r.ok) throw new Error(`Resend ${r.status}: ${await r.text()}`);
-}
+const mail = (to: string, subject: string, body: string) => sendMail([to], subject, body);
 
 // ---------- Eingaben prüfen ----------
 type Input = Record<string, any>;
@@ -159,11 +152,12 @@ async function handleSubmit(req: Request) {
   if (e2) { console.error(e2); return json({ ok: false, errors: ["server"] }, 500); }
 
   if (!spam) {
-    const reviewTo = Deno.env.get("KINDERAGENDA_REVIEW_EMAIL");
     const base = `${Deno.env.get("SUPABASE_URL")}/functions/v1/kinderagenda-submit?token=${token}`;
-    if (reviewTo) {
-      try {
-        await mail(reviewTo, `Neues Angebot: ${v.title}`, `<p>Ein Veranstalter hat ein Angebot eingetragen.</p>
+    await notifyCentral({
+      type: "inquiry", title: `FamilyMap: neues Angebot – ${v.title}`,
+      message: `${v.organizer} (${v.contact_email}) · ${v.start_date} · ${v.locality} (${v.canton}). Freigabe per Link in der Mail.`,
+      link: `mailto:${v.contact_email}`, replyTo: v.contact_email, metadata: { project: "familymap", submission_id: subId, event_id: id },
+      html: `<p>Ein Veranstalter hat ein Angebot eingetragen.</p>
           <p><b>${esc(v.title)}</b><br>${esc(v.start_date)} ${esc(v.start_time ?? "")} · ${esc(v.venue)}, ${esc(v.locality)} (${esc(v.canton)})<br>
           Alter: ${esc(v.age_min ?? "?")}–${esc(v.age_max ?? "?")} · Preis: ${v.price_chf == null ? "unbekannt" : "CHF " + esc(v.price_chf)}<br>
           Veranstalter: ${esc(v.organizer)} · ${esc(v.contact_email)}${v.url ? `<br><a href="${esc(v.url)}">${esc(v.url)}</a>` : ""}</p>
@@ -171,9 +165,8 @@ async function handleSubmit(req: Request) {
           <p><b>Claude:</b> ${verdict ? (verdict.for_children ? "Kinderangebot" : "Kein klares Kinderangebot") + (verdict.concerns?.length ? " – " + esc(verdict.concerns.join("; ")) : "") : "keine Einschätzung"}</p>
           <p><b>Text auf der Website (von Claude):</b> ${esc(verdict?.summary_de ?? "–")}</p>
           <p><a href="${base}&decision=approve" style="display:inline-block;padding:12px 18px;background:#0b7a68;color:#fff;border-radius:999px;text-decoration:none">Freigeben</a>
-          &nbsp; <a href="${base}&decision=reject" style="display:inline-block;padding:12px 18px;background:#e5e7eb;color:#17213a;border-radius:999px;text-decoration:none">Ablehnen</a></p>`);
-      } catch (e) { console.error("mail", e); }
-    }
+          &nbsp; <a href="${base}&decision=reject" style="display:inline-block;padding:12px 18px;background:#e5e7eb;color:#17213a;border-radius:999px;text-decoration:none">Ablehnen</a></p>`,
+    });
   }
   return json({ ok: true });
 }

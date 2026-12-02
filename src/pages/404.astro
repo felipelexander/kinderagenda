@@ -1,0 +1,27 @@
+---
+// Echte 404-Seite. Ohne sie liefert Cloudflare Pages für jede unbekannte Adresse die Startseite mit Status 200
+// ("Soft 404") – Google wertet das ab, und abgelaufene Termine würden nie aus dem Index verschwinden.
+import Base from "../layouts/Base.astro";
+import { attractionsPath, AT } from "../lib/attractions";
+import { hikesPath, HT } from "../lib/hikes";
+import { mapPath, MT } from "../lib/map";
+---
+<Base lang="de" title="Seite nicht gefunden – FamilyMap" description="Diese Seite gibt es nicht (mehr)." alternates={{}} noindex>
+  <div class="wrap nf">
+    <h1>Diese Seite gibt es nicht (mehr)</h1>
+    <p>Vielleicht ist der Termin schon vorbei. · Cette page n'existe pas (ou plus). · Questa pagina non esiste (più). · This page doesn't exist (any more).</p>
+    <p class="links">
+      <a href="/">Agenda</a>
+      <a href={attractionsPath("de")}>{AT.de.nav}</a>
+      <a href={hikesPath("de")}>{HT.de.nav}</a>
+      <a href={mapPath("de")}>{MT.de.nav}</a>
+      <a href="/fr">Français</a> <a href="/it">Italiano</a> <a href="/en">English</a>
+    </p>
+  </div>
+  <style>
+    .nf { display: grid; gap: 14px; padding-block: 48px; max-width: 70ch; }
+    .nf h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); }
+    .links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .links a { padding: 8px 14px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow); font-weight: 700; text-decoration: none; }
+  </style>
+</Base>

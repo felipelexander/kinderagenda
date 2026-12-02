@@ -44,8 +44,19 @@ const PH = {
 import { MT, mapPath } from "../lib/map";
 import { THT, themePath } from "../lib/themes";
 const month = new Date().getMonth(); // Weihnachten nur Nov./Dez. hervorheben
+import { SITE, OPERATOR } from "../lib/site";
+// Wer steckt dahinter: hilft Suchmaschinen und KI-Suchen, die Seite einzuordnen
+const siteLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebSite", "@id": "https://familymap.ch/#site", name: SITE.name, url: new URL(Astro.url.pathname, Astro.site).href,
+      inLanguage: ["de-CH", "fr-CH", "it-CH", "en"], description: T.homeDesc, publisher: { "@id": "https://familymap.ch/#org" } },
+    { "@type": "Organization", "@id": "https://familymap.ch/#org", name: SITE.name, url: "https://familymap.ch/",
+      parentOrganization: { "@type": "Organization", name: OPERATOR.name, email: OPERATOR.email } },
+  ],
+};
 ---
-<Base lang={lang} title={`${T.siteName} – ${T.tagline}`} description={T.homeDesc} alternates={alternates}>
+<Base lang={lang} title={`${T.siteName} – ${T.tagline}`} description={T.homeDesc} alternates={alternates} jsonLd={siteLd}>
   <section class="hero">
     <div class="wrap hero-inner">
       <div class="hero-copy">

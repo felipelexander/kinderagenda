@@ -41,6 +41,9 @@ const PH = {
   it: { winter: "Bambini con casco e slitte sulla neve", summer: "Gruppo di bambini su un alpeggio d’estate", ski: "Famiglie sulle piste con vista sulle montagne", hike: "Famiglia in escursione su un alpeggio", agenda: "Agenda", explore: "Scoprire" },
   en: { winter: "Children with helmets and sledges in the snow", summer: "Group of children on an alpine meadow in summer", ski: "Families on the slopes with a mountain view", hike: "Family hiking across an alpine meadow", agenda: "What's on", explore: "Explore" },
 }[lang];
+import { MT, mapPath } from "../lib/map";
+import { THT, themePath } from "../lib/themes";
+const month = new Date().getMonth(); // Weihnachten nur Nov./Dez. hervorheben
 ---
 <Base lang={lang} title={`${T.siteName} – ${T.tagline}`} description={T.homeDesc} alternates={alternates}>
   <section class="hero">
@@ -53,6 +56,12 @@ const PH = {
           <a href="#agenda">{PH.agenda} <span>{events.length}</span></a>
           <a href={attractionsPath(lang)}>{AT[lang].nav} <span>{nAttr}</span></a>
           <a href={hikesPath(lang)}>{HT[lang].nav} <span>{nHikes}</span></a>
+          <a href={mapPath(lang)}>◎ {MT[lang].nav}</a>
+        </nav>
+        <nav class="themes" aria-label="Themen">
+          {month >= 10 && <a href={themePath(lang, "christmas")}>🎄 {THT.christmas[lang].nav}</a>}
+          {(month >= 10 || month <= 2) && <a href={themePath(lang, "winter")}>❄ {THT.winter[lang].nav}</a>}
+          <a href={themePath(lang, "rain")}>☂ {THT.rain[lang].nav}</a>
         </nav>
       </div>
       <div class="collage">
@@ -211,6 +220,8 @@ const PH = {
     .eyebrow { margin: 0; font: 600 .8rem/1.2 var(--font-body); text-transform: uppercase; letter-spacing: .12em; opacity: .8; }
     .hero h1 { font-size: clamp(2.4rem, 7vw, 4.8rem); font-weight: 800; max-width: 12ch; letter-spacing: -0.03em; }
     .lead { margin: 0; max-width: 46ch; font-size: clamp(1rem, 2.2vw, 1.2rem); }
+    .themes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .themes a { padding: 8px 14px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow); color: var(--ink); font: 700 .9rem/1 var(--font-body); text-decoration: none; }
     .quick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
     .quick a { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; background: var(--sun-ink); color: var(--sun); font: 700 .95rem/1 var(--font-body); text-decoration: none; }
     .quick a span { background: var(--sun); color: var(--sun-ink); border-radius: 999px; padding: 3px 8px; font-size: .8rem; }

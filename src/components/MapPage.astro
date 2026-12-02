@@ -1,0 +1,134 @@
+---
+// Karte mit Ausflugszielen, Wanderungen und Terminen der nächsten 30 Tage. Daten werden beim Bauen eingebettet,
+// der Browser fragt keine Datenbank ab. Standort ("In meiner Nähe") bleibt im Browser.
+import Base from "../layouts/Base.astro";
+import type { Lang } from "../lib/types";
+import { LANGS } from "../lib/types";
+import { t, hasLang, eventPath } from "../lib/i18n";
+import { loadData } from "../lib/data";
+import { loadHikes, hikeHasLang, hikePath, formatKm, formatDuration, hikesPath } from "../lib/hikes";
+import { loadAttractions, attractionHasLang, attractionPath, kindName, commonsThumb, attractionsPath } from "../lib/attractions";
+import { MT, mapPath } from "../lib/map";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const T = MT[lang], G = t[lang];
+const LOCALE = { de: "de-CH", fr: "fr-CH", it: "it-CH", en: "en-GB" }[lang];
+const r4 = (x: number) => Math.round(x * 1e4) / 1e4;
+
+const attractions = (await loadAttractions()).filter((a) => a.lat != null && attractionHasLang(a, lang));
+const hikes = (await loadHikes()).filter((h) => h.lat != null && hikeHasLang(h, lang));
+const { events } = await loadData();
+const until = Date.now() + 30 * 864e5;
+const soon = events.filter((e) => e.lat != null && hasLang(e, lang) && new Date(e.starts_at).getTime() < until);
+const day = (iso: string) => new Date(iso).toLocaleDateString(LOCALE, { weekday: "short", day: "numeric", month: "short", timeZone: "Europe/Zurich" });
+
+const points = [
+  ...attractions.map((a) => ({ t: "a", la: r4(a.lat!), lo: r4(a.lon!), n: a.name, u: attractionPath(lang, a),
+    s: `${kindName(lang, a.kind)} · ${a.locality}`, a0: a.age_min, a1: a.age_max, r: a.rain_ok ? 1 : 0,
+    i: a.image_url ? commonsThumb(a.image_url, 330) : null })),
+  ...hikes.map((h) => ({ t: "h", la: r4(h.lat!), lo: r4(h.lon!), n: h.name, u: hikePath(lang, h),
+    s: [h.locality, formatKm(lang, h.distance_km), formatDuration(lang, h.duration_min)].filter(Boolean).join(" · "), a0: h.min_age, a1: null, r: 0, i: null })),
+  ...soon.map((e) => ({ t: "e", la: r4(e.lat!), lo: r4(e.lon!), n: e.title, u: eventPath(lang, e),
+    s: `${day(e.starts_at)} · ${e.locality ?? ""}`, a0: e.age_min, a1: e.age_max, r: 0, i: null })),
+];
+const alternates = Object.fromEntries(LANGS.map((l) => [l, mapPath(l)]));
+const labels = { a: T.attractions, h: T.hikes, e: T.events, open: T.open, more: T.more(0).replace("0", "{n}"), shown: T.shown(0).replace("0", "{n}"), nearFail: T.nearFail };
+---
+<Base lang={lang} title={`${T.title} – ${G.siteName}`} description={T.desc} alternates={alternates}>
+  <div class="wrap mappage">
+    <header class="mhead">
+      <h1>{T.title}</h1>
+      <p class="lead">{T.lead}</p>
+    </header>
+    <form class="filters" id="mfilters" onsubmit="return false">
+      <label class="chip a"><input type="checkbox" name="t" value="a" checked /> <i></i>{T.attractions}</label>
+      <label class="chip h"><input type="checkbox" name="t" value="h" checked /> <i></i>{T.hikes}</label>
+      <label class="chip e"><input type="checkbox" name="t" value="e" checked /> <i></i>{T.events}</label>
+      <label class="sel">{T.age}
+        <select name="age"><option value="">{T.anyAge}</option>{Array.from({ length: 15 }, (_, i) => i + 1).map((n) => <option value={n}>{n} {T.years}</option>)}</select>
+      </label>
+      <label class="chip plain"><input type="checkbox" name="rain" value="1" /> ☂ {T.rain}</label>
+      <button type="button" class="near" id="mnear">◎ {T.near}</button>
+      <span class="count" id="mcount" aria-live="polite"></span>
+    </form>
+    <div id="map" class="map" role="region" aria-label={T.title}><noscript><p>{T.noscript}</p></noscript></div>
+    <p class="muted small">{T.nearNote} · {T.lists}: <a href={attractionsPath(lang)}>{T.attractions}</a> · <a href={hikesPath(lang)}>{T.hikes}</a></p>
+  </div>
+  <script id="mdata" type="application/json" set:html={JSON.stringify({ points, labels })}></script>
+  <script>
+    import L from "leaflet";
+    import "leaflet/dist/leaflet.css";
+    type P = { t: "a" | "h" | "e"; la: number; lo: number; n: string; u: string; s: string; a0: number | null; a1: number | null; r: number; i: string | null };
+    const { points, labels } = JSON.parse(document.getElementById("mdata")!.textContent!) as { points: P[]; labels: Record<string, string> };
+    const COLOR = { a: "#e4572e", h: "#2e8b57", e: "#2f6fde" } as const;
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
+
+    const map = L.map("map", { preferCanvas: true, minZoom: 7, maxZoom: 17, maxBounds: [[45.4, 5.5], [48.2, 11]] }).setView([46.8, 8.23], 8);
+    L.tileLayer("https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/{z}/{x}/{y}.jpeg", {
+      attribution: '© <a href="https://www.swisstopo.admin.ch/" target="_blank" rel="noopener">swisstopo</a>', maxZoom: 17,
+    }).addTo(map);
+    const layer = L.layerGroup().addTo(map);
+    const form = document.getElementById("mfilters") as HTMLFormElement;
+    const count = document.getElementById("mcount")!;
+
+    const row = (p: P) => `<a class="mp-row" href="${esc(p.u)}">${p.i ? `<img src="${esc(p.i)}" alt="" loading="lazy">` : `<span class="mp-dot" style="background:${COLOR[p.t]}"></span>`}<span><strong>${esc(p.n)}</strong><small>${esc(p.s)}</small></span></a>`;
+    function draw() {
+      const fd = new FormData(form);
+      const types = new Set(fd.getAll("t") as string[]);
+      const age = Number(fd.get("age") || 0), rain = fd.get("rain") === "1";
+      const shown = points.filter((p) => types.has(p.t)
+        && (!age || ((p.a0 == null || p.a0 <= age) && (p.a1 == null || p.a1 >= age)))
+        && (!rain || (p.t === "a" && p.r === 1)));
+      // gleiche Koordinaten (z. B. mehrere Termine im selben Ort) zu einem Punkt zusammenfassen
+      const groups = new Map<string, P[]>();
+      for (const p of shown) { const k = `${p.la},${p.lo}`; (groups.get(k) ?? groups.set(k, []).get(k)!).push(p); }
+      layer.clearLayers();
+      for (const g of groups.values()) {
+        const p = g[0];
+        const m = L.circleMarker([p.la, p.lo], { radius: g.length > 1 ? 9 : 7, color: "#fff", weight: 2, fillColor: COLOR[p.t], fillOpacity: 0.95 });
+        const list = g.slice(0, 8).map(row).join("") + (g.length > 8 ? `<p class="mp-more">${labels.more.replace("{n}", String(g.length - 8))}</p>` : "");
+        m.bindPopup(`<div class="mp">${list}</div>`, { maxWidth: 300 });
+        m.bindTooltip(g.length > 1 ? `${esc(p.n)} ${labels.more.replace("{n}", String(g.length - 1))}` : esc(p.n));
+        m.addTo(layer);
+      }
+      count.textContent = labels.shown.replace("{n}", String(shown.length));
+    }
+    form.addEventListener("change", draw);
+    draw();
+
+    document.getElementById("mnear")!.addEventListener("click", () => {
+      if (!navigator.geolocation) { alert(labels.nearFail); return; }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const ll: [number, number] = [pos.coords.latitude, pos.coords.longitude];
+          L.circleMarker(ll, { radius: 8, color: "#111", weight: 3, fillColor: "#ffd23f", fillOpacity: 1 }).addTo(map);
+          map.setView(ll, 11);
+        },
+        () => alert(labels.nearFail), { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 });
+    });
+  </script>
+  <style is:global>
+    .mp { display: grid; gap: 6px; max-height: 300px; overflow: auto; }
+    .mp-row { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: center; text-decoration: none; color: inherit; font: .9rem/1.3 var(--font-body); }
+    .mp-row img { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; }
+    .mp-row strong { display: block; } .mp-row small { color: #666; }
+    .mp-dot { width: 14px; height: 14px; border-radius: 50%; justify-self: center; }
+    .mp-more { margin: 4px 0 0; font-size: .85rem; color: #666; }
+  </style>
+  <style>
+    .mappage { display: grid; gap: 14px; padding-block: 20px 28px; }
+    .mhead h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); }
+    .lead { color: var(--muted); margin-top: 6px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow); font: 600 .9rem/1 var(--font-body); cursor: pointer; }
+    .chip i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+    .chip.a i { background: #e4572e; } .chip.h i { background: #2e8b57; } .chip.e i { background: #2f6fde; }
+    .sel { display: inline-flex; align-items: center; gap: 6px; font: 600 .9rem/1 var(--font-body); }
+    .sel select { padding: 7px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); font: inherit; }
+    .near { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border: 0; border-radius: 999px; background: var(--ink); color: var(--paper); font: 700 .9rem/1 var(--font-body); cursor: pointer; }
+    .near:hover { opacity: .9; }
+    .count { color: var(--muted); font-size: .9rem; margin-left: auto; }
+    .map { height: min(72vh, 680px); min-height: 380px; border-radius: 20px; overflow: hidden; box-shadow: var(--shadow); background: #e8eef0; z-index: 0; }
+    @media (max-width: 720px) { .count { margin-left: 0; width: 100%; } .map { height: 64vh; } }
+  </style>
+</Base>

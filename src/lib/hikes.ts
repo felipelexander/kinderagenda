@@ -11,7 +11,7 @@ export function loadHikes(): Promise<Hike[]> {
     if (IS_DEMO || !url || !key) return [];
     const sb = createClient(url, key, { db: { schema: "kinderagenda" } });
     const { data, error } = await sb.from("hikes")
-      .select("id,slug,name,canton,locality,start_point,end_point,transport_stop,distance_km,ascent_m,descent_m,duration_min,min_age,stroller_ok,season,highlights,highlights_fr,highlights_it,highlights_en,source_urls,stay_venue,stay_url,summary_de,summary_fr,summary_it,summary_en")
+      .select("id,slug,name,canton,locality,start_point,end_point,transport_stop,distance_km,ascent_m,descent_m,duration_min,min_age,stroller_ok,season,highlights,highlights_fr,highlights_it,highlights_en,source_urls,stay_venue,stay_url,summary_de,summary_fr,summary_it,summary_en,lat,lon")
       .eq("status", "published").order("locality").order("duration_min", { nullsFirst: false });
     if (error) throw new Error(`Supabase hikes: ${error.message}`);
     return (data ?? []).map((h: any) => ({ ...h, distance_km: h.distance_km == null ? null : Number(h.distance_km) })) as Hike[];

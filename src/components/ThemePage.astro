@@ -1,0 +1,61 @@
+---
+import Base from "../layouts/Base.astro";
+import EventCard from "./EventCard.astro";
+import HikeCard from "./HikeCard.astro";
+import AttractionCard from "./AttractionCard.astro";
+import type { Lang } from "../lib/types";
+import { LANGS } from "../lib/types";
+import { t, hasLang, cantonName } from "../lib/i18n";
+import { loadData } from "../lib/data";
+import { loadHikes, hikeHasLang } from "../lib/hikes";
+import { loadAttractions, attractionHasLang } from "../lib/attractions";
+import { mapPath, MT } from "../lib/map";
+import { THT, THEMES, themeItems, themePath, type ThemeKey } from "../lib/themes";
+interface Props { lang: Lang; theme: ThemeKey }
+const { lang, theme } = Astro.props;
+const T = THT[theme][lang], G = t[lang];
+const { events, categories } = await loadData();
+const items = themeItems(theme, lang, {
+  events: events.filter((e) => hasLang(e, lang)),
+  hikes: (await loadHikes()).filter((h) => hikeHasLang(h, lang)),
+  attractions: (await loadAttractions()).filter((a) => attractionHasLang(a, lang)),
+});
+const total = items.events.length + items.hikes.length + items.attractions.length;
+// Ausflugsziele nach Kanton gruppieren (Regenseite), sonst flache Liste
+const groups = new Map<string, typeof items.attractions>();
+for (const a of items.attractions) groups.set(a.canton, [...(groups.get(a.canton) ?? []), a]);
+const byCanton = [...groups.entries()].sort((a, b) => b[1].length - a[1].length);
+const alternates = Object.fromEntries(LANGS.map((l) => [l, themePath(l, theme)]));
+const jsonLd = {
+  "@context": "https://schema.org", "@type": "CollectionPage", name: T.h1, description: T.desc, url: new URL(themePath(lang, theme), Astro.site).href,
+};
+---
+<Base lang={lang} title={`${T.title} – ${G.siteName}`} description={T.desc} alternates={alternates} jsonLd={jsonLd} noindex={total < 3}>
+  <div class="wrap theme">
+    <header class="thead">
+      <h1>{T.h1}</h1>
+      {T.intro.map((p) => <p class="lead">{p}</p>)}
+      <nav class="others">{THEMES.filter((k) => k !== theme).map((k) => <a href={themePath(lang, k)}>{THT[k][lang].nav}</a>)}<a href={mapPath(lang)}>◎ {MT[lang].nav}</a></nav>
+    </header>
+    {total === 0 && <p class="empty">{T.empty}</p>}
+    {items.events.length > 0 && <section><h2>{T.events}</h2><div class="grid">{items.events.slice(0, 48).map((e) => <EventCard lang={lang} e={e} categories={categories} />)}</div></section>}
+    {items.hikes.length > 0 && <section><h2>{T.hikes}</h2><div class="grid">{items.hikes.map((h) => <HikeCard lang={lang} h={h} />)}</div></section>}
+    {items.attractions.length > 0 && (theme === "rain"
+      ? <section><h2>{T.attractions}</h2>{byCanton.map(([c, list]) => <div class="cgroup"><h3>{cantonName(lang, c)}</h3><div class="grid">{list.map((a) => <AttractionCard lang={lang} a={a} />)}</div></div>)}</section>
+      : <section><h2>{T.attractions}</h2><div class="grid">{items.attractions.slice(0, 12).map((a) => <AttractionCard lang={lang} a={a} />)}</div></section>)}
+  </div>
+  <style>
+    .theme { display: grid; gap: 28px; padding-block: 24px 8px; }
+    .thead { display: grid; gap: 10px; max-width: 70ch; }
+    .thead h1 { font-size: clamp(1.7rem, 4.5vw, 2.6rem); line-height: 1.1; }
+    .lead { color: var(--muted); margin: 0; }
+    .others { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .others a { padding: 8px 14px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow); font-weight: 700; font-size: .9rem; text-decoration: none; }
+    section { display: grid; gap: 14px; }
+    section h2 { font-size: 1.4rem; font-weight: 800; }
+    .cgroup { display: grid; gap: 10px; margin-bottom: 10px; }
+    .cgroup h3 { font-size: 1.05rem; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    .empty { padding: 18px; background: var(--card); border-radius: 16px; }
+  </style>
+</Base>

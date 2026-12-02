@@ -11,7 +11,7 @@ export function loadAttractions(): Promise<Attraction[]> {
     if (IS_DEMO || !url || !key) return [];
     const sb = createClient(url, key, { db: { schema: "kinderagenda" } });
     const { data, error } = await sb.from("attractions")
-      .select("id,slug,name,kind,canton,locality,address,website,age_min,age_max,rain_ok,stroller_ok,duration_hint,highlights,highlights_fr,highlights_it,highlights_en,source_urls,summary_de,summary_fr,summary_it,summary_en")
+      .select("id,slug,name,kind,canton,locality,address,website,age_min,age_max,rain_ok,stroller_ok,duration_hint,highlights,highlights_fr,highlights_it,highlights_en,source_urls,summary_de,summary_fr,summary_it,summary_en,lat,lon,image_url,image_page,image_author,image_license,image_license_url")
       .eq("status", "published").order("name");
     if (error) throw new Error(`Supabase attractions: ${error.message}`);
     return (data ?? []) as Attraction[];
@@ -25,6 +25,19 @@ export const attractionPath = (lang: Lang, a: Attraction) => `${attractionsPath(
 export const attractionSummary = (a: Attraction, lang: Lang) => a[`summary_${lang}`];
 export const attractionHasLang = (a: Attraction, lang: Lang) => !!attractionSummary(a, lang);
 export const attractionHighlights = (a: Attraction, lang: Lang) => (lang === "de" ? a.highlights : a[`highlights_${lang}`]) ?? [];
+
+// Commons-Vorschaubild in Standardgrösse (Wikimedia liefert nur feste Breiten zuverlässig aus)
+export const commonsThumb = (url: string, w: 330 | 500 | 960) => {
+  const u = url.split("?")[0];
+  return u.includes("/thumb/") ? u.replace(/\/\d+px-([^/]+)$/, `/${w}px-$1`) : u; // kleines Original: so lassen
+};
+export const PHOTO = { de: "Foto", fr: "Photo", it: "Foto", en: "Photo" } as const;
+// Luftlinie in km
+export const distKm = (a: { lat: number | null; lon: number | null }, b: { lat: number | null; lon: number | null }) => {
+  if (a.lat == null || a.lon == null || b.lat == null || b.lon == null) return Infinity;
+  const r = Math.PI / 180, x = Math.sin(((b.lat - a.lat) * r) / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(((b.lon - a.lon) * r) / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(x));
+};
 
 // Motiv der Karten aus vorhandenen Illustrationen
 export const KIND_MOTIF: Record<AttractionKind, string> = {
@@ -48,6 +61,7 @@ export const kindName = (lang: Lang, k: AttractionKind) => KIND_NAME[k][LI[lang]
 
 export const AT = {
   de: {
+    inPlace: (n: string) => `Ausflugsziele mit Kindern: ${n}`,
     nav: "Ausflugsziele", title: "Ausflugsziele für Kinder in der Schweiz",
     lead: "Museen, Zoos, Science Center und Erlebnisse, die Kindern gefallen. Mit Alter, Regenwetter-Tipp und Anreise. Preise und Öffnungszeiten immer aktuell auf der offiziellen Seite.",
     desc: "Die besten Ausflugsziele mit Kindern in der Schweiz: Museen, Zoos, Science Center, Burgen und Erlebnisse – nach Kanton, Alter und Wetter.",
@@ -60,6 +74,7 @@ export const AT = {
     noResults: "Keine Ausflugsziele für diese Auswahl.",
   },
   fr: {
+    inPlace: (n: string) => `Excursions avec des enfants : ${n}`,
     nav: "Excursions", title: "Excursions avec enfants en Suisse",
     lead: "Musées, zoos, centres scientifiques et activités que les enfants adorent. Avec âge, conseil par temps de pluie et accès. Prix et horaires toujours à jour sur le site officiel.",
     desc: "Les meilleures excursions avec enfants en Suisse : musées, zoos, centres scientifiques, châteaux et activités – par canton, âge et météo.",
@@ -72,6 +87,7 @@ export const AT = {
     noResults: "Aucune excursion pour cette sélection.",
   },
   it: {
+    inPlace: (n: string) => `Gite con bambini: ${n}`,
     nav: "Gite", title: "Gite con bambini in Svizzera",
     lead: "Musei, zoo, centri scientifici ed esperienze che piacciono ai bambini. Con età, consiglio per la pioggia e accesso. Prezzi e orari sempre aggiornati sul sito ufficiale.",
     desc: "Le migliori gite con bambini in Svizzera: musei, zoo, centri scientifici, castelli ed esperienze – per cantone, età e meteo.",
@@ -84,6 +100,7 @@ export const AT = {
     noResults: "Nessuna gita per questa selezione.",
   },
   en: {
+    inPlace: (n: string) => `Days out with kids: ${n}`,
     nav: "Attractions", title: "Family attractions in Switzerland",
     lead: "Museums, zoos, science centres and experiences children love. With age, rainy-day tip and how to get there. Prices and opening hours always current on the official site.",
     desc: "The best attractions for children in Switzerland: museums, zoos, science centres, castles and experiences – by canton, age and weather.",

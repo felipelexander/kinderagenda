@@ -31,6 +31,8 @@ export type EventItem = {
   source_label: string | null;
   own_offer: boolean;
   attraction_id: string | null;
+  lat: number | null;
+  lon: number | null;
   categories: string[];
 } & PerLang<"summary", string | null>;
 
@@ -57,6 +59,8 @@ export type Hike = {
   source_urls: string[];
   stay_venue: string | null;
   stay_url: string | null;
+  lat: number | null;
+  lon: number | null;
 } & PerLang<"summary", string | null>;
 
 export type AttractionKind = "museum" | "science" | "zoo" | "castle" | "experience" | "farm" | "bath" | "indoor" | "nature";
@@ -79,4 +83,11 @@ export type Attraction = {
   highlights_it: string[];
   highlights_en: string[];
   source_urls: string[];
+  lat: number | null;
+  lon: number | null;
+  image_url: string | null;
+  image_page: string | null;
+  image_author: string | null;
+  image_license: string | null;
+  image_license_url: string | null;
 } & PerLang<"summary", string | null>;

@@ -12,7 +12,7 @@ import { t, cantonName, hasLang } from "../lib/i18n";
 import { loadData } from "../lib/data";
 import { loadHikes, hikeHasLang } from "../lib/hikes";
 import { stayLink } from "../lib/site";
-import { loadAttractions, AT, attractionsPath, attractionPath, attractionSummary, attractionHasLang, attractionHighlights, kindName, KIND_MOTIF } from "../lib/attractions";
+import { loadAttractions, AT, attractionsPath, attractionPath, attractionSummary, attractionHasLang, attractionHighlights, kindName, KIND_MOTIF, commonsThumb, distKm, PHOTO } from "../lib/attractions";
 interface Props { lang: Lang; a: Attraction }
 const { lang, a } = Astro.props;
 const myChecks = (await loadChecks()).filter((c) => c.attraction_id === a.id);
@@ -22,8 +22,10 @@ const highlights = attractionHighlights(a, lang);
 const alternates = Object.fromEntries(LANGS.filter((l) => attractionHasLang(a, l)).map((l) => [l, attractionPath(l, a)]));
 const { events, categories } = await loadData();
 const linked = events.filter((e) => e.attraction_id === a.id && hasLang(e, lang)).slice(0, 6);
-const hikes = (await loadHikes()).filter((h) => h.canton === a.canton && hikeHasLang(h, lang)).slice(0, 3);
-const others = (await loadAttractions()).filter((x) => x.id !== a.id && x.canton === a.canton && attractionHasLang(x, lang)).slice(0, 3);
+const near = <X extends { lat: number | null; lon: number | null; canton: string }>(xs: X[]) =>
+  xs.map((x) => ({ x, d: distKm(a, x) })).filter(({ x, d }) => d < 40 || (d === Infinity && x.canton === a.canton)).sort((p, q) => p.d - q.d).map(({ x }) => x);
+const hikes = near((await loadHikes()).filter((h) => hikeHasLang(h, lang))).slice(0, 3);
+const others = near((await loadAttractions()).filter((x) => x.id !== a.id && attractionHasLang(x, lang))).slice(0, 3);
 const stay = stayLink(a.canton);
 const age = a.age_min != null && a.age_max != null ? `${a.age_min}–${a.age_max} ${G.years}` : a.age_min != null ? G.ageFrom(a.age_min) : null;
 const facts: [string, string | null][] = [
@@ -39,12 +41,18 @@ const jsonLd = {
   ...(a.website && { sameAs: a.website }),
   address: { "@type": "PostalAddress", ...(a.address && { streetAddress: a.address }), addressLocality: a.locality, addressRegion: a.canton, addressCountry: "CH" },
   touristType: "Families with children",
+  ...(a.image_url && { image: commonsThumb(a.image_url, 960) }),
+  ...(a.lat != null && { geo: { "@type": "GeoCoordinates", latitude: a.lat, longitude: a.lon } }),
 };
 ---
 <Base lang={lang} title={`${a.name} ${({ de: "mit Kindern", fr: "avec des enfants", it: "con bambini", en: "with kids" })[lang]} – ${G.siteName}`} description={(text ?? a.name).slice(0, 160)} alternates={alternates} jsonLd={jsonLd}>
   <div class="wrap page">
     <nav class="crumbs"><a href={attractionsPath(lang)}>{T.nav}</a> / {cantonName(lang, a.canton)}</nav>
     <article class="card">
+      {a.image_url && <figure class="photo">
+        <img src={commonsThumb(a.image_url, 960)} srcset={`${commonsThumb(a.image_url, 500)} 500w, ${commonsThumb(a.image_url, 960)} 960w`} sizes="(max-width: 960px) 100vw, 960px" alt={a.name} width="960" height="480" fetchpriority="high" decoding="async" />
+        <figcaption>{PHOTO[lang]}: {a.image_author ? `${a.image_author}, ` : ""}{a.image_license_url ? <a href={a.image_license_url} rel="nofollow noopener" target="_blank">{a.image_license}</a> : a.image_license} · <a href={a.image_page!} rel="nofollow noopener" target="_blank">Wikimedia Commons</a></figcaption>
+      </figure>}
       <header class="head">
         <div class="titles">
           <p class="kicker">{kindName(lang, a.kind)} · {a.locality}, {cantonName(lang, a.canton)}</p>
@@ -77,6 +85,10 @@ const jsonLd = {
     .page { display: grid; gap: 28px; padding-block: 20px 0; }
     .crumbs { font-weight: 600; font-size: .92rem; } .crumbs a { text-decoration: none; }
     .card { background: var(--card); border-radius: 20px; box-shadow: var(--shadow); overflow: hidden; }
+    .photo { margin: 0; position: relative; }
+    .photo img { display: block; width: 100%; height: clamp(200px, 38vw, 380px); object-fit: cover; }
+    .photo figcaption { position: absolute; right: 8px; bottom: 8px; max-width: calc(100% - 16px); font-size: .72rem; line-height: 1.3; padding: 3px 8px; border-radius: 8px; background: rgba(0,0,0,.55); color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .photo figcaption a { color: #fff; }
     .head { background: var(--ink); color: var(--paper); padding: clamp(18px, 4vw, 32px); display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; }
     .titles { display: grid; gap: 8px; min-width: 0; }
     .kicker { margin: 0; font: 600 .8rem/1.3 var(--font-body); text-transform: uppercase; letter-spacing: .1em; opacity: .85; }

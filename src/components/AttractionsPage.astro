@@ -12,12 +12,15 @@ const list = (await loadAttractions()).filter((a) => attractionHasLang(a, lang))
 const kinds = [...new Set(list.map((a) => a.kind))] as AttractionKind[];
 const cantons = [...new Set(list.map((a) => a.canton))].sort((a, b) => cantonName(lang, a).localeCompare(cantonName(lang, b), lang));
 const alternates = Object.fromEntries(LANGS.map((l) => [l, attractionsPath(l)]));
+import { THT, themePath } from "../lib/themes";
+import { MT, mapPath } from "../lib/map";
 ---
 <Base lang={lang} title={`${T.title} – ${G.siteName}`} description={T.desc} alternates={alternates} noindex={list.length === 0}>
   <section class="band"><div class="wrap">
     <nav class="crumbs"><a href={homePath(lang)}>{G.siteName}</a></nav>
     <h1>{T.title}</h1>
     <p>{T.lead}</p>
+    <p class="tlinks"><a href={themePath(lang, "rain")}>☂ {THT.rain[lang].h1}</a> · <a href={mapPath(lang)}>◎ {MT[lang].nav}</a></p>
     <p class="stats"><span id="acount">{T.count(list.length)}</span></p>
   </div></section>
   <div class="wrap body">

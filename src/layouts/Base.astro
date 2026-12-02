@@ -6,6 +6,7 @@ import "@fontsource-variable/bricolage-grotesque/opsz.css";
 import "@fontsource-variable/figtree";
 import { SITE, OPERATOR, LEGAL_PATH } from "../lib/site";
 import { HT, hikesPath } from "../lib/hikes";
+import { MT, mapPath } from "../lib/map";
 import { AT, attractionsPath } from "../lib/attractions";
 
 interface Props {
@@ -135,7 +136,7 @@ const T = t[lang];
           </svg>
           {SITE.wordmark}
         </a>
-        <nav class="main-nav"><a class="navlink" href={attractionsPath(lang)}>{AT[lang].nav}</a><a class="navlink" href={hikesPath(lang)}>{HT[lang].nav}</a></nav>
+        <nav class="main-nav"><a class="navlink" href={attractionsPath(lang)}>{AT[lang].nav}</a><a class="navlink" href={hikesPath(lang)}>{HT[lang].nav}</a><a class="navlink" href={mapPath(lang)}>{MT[lang].nav}</a></nav>
         <a class="cta" href={T.submitPath}>+ <span>{T.submitCta}</span></a>
         <nav class="langs" aria-label="Sprache">
           {(["de", "fr", "it", "en"] as Lang[]).map((l) =>
@@ -145,7 +146,7 @@ const T = t[lang];
       </div>
     </header>
     <main><slot /></main>
-    <nav class="bottom-nav" aria-label="Navigation"><a class="navlink" href={attractionsPath(lang)}>{AT[lang].nav}</a><a class="navlink" href={hikesPath(lang)}>{HT[lang].nav}</a></nav>
+    <nav class="bottom-nav" aria-label="Navigation"><a class="navlink" href={attractionsPath(lang)}>{AT[lang].nav}</a><a class="navlink" href={hikesPath(lang)}>{HT[lang].nav}</a><a class="navlink" href={mapPath(lang)}>{MT[lang].nav}</a></nav>
     <footer class="foot">
       <div class="wrap">
         <span>{T.footer}</span>

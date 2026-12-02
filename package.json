@@ -12,6 +12,7 @@
     "@fontsource-variable/bricolage-grotesque": "^5.2.8",
     "@fontsource-variable/figtree": "^5.2.8",
     "@supabase/supabase-js": "2.119.2",
-    "astro": "5.18.2"
+    "astro": "5.18.2",
+    "leaflet": "^1.9.4"
   }
 }

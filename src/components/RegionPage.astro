@@ -8,6 +8,8 @@ import { t, homePath, cantonName, cantonPhraseFr, cantonPath, localityPath, ALL_
 import { stayLink } from "../lib/site";
 import HikeCard from "./HikeCard.astro";
 import { loadHikes, hikeHasLang, HT, hikesLocalityPath } from "../lib/hikes";
+import AttractionCard from "./AttractionCard.astro";
+import { loadAttractions, attractionHasLang, AT, attractionsPath } from "../lib/attractions";
 import { loadData, cantonEvents, localityEvents, localitiesWithPage, cantonIndexable, MIN_EVENTS_PER_PAGE } from "../lib/data";
 interface Props { lang: Lang; canton: string; locality?: string }
 const { lang, canton, locality } = Astro.props;
@@ -21,10 +23,13 @@ const cPhrase = lang === "fr" ? cantonPhraseFr(canton) : cName;
 const h1 = locality ? T.localityH1(locality) : T.cantonH1(cPhrase);
 const desc = locality ? T.localityDesc(locality) : T.cantonDesc(cPhrase);
 const has = (l: Lang) => locality ? localitiesWithPage(all, canton, l).includes(locality) : ALL_CANTONS.includes(canton);
-const thin = events.length < MIN_EVENTS_PER_PAGE;
+
 const alternates = Object.fromEntries(LANGS.filter(has).map((l) => [l, locality ? localityPath(l, canton, locality) : cantonPath(l, canton)]));
 const stay = stayLink(canton);
 const hikes = (await loadHikes()).filter((h) => h.canton === canton && (!locality || h.locality === locality) && hikeHasLang(h, lang));
+const attractions = (await loadAttractions()).filter((a) => a.canton === canton && (!locality || a.locality === locality) && attractionHasLang(a, lang));
+// dünn = weder genug Termine noch Ausflugsziele oder Wanderungen
+const thin = events.length < MIN_EVENTS_PER_PAGE && attractions.length + hikes.length < 3;
 const subPlaces = locality ? [] : localitiesWithPage(all, canton, lang);
 ---
 <Base lang={lang} title={`${h1} – ${T.siteName}`} description={desc} alternates={alternates} noindex={thin}>
@@ -40,6 +45,7 @@ const subPlaces = locality ? [] : localitiesWithPage(all, canton, lang);
     )}
     {thin && <p class="few">{events.length ? T.fewHere : T.noneHere} <a class="btn" href={T.submitPath}>{T.submitCta}</a></p>}
     <div class="grid">{events.map((e) => <EventCard lang={lang} e={e} categories={categories} />)}</div>
+    {attractions.length > 0 && <section class="hikes"><h2>{AT[lang].inPlace(name)}</h2><div class="grid">{attractions.slice(0, 9).map((a) => <AttractionCard lang={lang} a={a} />)}</div>{attractions.length > 9 && <a href={attractionsPath(lang)}>{AT[lang].nav} →</a>}</section>}
     {hikes.length > 0 && <section class="hikes"><h2>{HT[lang].locH1(name)}</h2><div class="grid">{hikes.slice(0, 6).map((h) => <HikeCard lang={lang} h={h} />)}</div>{locality && <a href={hikesLocalityPath(lang, locality)}>{HT[lang].all} →</a>}</section>}
     {stay && <aside class="stay"><h2>{T.stayTitle}</h2><p>{T.stayText}</p><a class="btn" href={stay} rel="noopener" target="_blank">{T.stayLink} ↗</a></aside>}
   </div>

@@ -41,16 +41,19 @@ async function robotsAllows(url: string): Promise<boolean> {
     const u = new URL(url);
     const r = await fetch(`${u.origin}/robots.txt`, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(10000) });
     if (!r.ok) return true;
-    const lines = (await r.text()).split("\n").map((l) => l.replace(/#.*/, "").trim()).filter(Boolean);
-    let applies = false; const dis: string[] = []; const allow: string[] = [];
+    const lines = (await r.text()).split(/\r?\n/).map((l) => l.replace(/#.*/, "").trim()).filter(Boolean);
+    // RFC 9309: aufeinanderfolgende User-agent-Zeilen bilden eine Gruppe; * und $ in Mustern
+    let applies = false, inUA = false; const dis: string[] = []; const allow: string[] = [];
     for (const l of lines) {
-      const [k, ...rest] = l.split(":"); const v = rest.join(":").trim(); const key = k.toLowerCase();
-      if (key === "user-agent") applies = v === "*" || v.toLowerCase().includes("kinderagenda");
-      else if (applies && key === "disallow" && v) dis.push(v);
+      const [k, ...rest] = l.split(":"); const v = rest.join(":").trim(); const key = k.trim().toLowerCase();
+      if (key === "user-agent") { const m = v === "*" || /kinderagenda|familymap/i.test(v); applies = inUA ? applies || m : m; inUA = true; continue; }
+      inUA = false;
+      if (applies && key === "disallow" && v) dis.push(v);
       else if (applies && key === "allow" && v) allow.push(v);
     }
-    const p = u.pathname || "/";
-    const longest = (arr: string[]) => Math.max(-1, ...arr.filter((x) => p.startsWith(x.replace(/\*.*$/, ""))).map((x) => x.length));
+    const p = (u.pathname || "/") + u.search;
+    const rx = (pat: string) => new RegExp("^" + pat.replace(/[.+?^{}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\\?\$$/, "$"));
+    const longest = (arr: string[]) => Math.max(-1, ...arr.filter((x) => { try { return rx(x.startsWith("/") || x.startsWith("*") ? x : "/" + x).test(p); } catch { return false; } }).map((x) => x.length));
     return longest(allow) >= longest(dis);
   } catch { return true; }
 }

@@ -17,3 +17,6 @@ end $$;
 -- also ~4.20 USD – mehr als der Rest. Darum prüfen hikecheck und attractions im Dezember nicht (Monat 1-11).
 select cron.alter_job((select jobid from cron.job where jobname = 'kinderagenda-hikecheck'), schedule := '27 6 * 1-11 *');
 select cron.alter_job((select jobid from cron.job where jobname = 'kinderagenda-attractions'), schedule := '13 5 * 1-11 *');
+-- 2.12.2026 (später): hikecheck läuft jetzt mit Haiku (~0.005 USD pro Weg statt ~0.10) – wieder ganzjährig, 5 pro Tag.
+select cron.alter_job((select jobid from cron.job where jobname = 'kinderagenda-hikecheck'), schedule := '27 6 * * *',
+  command := replace((select command from cron.job where jobname = 'kinderagenda-hikecheck'), '{"limit":2}', '{"limit":5}'));

@@ -4,7 +4,8 @@
 // mit wörtlichem Zitat; ohne Claude geprüft: Zitat steht auf der Seite, Zahl steht im Zitat. Veröffentlicht nur,
 // wenn Länge oder Gehzeit belegt ist, der Weg für Kinder/Familien gedacht ist und mind. 2 Höhepunkte belegt sind.
 //
-// Aufruf: POST mit Header x-cron-secret, Body { limit?: number, slug?: string, canton?: string }
+// Aufruf: POST mit Header x-cron-secret, Body { limit?: number, slug?: string, canton?: string, tier?: "light"|"write", dryRun?: boolean }
+// dryRun: prüft die genannten slugs (auch schon veröffentlichte), schreibt nichts und gibt das Ergebnis ins Log – zum Modellvergleich.
 
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 import { makeAI, BudgetExceeded } from "../_shared/ai.ts";
@@ -89,7 +90,7 @@ Rules:
   - season: short German text, e.g. "Juni bis Oktober", only if stated. transport_stop: nearest public transport stop if stated.
   - start_point / end_point: as named on the page. is_loop: true if the page says it is a loop (Rundweg, boucle, giro ad anello).
 - highlights: 2 to 6 things children enjoy (stations, animals, playground, fire pit, water …), short phrases (max 8 words) in German (Swiss spelling, "ss"), French, Italian and English, each with an exact quote.
-- summary_*: two to three sentences for families in your own words, German (Swiss spelling), French, Italian, English. Only facts from the pages, no prices, no year numbers, no superlatives, no exclamation marks.`;
+- summary_*: two to three sentences for families in your own words, German (Swiss spelling), French, Italian, English. Only facts from the pages. No numbers at all (length, time, metres, ages are shown separately as verified facts), no prices, no judgements like easy/short/doable, no superlatives, no exclamation marks.`;
 
 Deno.serve(async (req) => {
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { db: { schema: "kinderagenda" } });
@@ -105,13 +106,14 @@ Deno.serve(async (req) => {
 async function run(db: any, params: any) {
   const ai = makeAI(db, "hikecheck");
   if (!ai) return { error: "kein API-Schlüssel" };
-  let q = db.from("hikes").select("id,slug,name,locality,canton,source_urls").eq("status", "review").is("evidence", null);
-  if (params.slug) q = q.eq("slug", params.slug);
+  let q = db.from("hikes").select("id,slug,name,locality,canton,source_urls");
+  if (params.dryRun) q = q.in("slug", params.slugs ?? [params.slug]);
+  else { q = q.eq("status", "review").is("evidence", null); if (params.slug) q = q.eq("slug", params.slug); }
   if (params.canton) q = q.eq("canton", params.canton);
   const { data: list } = await q.order("slug").limit(params.limit ?? 5);
   const report: any[] = [];
   for (const h of list ?? []) {
-    try { report.push(await checkOne(db, ai, h)); }
+    try { const r = await checkOne(db, ai, h, params); report.push(r); if (params.dryRun) console.log("DRY " + JSON.stringify(r)); }
     catch (e) {
       report.push({ slug: h.slug, result: "error", reason: String(e).slice(0, 200) });
       if (e instanceof BudgetExceeded) break;
@@ -127,9 +129,11 @@ const numIn = (quote: string | null, v: number | null) => {
   return q.includes(String(v)) || q.includes(String(v).replace(/\.0$/, ""));
 };
 
-async function checkOne(db: any, ai: NonNullable<ReturnType<typeof makeAI>>, h: any) {
+async function checkOne(db: any, ai: NonNullable<ReturnType<typeof makeAI>>, h: any, params: any = {}) {
   const at = new Date().toISOString();
-  const mark = (patch: any) => db.from("hikes").update({ ...patch, updated_at: at }).eq("id", h.id);
+  let dry: any = null;
+  const mark = (patch: any) => params.dryRun ? (dry = patch, Promise.resolve()) : db.from("hikes").update({ ...patch, updated_at: at }).eq("id", h.id);
+  const tier = params.tier === "write" ? "write" : "light"; // Haiku reicht (Test 2.12.: gleiche Zahlen wie Sonnet, 1/20 der Kosten); Zahlen prüft ohnehin der Code
   const url = h.source_urls?.[0];
   if (!url) { await mark({ evidence: { checked_at: at, result: "no_url" } }); return { slug: h.slug, result: "no_url" }; }
   if (!(await robotsAllows(url))) { await mark({ evidence: { checked_at: at, result: "robots" } }); return { slug: h.slug, result: "robots" }; }
@@ -144,7 +148,7 @@ async function checkOne(db: any, ai: NonNullable<ReturnType<typeof makeAI>>, h: 
     const p = await get(u); if (p.ok) pages.push(p);
   }
   const corpus = pages.map((p) => `=== ${p.url}\n${p.text.slice(0, 30000)}`).join("\n\n");
-  const x: any = await ai.json({ tier: "write", system: EXTRACT_SYSTEM, user: `Trail: ${h.name}, ${h.locality} (${h.canton})\n\n${corpus}`, schema: EXTRACT, maxTokens: 8000 });
+  const x: any = await ai.json({ tier, system: EXTRACT_SYSTEM, user: `Trail: ${h.name}, ${h.locality} (${h.canton})\n\n${corpus}`, schema: EXTRACT, maxTokens: 8000 });
   if (!x) { await mark({ evidence: { checked_at: at, result: "review", reasons: ["Claude hat abgelehnt"] } }); return { slug: h.slug, result: "refused" }; }
 
   const all = pages.map((p) => p.text).join("\n");
@@ -183,5 +187,6 @@ async function checkOne(db: any, ai: NonNullable<ReturnType<typeof makeAI>>, h: 
     source_urls: pages.map((p) => p.url), evidence: ev,
     status: reasons.length ? "review" : "published", verified_at: reasons.length ? null : at,
   });
+  if (params.dryRun && dry) { const { evidence: _e, source_urls: _s, ...rest } = dry; return { slug: h.slug, tier, result: ev.result, reasons, ...rest }; }
   return { slug: h.slug, result: ev.result, reasons };
 }

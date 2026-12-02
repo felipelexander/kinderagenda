@@ -2,15 +2,15 @@
 //
 // POST (JSON, öffentlich): { lang, kind: "attraction"|"hike", slug, child_ages: number[], rating 1–5,
 //   stayed_minutes?, stroller_ok?, rain_ok?, tip?, display_name?, contact_email?, consent: true, website2 (Honeypot) }
-//   → Zahlen sofort veröffentlicht. Ein freier Tipp kommt in die Freigabe (E-Mail an KINDERAGENDA_REVIEW_EMAIL).
+//   → Zahlen sofort veröffentlicht. Ein freier Tipp kommt in die Freigabe: zentrale Inbox (Hub-Glocke + Mail, siehe _shared/notify.ts).
 // GET ?token=…&decision=approve|reject: Tipp freigeben/ablehnen (Antwort als Text).
 //
 // Schutz: Honeypot, höchstens 10 Checks pro IP und Tag, 1 pro Ziel und IP in 30 Tagen; IP nur gehasht.
 // Regeln: keine KI (kurze Angaben, keine Kosten); kein insert().select() (id selbst gesetzt); Unbekanntes bleibt NULL.
 
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
+import { notifyCentral } from "../_shared/notify.ts";
 
-const FROM = "Kinderagenda <noreply@frilingue.ch>";
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type", "Access-Control-Allow-Methods": "POST, GET, OPTIONS" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 const text = (t: string, s = 200) => new Response(t, { status: s, headers: { "Content-Type": "text/plain; charset=utf-8" } });
@@ -20,14 +20,6 @@ const db = () => createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPAB
 async function sha(s: string) {
   const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
   return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
-}
-async function mail(to: string, subject: string, body: string) {
-  const key = Deno.env.get("RESEND_API_KEY");
-  if (!key) throw new Error("RESEND_API_KEY missing");
-  const r = await fetch("https://api.resend.com/emails", { method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: FROM, to: [to], subject, html: body }) });
-  if (!r.ok) throw new Error(`Resend ${r.status}: ${await r.text()}`);
 }
 
 function validate(i: Record<string, any>) {
@@ -86,16 +78,17 @@ async function handleSubmit(req: Request) {
   if (error) { console.error(error); return json({ ok: false, errors: ["server"] }, 500); }
 
   if (v.tip && token) {
-    const to = Deno.env.get("KINDERAGENDA_REVIEW_EMAIL");
-    if (to) {
-      const base = `${Deno.env.get("SUPABASE_URL")}/functions/v1/kinderagenda-check?token=${token}`;
-      try {
-        await mail(to, `Eltern-Tipp: ${target.name}`, `<p><b>${esc(target.name)}</b> (${v.kind === "hike" ? "Wanderung" : "Ausflugsziel"})</p>
-          <p>Kinder: ${esc(v.ages.join(", "))} Jahre · Bewertung ${v.rating}/5${v.mins ? ` · ${v.mins} Min.` : ""}</p>
-          <blockquote>${esc(v.tip)}</blockquote><p>Name: ${esc(v.name ?? "–")}</p>
-          <p><a href="${base}&decision=approve">Tipp freigeben</a> &nbsp; <a href="${base}&decision=reject">Ablehnen</a></p>`);
-      } catch (e) { console.error("mail", e); }
-    }
+    const base = `${Deno.env.get("SUPABASE_URL")}/functions/v1/kinderagenda-check?token=${token}`;
+    const what = v.kind === "hike" ? "Wanderung" : "Ausflugsziel";
+    await notifyCentral({
+      type: "info", title: `FamilyMap Eltern-Tipp: ${target.name}`,
+      message: `${what} · Kinder ${v.ages.join(", ")} J. · ${v.rating}/5 – «${v.tip}»${v.name ? ` (${v.name})` : ""}. Freigabe per Link in der Mail.`,
+      link: null, metadata: { project: "familymap", kind: v.kind, slug: v.slug, check_id: id },
+      html: `<p><b>${esc(target.name)}</b> (${what})</p>
+        <p>Kinder: ${esc(v.ages.join(", "))} Jahre · Bewertung ${v.rating}/5${v.mins ? ` · ${v.mins} Min.` : ""}</p>
+        <blockquote>${esc(v.tip)}</blockquote><p>Name: ${esc(v.name ?? "–")}</p>
+        <p><a href="${base}&decision=approve">Tipp freigeben</a> &nbsp; <a href="${base}&decision=reject">Ablehnen</a></p>`,
+    });
   }
   return json({ ok: true, tip_in_review: !!v.tip });
 }

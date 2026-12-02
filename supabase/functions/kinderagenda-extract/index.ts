@@ -110,7 +110,8 @@ Rules:
 - for_children: true only if the activity is meant for children or families (not adults only).
 - evidence: copy a short passage (max 200 characters) exactly as written on the page that contains this activity's date.
 - summary_*: two to three sentences in German (Swiss spelling, "ss" not "ß"), French, Italian and English, in your own words,
-  no copying of distinctive phrases, no marketing tone, no exclamation marks, no year numbers.
+  no copying of distinctive phrases, no marketing tone, no exclamation marks, no year numbers, and no prices, ages or times that are not
+  exactly as stated on the page (they are shown separately).
 - themes: one to three from the list that clearly fit.`;
 
 Deno.serve(async (req) => {

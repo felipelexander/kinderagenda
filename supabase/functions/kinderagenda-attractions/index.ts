@@ -97,7 +97,7 @@ Rules:
   - duration_hint: only if the pages state a visit duration; write it short in German (e.g. "2 bis 3 Stunden").
   - address: street address and town if on the pages.
 - highlights: 3 to 6 things children especially enjoy there, each a short phrase (max 8 words) in German (Swiss spelling, "ss"), French, Italian and English, with an exact quote from the pages proving it.
-- summary_*: two to three sentences for families in your own words, in German (Swiss spelling), French, Italian and English. Facts only from the pages, no prices, no opening hours, no year numbers, no superlatives, no exclamation marks.`;
+- summary_*: two to three sentences for families in your own words, in German (Swiss spelling), French, Italian and English. Facts only from the pages, no numbers at all (no lengths, ages, prices, opening hours, years), no judgements, no superlatives, no exclamation marks.`;
 
 Deno.serve(async (req) => {
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { db: { schema: "kinderagenda" } });

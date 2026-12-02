@@ -1,6 +1,6 @@
 // Gemeinsamer Claude-Zugang für alle Kinderagenda-Funktionen.
 //
-// - Modell nach Aufgabe: "light" (Haiku) für Auswählen/Zuordnen, "write" (Sonnet) für Texte und Fakten mit Zitat.
+// - Modell nach Aufgabe: "light" für Auswählen/Zuordnen, "write" für Texte und Fakten mit Zitat (zurzeit beide Haiku).
 //   Das grosse Modell wird hier bewusst nicht angeboten.
 // - Budget: Vor jedem Aufruf wird geprüft, ob das Monatsbudget (kinderagenda.ai_settings) noch reicht.
 //   Ist es aufgebraucht, wirft der Aufruf BudgetExceeded und die Funktion hört sauber auf.
@@ -9,7 +9,9 @@
 
 import Anthropic from "npm:@anthropic-ai/sdk@1.14.0";
 
-export const MODELS = { light: "claude-haiku-5-5", write: "claude-sonnet-5-5" } as const;
+// 2.12.2026 (Philipp): überall Haiku – reicht vorerst, Zahlen prüft ohnehin der Code (wörtliches Zitat auf der Seite).
+// Für ein besseres Modell später nur "write" wieder umstellen.
+export const MODELS = { light: "claude-haiku-5-5", write: "claude-haiku-5-5" } as const;
 export type Tier = keyof typeof MODELS;
 
 // USD pro 1 Mio. Tokens [input, output]; Stand Preisliste 3.11.2026. Haiku über 100k Input-Tokens: [0.5, 2.5].

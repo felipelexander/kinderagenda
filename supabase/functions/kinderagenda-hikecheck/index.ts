@@ -61,9 +61,9 @@ async function get(url: string): Promise<{ ok: boolean; status: number; url: str
   } catch (e) { return { ok: false, status: 0, url, text: String(e).slice(0, 200) }; }
 }
 
-const N = (t: string) => ({ anyOf: [{ type: t }, { type: "null" }] });
 const PICK = { type: "object", additionalProperties: false, required: ["urls"], properties: { urls: { type: "array", items: { type: "string" } } } };
-const FACT = (t: string) => ({ type: "object", additionalProperties: false, required: ["value", "quote"], properties: { value: N(t), quote: N("string") } });
+// ohne null-Typen (die API erlaubt nur wenige anyOf): "nicht angegeben" = leeres Zitat
+const FACT = (t: string) => ({ type: "object", additionalProperties: false, required: ["value", "quote"], properties: { value: { type: t }, quote: { type: "string" } } });
 const HL = { type: "object", additionalProperties: false, required: ["de", "fr", "it", "en", "quote"],
   properties: { de: { type: "string" }, fr: { type: "string" }, it: { type: "string" }, en: { type: "string" }, quote: { type: "string" } } };
 const EXTRACT = { type: "object", additionalProperties: false,
@@ -83,7 +83,7 @@ Return up to 2 URLs on the same website that describe THIS trail in more detail 
 const EXTRACT_SYSTEM = `You check a hike or themed trail for familymap.ch, a website for families with children in Switzerland, using only the official pages provided.
 Rules:
 - is_this_trail: true only if the pages clearly describe the named trail. for_families: true if it is meant for or suitable for children/families. open: false only if the pages say it is closed or discontinued.
-- Every fact needs "quote": a short passage (max 160 characters) copied EXACTLY from the pages that proves it. If not stated, value and quote are null. Never estimate or convert from a map.
+- Every fact needs "quote": a short passage (max 160 characters) copied EXACTLY from the pages that proves it. If not stated, set quote to "" (empty) and value to 0, "" or false. Never estimate or convert from a map.
   - distance_km: route length in km. ascent_m / descent_m: metres of ascent/descent. duration_min: walking time in minutes (e.g. "1 h 30" = 90).
   - min_age only if an age is stated. stroller_ok only if prams/pushchairs (Kinderwagen, poussette, passeggino) are mentioned.
   - season: short German text, e.g. "Juni bis Oktober", only if stated. transport_stop: nearest public transport stop if stated.
@@ -152,7 +152,7 @@ async function checkOne(db: any, ai: NonNullable<ReturnType<typeof makeAI>>, h: 
   const numOk = (f: any) => ok(f) && numIn(f.quote, f.value);
   const ev: Record<string, unknown> = { checked_at: at, pages: pages.map((p) => p.url) };
   for (const k of ["distance_km", "ascent_m", "descent_m", "duration_min", "min_age", "stroller_ok", "season", "start_point", "end_point", "transport_stop"]) {
-    if (x[k]?.value != null) ev[k] = { quote: x[k].quote, verified: ok(x[k]) };
+    if (x[k]?.quote) ev[k] = { quote: x[k].quote, verified: ok(x[k]) };
   }
   const hls = (x.highlights ?? []).filter((t: any) => found(all, t.quote)).slice(0, 6);
   const distance = numOk(x.distance_km) && x.distance_km.value > 0 && x.distance_km.value < 40 ? x.distance_km.value : null;

@@ -1,0 +1,21 @@
+---
+// Sichtbare Fragen & Antworten. Die strukturierten Daten (FAQPage) stehen im <head> der Seite – Google verlangt,
+// dass dieselben Fragen auch sichtbar sind.
+import type { Lang } from "../lib/types";
+import { faqHeading, type QA } from "../lib/faq";
+interface Props { lang: Lang; items: QA[] }
+const { lang, items } = Astro.props;
+---
+{items.length >= 2 && (
+  <section class="faq">
+    <h2>{faqHeading(lang)}</h2>
+    {items.map((x) => <details><summary>{x.q}</summary><p>{x.a}</p></details>)}
+  </section>
+)}
+<style>
+  .faq { display: grid; gap: 8px; }
+  .faq h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: 4px; }
+  .faq details { background: var(--card); border-radius: 14px; box-shadow: var(--shadow); padding: 12px 16px; }
+  .faq summary { font-weight: 700; cursor: pointer; }
+  .faq p { margin: 8px 0 0; }
+</style>

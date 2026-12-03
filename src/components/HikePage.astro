@@ -4,6 +4,8 @@ import HikeCard from "./HikeCard.astro";
 import EventCard from "./EventCard.astro";
 import Motif from "./Motif.astro";
 import ParentChecks from "./ParentChecks.astro";
+import Faq from "./Faq.astro";
+import { hikeFaq, faqLd } from "../lib/faq";
 import { loadChecks } from "../lib/checks";
 import type { Lang, Hike } from "../lib/types";
 import { LANGS } from "../lib/types";
@@ -39,9 +41,11 @@ const jsonLd = {
   address: { "@type": "PostalAddress", addressLocality: h.locality, addressRegion: h.canton, addressCountry: "CH" },
   touristType: "Families with children", isAccessibleForFree: true,
 };
+const faq = hikeFaq(h, lang);
+const ld = [jsonLd, faqLd(faq)].filter(Boolean);
 const title = `${h.name} – ${T.locH1(h.locality)}`;
 ---
-<Base lang={lang} title={`${title} – ${G.siteName}`} description={(text ?? title).slice(0, 160)} alternates={alternates} jsonLd={jsonLd}>
+<Base lang={lang} title={`${title} – ${G.siteName}`} description={(text ?? title).slice(0, 160)} alternates={alternates} jsonLd={ld}>
   <div class="wrap page">
     <nav class="crumbs"><a href={hikesPath(lang)}>{T.nav}</a> / <a href={hikesLocalityPath(lang, h.locality)}>{h.locality}</a></nav>
     <article class="hike">
@@ -64,6 +68,7 @@ const title = `${h.name} – ${T.locH1(h.locality)}`;
         <dl class="facts">{shown.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
       </div>
     </article>
+    <Faq lang={lang} items={faq} />
     <ParentChecks lang={lang} kind="hike" slug={h.slug} checks={myChecks} />
 
     {h.stay_url && (

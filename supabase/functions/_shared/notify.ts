@@ -9,8 +9,9 @@
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 
 const APP = "familymap";
-// Gleicher Absender-Domain wie booking-api create-inquiry: frilingue.ch ist bei Resend nicht verifiziert (403, 2.12.2026)
-const FROM = "FamilyMap <noreply@coliving.ch>";
+// Absender: colivingadrenalin.ch ist bei Resend verifiziert (getestet 4.12.2026: check-model-versions mailt damit;
+// frilingue.ch und coliving.ch geben 403). Sobald eine eigene Domain verifiziert ist, hier umstellen.
+const FROM = "FamilyMap <noreply@colivingadrenalin.ch>";
 const FALLBACK = ["info@frilingue.ch"];
 const pub = () => createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 

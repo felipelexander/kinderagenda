@@ -11,6 +11,8 @@ Regeln:
 
 ## Family Hostel (Bourg-Saint-Pierre, Wallis)
 
+**Erledigt 4.12.2026:** Unter jedem Blogartikel steht ein Hinweis-Kasten (`src/components/FamilyMapLink.tsx` im Repo family-hostel, PR #7): Winter → /winter, Wanderungen → /wanderungen, sonst → Wallis, in der Sprache der Seite. Die Schnipsel unten sind für weitere Stellen.
+
 Im Abschnitt „Region“ oder „Aktivitäten“, bzw. im Blogartikel `region-sankt-bernhard-entdecken`:
 
 ```html

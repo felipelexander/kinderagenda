@@ -40,7 +40,7 @@ const jsonLd = {
     {total === 0 && <p class="empty">{T.empty}</p>}
     {items.events.length > 0 && <section><h2>{T.events}</h2><div class="grid">{items.events.slice(0, 48).map((e) => <EventCard lang={lang} e={e} categories={categories} />)}</div></section>}
     {items.hikes.length > 0 && <section><h2>{T.hikes}</h2><div class="grid">{items.hikes.map((h) => <HikeCard lang={lang} h={h} />)}</div></section>}
-    {items.attractions.length > 0 && (theme === "rain"
+    {items.attractions.length > 0 && (theme === "rain" || theme === "stroller"
       ? <section><h2>{T.attractions}</h2>{byCanton.map(([c, list]) => <div class="cgroup"><h3>{cantonName(lang, c)}</h3><div class="grid">{list.map((a) => <AttractionCard lang={lang} a={a} />)}</div></div>)}</section>
       : <section><h2>{T.attractions}</h2><div class="grid">{items.attractions.slice(0, 12).map((a) => <AttractionCard lang={lang} a={a} />)}</div></section>)}
   </div>

@@ -1,16 +1,19 @@
-// Themenseiten (SEO): Regenwetter, Weihnachten, Winter. Inhalte werden aus Ausflugszielen, Wanderungen und Terminen
+// Themenseiten (SEO): Regenwetter, Weihnachten, Winter, Gratis, Kinderwagen, Kleinkinder. Inhalte werden aus Ausflugszielen, Wanderungen und Terminen
 // gefiltert – keine eigenen Daten. Zu wenig Inhalt (< 3 Einträge) → noindex, Seite bleibt aber erreichbar.
 import type { Lang, EventItem, Hike, Attraction } from "./types";
 import { prefix } from "./i18n";
 import { attractionsPath } from "./attractions";
 
-export type ThemeKey = "rain" | "christmas" | "winter";
-export const THEMES: ThemeKey[] = ["rain", "christmas", "winter"];
+export type ThemeKey = "rain" | "christmas" | "winter" | "free" | "stroller" | "toddler";
+export const THEMES: ThemeKey[] = ["rain", "christmas", "winter", "free", "stroller", "toddler"];
 
 const SEG: Record<ThemeKey, Record<Lang, string>> = {
   rain: { de: "regenwetter", fr: "temps-de-pluie", it: "pioggia", en: "rainy-day" },
   christmas: { de: "weihnachten", fr: "noel", it: "natale", en: "christmas" },
   winter: { de: "winter", fr: "hiver", it: "inverno", en: "winter" },
+  free: { de: "gratis", fr: "gratuit", it: "gratis", en: "free" },
+  stroller: { de: "kinderwagen", fr: "poussette", it: "passeggino", en: "pushchair" },
+  toddler: { de: "kleinkinder", fr: "tout-petits", it: "piccoli", en: "toddlers" },
 };
 export const SEGS = SEG;
 // Regenwetter hängt unter den Ausflugszielen, die saisonalen Seiten liegen oben
@@ -20,10 +23,18 @@ const XMAS = /weihnacht|advent|samichlaus|nikolaus|christkind|krippe|grittib|leb
 const WINTER = /schlitt|\bski|snowboard|schnee|eislauf|schlittschuh|eisbahn|iglu|luge|patin|neige|raquette|slitt|pattin|\bneve\b|ciaspol|snow|skating|sledg|\bwinter(?!thur)|hiver|inverno/i; // nicht: Winterthur, Genève
 // von Natur aus drinnen; ausdrücklich "eher bei schönem Wetter" (rain_ok = false) bleibt draussen
 const INDOOR = new Set(["museum", "science", "indoor"]);
+// Gratis: Preis 0 oder ausdrücklich "gratis/Eintritt frei" in der Preisangabe (nicht "frei" allein: freiwillig, Freitag …)
+const FREE = /gratis|kostenlos|eintritt frei|entr[ée]e (libre|gratuite)|gratuit|ingresso (libero|gratuito)|\bfree\b/i;
+const isFree = (e: EventItem) => e.price_chf === 0 || (e.price_chf == null && FREE.test(e.price_note ?? ""));
+// Kleinkinder: ausdrücklich ab höchstens 3 Jahren (fehlende Angabe zählt nicht)
+const small = (a: number | null) => a != null && a <= 3;
 const evText = (e: EventItem, lang: Lang) => `${e.title} ${e[`summary_${lang}`] ?? ""}`;
 
 export function themeItems(k: ThemeKey, lang: Lang, d: { events: EventItem[]; hikes: Hike[]; attractions: Attraction[] }) {
   if (k === "rain") return { events: [], hikes: [], attractions: d.attractions.filter((a) => a.rain_ok === true || (a.rain_ok == null && INDOOR.has(a.kind))) };
+  if (k === "free") return { events: d.events.filter(isFree), hikes: [], attractions: [] };
+  if (k === "stroller") return { events: [], hikes: d.hikes.filter((h) => h.stroller_ok === true), attractions: d.attractions.filter((a) => a.stroller_ok === true) };
+  if (k === "toddler") return { events: d.events.filter((e) => small(e.age_min)), hikes: d.hikes.filter((h) => small(h.min_age)), attractions: d.attractions.filter((a) => small(a.age_min)) };
   if (k === "christmas") return { events: d.events.filter((e) => XMAS.test(evText(e, lang))), hikes: [], attractions: [] };
   return {
     events: d.events.filter((e) => WINTER.test(evText(e, lang)) && !XMAS.test(evText(e, lang))),
@@ -87,5 +98,59 @@ export const THT: Record<ThemeKey, Record<Lang, Txt>> = {
       desc: "Sledging, ice skating, winter walks and warm days out for families in Switzerland.",
       intro: ["Snow, ice and short days: here are winter events for kids, winter walks and places that are fun even in the cold – pools, indoor play and science centres.", "For snow and ice activities, check current conditions on the official website first."],
       events: "Winter events", hikes: "Winter walks", attractions: "Stay warm: pools & indoor play", empty: "No winter entries yet." },
+  },
+  free: {
+    de: { nav: "Gratis", title: "Gratis-Ausflüge und Angebote für Kinder", h1: "Gratis mit Kindern: kostenlose Angebote",
+      desc: "Kostenlose Kinderangebote in der Schweiz: Workshops, Führungen, Lesungen und Familientage ohne Eintritt – nach Datum.",
+      intro: ["Ein guter Familientag muss nichts kosten. Hier stehen Termine für Kinder, bei denen der Veranstalter keinen Eintritt verlangt.", "Die Angaben stammen von den Veranstaltern. Manchmal ist eine Anmeldung nötig – bitte dort prüfen."],
+      events: "Kostenlose Termine", hikes: "", attractions: "", empty: "Im Moment stehen keine kostenlosen Termine an." },
+    fr: { nav: "Gratuit", title: "Sorties et activités gratuites pour enfants", h1: "Gratuit avec des enfants : activités sans frais",
+      desc: "Activités gratuites pour enfants en Suisse : ateliers, visites, lectures et journées familles sans entrée – par date.",
+      intro: ["Une belle journée en famille n'a pas besoin de coûter cher. Voici les activités pour enfants pour lesquelles l'organisateur ne demande pas d'entrée.", "Les informations viennent des organisateurs. Une inscription est parfois nécessaire – vérifie sur leur site."],
+      events: "Activités gratuites", hikes: "", attractions: "", empty: "Aucune activité gratuite pour le moment." },
+    it: { nav: "Gratis", title: "Gite e attività gratuite per bambini", h1: "Gratis con i bambini: attività senza costi",
+      desc: "Attività gratuite per bambini in Svizzera: laboratori, visite, letture e giornate per famiglie senza biglietto – per data.",
+      intro: ["Una bella giornata in famiglia non deve costare. Ecco le attività per bambini per cui l'organizzatore non chiede biglietto.", "Le informazioni provengono dagli organizzatori. A volte serve l'iscrizione – controlla sul loro sito."],
+      events: "Attività gratuite", hikes: "", attractions: "", empty: "Al momento nessuna attività gratuita." },
+    en: { nav: "Free", title: "Free things to do with kids in Switzerland", h1: "Free days out with kids",
+      desc: "Free activities for children in Switzerland: workshops, tours, story times and family days with no entry fee – by date.",
+      intro: ["A good family day doesn't have to cost anything. These are children's events where the organiser charges no entry.", "Details come from the organisers. Sometimes you need to register – please check with them."],
+      events: "Free events", hikes: "", attractions: "", empty: "No free events right now." },
+  },
+  stroller: {
+    de: { nav: "Mit Kinderwagen", title: "Ausflüge mit Kinderwagen: Wanderungen & Ziele", h1: "Ausflüge und Wanderungen mit Kinderwagen",
+      desc: "Kinderwagentaugliche Wanderungen und Ausflugsziele in der Schweiz – mit Länge, Gehzeit und Ausgangspunkt.",
+      intro: ["Mit Baby oder Kleinkind zählt jeder Weg: Hier stehen Wanderungen und Ausflugsziele, die laut offizieller Quelle mit dem Kinderwagen machbar sind.", "Bei Schnee, Nässe oder Baustellen kann sich das ändern. Bitte vorher die aktuellen Verhältnisse prüfen."],
+      events: "", hikes: "Kinderwagen-Wanderungen", attractions: "Ausflugsziele mit Kinderwagen", empty: "Noch keine Einträge." },
+    fr: { nav: "Avec poussette", title: "Sorties avec poussette : balades et excursions", h1: "Balades et sorties avec poussette",
+      desc: "Randonnées et excursions accessibles en poussette en Suisse – avec longueur, durée et point de départ.",
+      intro: ["Avec un bébé ou un tout-petit, chaque chemin compte : voici des balades et excursions praticables en poussette selon la source officielle.", "Neige, pluie ou travaux peuvent changer la donne. Vérifie les conditions avant de partir."],
+      events: "", hikes: "Balades avec poussette", attractions: "Excursions avec poussette", empty: "Pas encore d'entrées." },
+    it: { nav: "Con passeggino", title: "Gite con passeggino: passeggiate e mete", h1: "Passeggiate e gite con il passeggino",
+      desc: "Escursioni e mete adatte al passeggino in Svizzera – con lunghezza, durata e punto di partenza.",
+      intro: ["Con un neonato o un bimbo piccolo ogni sentiero conta: ecco escursioni e mete percorribili col passeggino secondo la fonte ufficiale.", "Neve, pioggia o cantieri possono cambiare le cose. Controlla le condizioni prima di partire."],
+      events: "", hikes: "Passeggiate col passeggino", attractions: "Mete col passeggino", empty: "Ancora nessuna voce." },
+    en: { nav: "Pushchair-friendly", title: "Pushchair-friendly walks and days out", h1: "Walks and days out with a pushchair",
+      desc: "Pushchair-friendly walks and places to visit in Switzerland – with distance, walking time and starting point.",
+      intro: ["With a baby or toddler, every path matters: these walks and places are pushchair-friendly according to the official source.", "Snow, rain or roadworks can change that. Please check current conditions before you go."],
+      events: "", hikes: "Pushchair-friendly walks", attractions: "Pushchair-friendly places", empty: "No entries yet." },
+  },
+  toddler: {
+    de: { nav: "Kleinkinder", title: "Ausflüge mit Kleinkindern (0–3 Jahre)", h1: "Mit Kleinkindern unterwegs",
+      desc: "Angebote, Ausflugsziele und Wanderungen für Kleinkinder ab 0 bis 3 Jahren in der Schweiz.",
+      intro: ["Hier steht nur, was laut Veranstalter oder offizieller Quelle schon für die Kleinsten geeignet ist – ab spätestens 3 Jahren.", "Altersangaben sind Richtwerte der Anbieter. Du kennst dein Kind am besten."],
+      events: "Termine für die Kleinsten", hikes: "Wanderungen für Kleinkinder", attractions: "Ausflugsziele für Kleinkinder", empty: "Noch keine Einträge." },
+    fr: { nav: "Tout-petits", title: "Sorties avec des tout-petits (0–3 ans)", h1: "Sorties avec des tout-petits",
+      desc: "Activités, excursions et balades pour les tout-petits de 0 à 3 ans en Suisse.",
+      intro: ["Ici ne figure que ce que l'organisateur ou la source officielle indique comme adapté aux plus petits – dès 3 ans au plus tard.", "Les âges sont indicatifs. Tu connais ton enfant mieux que personne."],
+      events: "Activités pour les tout-petits", hikes: "Balades pour tout-petits", attractions: "Excursions pour tout-petits", empty: "Pas encore d'entrées." },
+    it: { nav: "Piccolissimi", title: "Gite con bambini piccoli (0–3 anni)", h1: "In giro con i più piccoli",
+      desc: "Attività, mete ed escursioni per bambini da 0 a 3 anni in Svizzera.",
+      intro: ["Qui c'è solo ciò che l'organizzatore o la fonte ufficiale indica come adatto ai più piccoli – al più tardi dai 3 anni.", "Le età sono indicative. Nessuno conosce tuo figlio meglio di te."],
+      events: "Attività per i più piccoli", hikes: "Escursioni per bambini piccoli", attractions: "Mete per bambini piccoli", empty: "Ancora nessuna voce." },
+    en: { nav: "Toddlers", title: "Days out with toddlers (0–3 years)", h1: "Out and about with toddlers",
+      desc: "Activities, places and walks for toddlers aged 0 to 3 in Switzerland.",
+      intro: ["Only what the organiser or official source says suits the youngest – from age 3 at the latest.", "Ages are the providers' guidance. You know your child best."],
+      events: "Events for the youngest", hikes: "Walks for toddlers", attractions: "Places for toddlers", empty: "No entries yet." },
   },
 };

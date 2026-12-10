@@ -30,9 +30,9 @@ Deno.serve(async (req) => {
   const key = url.searchParams.get("region");
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { db: { schema: "kinderagenda" } });
 
-  const { data: regions, error } = await db.from("camp_regions").select("key,name_de,name_fr,lat,lon,radius_km,venue_slugs,sort").order("sort");
+  const { data: regions, error } = await db.from("camp_regions").select("key,name_de,name_fr,lat,lon,radius_km,cantons,venue_slugs,sort").order("sort");
   if (error) return out({ error: "regions unavailable" }, 500);
-  const pub = (r: any) => ({ key: r.key, name: lang === "fr" ? r.name_fr : r.name_de, lat: r.lat, lon: r.lon, radius_km: r.radius_km, venue_slugs: r.venue_slugs });
+  const pub = (r: any) => ({ key: r.key, name: lang === "fr" ? r.name_fr : r.name_de, lat: r.lat, lon: r.lon, radius_km: r.radius_km, cantons: r.cantons, venue_slugs: r.venue_slugs });
   if (!key) return out({ regions: (regions ?? []).map(pub) });
   const region = (regions ?? []).find((r: any) => r.key === key);
   if (!region) return out({ error: "unknown region", regions: (regions ?? []).map((r: any) => r.key) }, 404);
@@ -44,7 +44,7 @@ Deno.serve(async (req) => {
       .eq("status", "published").not("lat", "is", null),
   ]);
   const hl = (x: any) => (lang === "de" ? x.highlights : x[`highlights_${lang}`]) ?? [];
-  const near = (xs: any[]) => xs.map((x) => ({ x, d: km(region, x) })).filter(({ d }) => d <= region.radius_km).sort((p, q) => p.d - q.d);
+  const near = (xs: any[]) => xs.map((x) => ({ x, d: km(region, x) })).filter(({ x, d }) => d <= region.radius_km && (!region.cantons?.length || region.cantons.includes(x.canton))).sort((p, q) => p.d - q.d);
   // Schulangaben: nur die belegten Werte, keine internen Prüfdaten
   const school = (s: any) => !s || s.result !== "checked" ? null : {
     offer: s.offer ?? false, price: s.price ?? null, booking_required: s.booking_required ?? false,

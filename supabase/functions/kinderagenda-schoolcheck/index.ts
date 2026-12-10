@@ -105,13 +105,13 @@ const km = (a: { lat: number; lon: number }, b: { lat: number; lon: number }) =>
 async function run(db: any, params: any) {
   const ai = makeAI(db, "schoolcheck");
   if (!ai) return { error: "kein API-Schlüssel" };
-  const { data: regions } = await db.from("camp_regions").select("key,lat,lon,radius_km");
+  const { data: regions } = await db.from("camp_regions").select("key,lat,lon,radius_km,cantons");
   const rs = (regions ?? []).filter((r: any) => !params.region || r.key === params.region);
   let q = db.from("attractions").select("id,slug,name,locality,canton,website,lat,lon,school_info").eq("status", "published").not("website", "is", null).not("lat", "is", null);
   if (params.slug) q = q.eq("slug", params.slug);
   const { data: all } = await q;
   const list = (all ?? [])
-    .filter((a: any) => params.slug || rs.some((r: any) => km(a, r) <= r.radius_km))
+    .filter((a: any) => params.slug || rs.some((r: any) => km(a, r) <= r.radius_km && (!r.cantons?.length || r.cantons.includes(a.canton))))
     .filter((a: any) => params.slug || params.force || !a.school_info)
     .slice(0, params.limit ?? 5);
   const report: any[] = [];

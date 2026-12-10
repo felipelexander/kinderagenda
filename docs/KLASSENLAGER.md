@@ -13,7 +13,7 @@ Camp Schwarzsee und Camp Estavayer sind bewusst nicht dabei (keine eigenen Unter
 
 ## Daten
 
-- `kinderagenda.camp_regions`: Mittelpunkt, Radius (Standard 30 km Luftlinie), Häuser. Öffentlich lesbar.
+- `kinderagenda.camp_regions`: Mittelpunkt, Radius (Standard 30 km Luftlinie), erlaubte Kantone (`cantons`, seit 10.12.2026: Glarnerland GL+SG, Obersimmental BE+FR, Nendaz und St. Bernhard VS – die Luftlinie allein holte Ziele hinter den Alpen), Häuser. Öffentlich lesbar.
 - `kinderagenda.attractions.school_info` (jsonb): Schulangebot eines Ausflugsziels, geschrieben von
   `kinderagenda-schoolcheck`. Nur Angaben, deren Zitat wörtlich auf der offiziellen Seite steht.
   Ein Preis wird nur gespeichert, wenn jede Zahl im Zitat vorkommt. `result`: `checked`, `robots`,

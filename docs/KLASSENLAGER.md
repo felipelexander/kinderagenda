@@ -27,6 +27,8 @@ Camp Schwarzsee und Camp Estavayer sind bewusst nicht dabei (keine eigenen Unter
 - `kinderagenda-schoolcheck` (POST, Header `x-cron-secret`): `{ region?, slug?, limit?, force?, dryRun? }`.
   Sucht auf der offiziellen Website Seiten für Schulen/Gruppen und zieht Angebot, Preis,
   Anmeldepflicht und Programm heraus. KI-Stufe light, zählt aufs Monatsbudget.
+  Läuft täglich um 06:37 UTC (pg_cron `kinderagenda-schoolcheck`, Migration 0019): 5 Ziele, zuerst nie geprüfte,
+  dann ältere als 90 Tage (`staleDays`). ~0.003 USD pro Ziel.
 - `kinderagenda-camps` (GET, öffentlich): ohne Parameter die Regionen; mit `?region=<key>&lang=de|fr|it|en`
   alle veröffentlichten Ausflugsziele und Wanderungen im Umkreis, nach Distanz sortiert, mit
   Schulangebot, wo geprüft. Für die Klassenlager-Seiten von schoolweeks. In `school` heisst `true` belegt und

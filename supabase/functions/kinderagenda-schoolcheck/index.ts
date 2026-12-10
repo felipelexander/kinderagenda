@@ -9,7 +9,9 @@
 // Ergebnis in attractions.school_info (jsonb). Steht nichts zu Schulen auf der Seite, bleibt es leer – das ist auch eine Antwort.
 // Schema nur mit einfachen Typen (die API erlaubt nur wenige anyOf/null): leeres Zitat heisst "steht nicht da".
 //
-// Aufruf: POST mit Header x-cron-secret, Body { limit?: number, region?: string, slug?: string, force?: boolean, dryRun?: boolean }
+// Aufruf: POST mit Header x-cron-secret, Body { limit?: number, region?: string, slug?: string, force?: boolean, dryRun?: boolean,
+//   staleDays?: number }. Ohne force: zuerst nie geprüfte Ziele, dann (mit staleDays) die am längsten nicht mehr geprüften.
+// Zeitplan: pg_cron kinderagenda-schoolcheck, täglich 5 Ziele, staleDays 90 (Migration 0019).
 
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 import { makeAI, BudgetExceeded } from "../_shared/ai.ts";
@@ -115,7 +117,8 @@ async function run(db: any, params: any) {
   const { data: all } = await q;
   const list = (all ?? [])
     .filter((a: any) => params.slug || rs.some((r: any) => km(a, r) <= r.radius_km && (!r.cantons?.length || r.cantons.includes(a.canton))))
-    .filter((a: any) => params.slug || params.force || !a.school_info)
+    .filter((a: any) => params.slug || params.force || !a.school_info || isStale(a.school_info, params.staleDays))
+    .sort((a: any, b: any) => checkedAt(a) - checkedAt(b)) // nie geprüft (0) zuerst, dann die ältesten
     .slice(0, params.limit ?? 5);
   const report: any[] = [];
   for (const a of list) {
@@ -127,6 +130,10 @@ async function run(db: any, params: any) {
   }
   return report;
 }
+
+const checkedAt = (a: any) => (a.school_info?.checked_at ? Date.parse(a.school_info.checked_at) || 0 : 0);
+const isStale = (info: any, days: unknown) =>
+  typeof days === "number" && days > 0 && (!info?.checked_at || Date.now() - Date.parse(info.checked_at) > days * 86_400_000);
 
 const nums = (s: string) => s.match(/\d+(?:[.,]\d+)?/g) ?? [];
 

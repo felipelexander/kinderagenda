@@ -27,6 +27,12 @@ async function getJson(url: string) {
 }
 
 // swisstopo SearchServer (frei nutzbar). origins: gg25 = Gemeinde, zipcode, address, gazetteer = Orts-/Flurnamen
+const kmBetween = (a: [number, number], b: [number, number]) => {
+  const r = Math.PI / 180, dLat = (b[0] - a[0]) * r, dLon = (b[1] - a[1]) * r;
+  const x = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLon / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(x));
+};
+
 async function swisstopo(q: string, origins: string): Promise<[number, number] | null> {
   const u = `https://api3.geo.admin.ch/rest/services/api/SearchServer?type=locations&limit=1&sr=4326&origins=${origins}&searchText=${encodeURIComponent(q)}`;
   try {
@@ -134,8 +140,12 @@ async function run(db: any, p: any) {
     const { data } = await q.limit(limit);
     const r = report.hikes = { total: data?.length ?? 0, start: 0, locality: 0, none: 0 };
     for (const h of data ?? []) {
-      const start = h.start_point ? await swisstopo(`${h.start_point} ${h.locality}`, "gazetteer,address") : null;
-      const pos = start ?? await locality(h.locality);
+      let start = h.start_point ? await swisstopo(`${h.start_point} ${h.locality}`, "gazetteer,address") : null;
+      const town = await locality(h.locality);
+      // Der Startpunkt wird schweizweit gesucht: „Ochsenplatz“ traf 10.12.2026 einen Ort bei Zürich statt Niederurnen.
+      // Liegt der Treffer weiter als 15 km vom Ort, gilt der Ort.
+      if (start && town && kmBetween(start, town) > 15) start = null;
+      const pos = start ?? town;
       if (start) r.start++; else if (pos) r.locality++; else r.none++;
       await db.from("hikes").update({ enriched_at: now, ...(pos && { lat: pos[0], lon: pos[1], geo_source: "swisstopo" }) }).eq("id", h.id);
     }

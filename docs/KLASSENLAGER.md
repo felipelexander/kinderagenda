@@ -1,0 +1,31 @@
+# Klassenlager-Regionen (für schoolweeks)
+
+Stand 10.12.2026. Nur Regionen mit eigenen Häusern (Entscheid Philipp):
+
+| key | Region | Häuser (venue slug) |
+|---|---|---|
+| `glarnerland` | Glarnerland (Braunwald) | coliving-adrenalin-braunwald |
+| `grand-st-bernard` | Grosser St. Bernhard | coliving-petit-velan, rue-des-combins, coliving---relais-de-dranse, swissalps-coliving |
+| `obersimmental` | Obersimmental (St. Stephan) | ferienlager-campogrande |
+| `nendaz` | Nendaz / 4 Vallées (Siviez) | les-louerettes |
+
+Camp Schwarzsee und Camp Estavayer sind bewusst nicht dabei (keine eigenen Unterkünfte, nie verkauft).
+
+## Daten
+
+- `kinderagenda.camp_regions`: Mittelpunkt, Radius (Standard 30 km Luftlinie), Häuser. Öffentlich lesbar.
+- `kinderagenda.attractions.school_info` (jsonb): Schulangebot eines Ausflugsziels, geschrieben von
+  `kinderagenda-schoolcheck`. Nur Angaben, deren Zitat wörtlich auf der offiziellen Seite steht.
+  Ein Preis wird nur gespeichert, wenn jede Zahl im Zitat vorkommt. `result`: `checked`, `robots`,
+  `blocked`, `refused`, `not_this_place`.
+
+## Funktionen
+
+- `kinderagenda-schoolcheck` (POST, Header `x-cron-secret`): `{ region?, slug?, limit?, force?, dryRun? }`.
+  Sucht auf der offiziellen Website Seiten für Schulen/Gruppen und zieht Angebot, Preis,
+  Anmeldepflicht und Programm heraus. KI-Stufe light, zählt aufs Monatsbudget.
+- `kinderagenda-camps` (GET, öffentlich): ohne Parameter die Regionen; mit `?region=<key>&lang=de|fr|it|en`
+  alle veröffentlichten Ausflugsziele und Wanderungen im Umkreis, nach Distanz sortiert, mit
+  Schulangebot, wo geprüft. Für die Klassenlager-Seiten von schoolweeks.
+
+Ausflugsziele ohne Koordinaten erscheinen nicht; `kinderagenda-enrich` holt sie.

@@ -33,19 +33,32 @@ const kmBetween = (a: [number, number], b: [number, number]) => {
   return 12742 * Math.asin(Math.sqrt(x));
 };
 
-async function swisstopo(q: string, origins: string): Promise<[number, number] | null> {
-  const u = `https://api3.geo.admin.ch/rest/services/api/SearchServer?type=locations&limit=1&sr=4326&origins=${origins}&searchText=${encodeURIComponent(q)}`;
+// Nur Treffer, deren Name die Suche enthält und deren Kanton (falls angegeben) stimmt. Ohne diese Prüfung
+// fand „Braunwald“ (keine Gemeinde) am 10.12.2026 Braunau TG und „Niederurnen“ einen Ort im Kanton Zürich.
+const plain = (s: string) => s.replace(/<[^>]+>/g, "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+async function swisstopo(q: string, origins: string, opts: { name?: string; canton?: string } = {}): Promise<[number, number] | null> {
+  const u = `https://api3.geo.admin.ch/rest/services/api/SearchServer?type=locations&limit=10&sr=4326&origins=${origins}&searchText=${encodeURIComponent(q)}`;
   try {
     const j = await getJson(u);
-    const a = j.results?.[0]?.attrs;
-    return a && typeof a.lat === "number" && typeof a.lon === "number" ? [a.lat, a.lon] : null;
+    for (const r of j.results ?? []) {
+      const a = r?.attrs;
+      if (!a || typeof a.lat !== "number" || typeof a.lon !== "number") continue;
+      const label = plain(String(a.label ?? ""));
+      if (opts.name && !label.includes(plain(opts.name))) continue;
+      const kt = label.match(/\(([a-z]{2})\)/)?.[1];
+      if (opts.canton && kt && kt !== opts.canton.toLowerCase()) continue;
+      return [a.lat, a.lon];
+    }
+    return null;
   } catch { return null; }
 }
 const localityCache = new Map<string, [number, number] | null>();
-async function locality(name: string, zip?: string | null) {
-  const key = `${zip ?? ""} ${name}`.trim();
+async function locality(name: string, zip?: string | null, canton?: string | null) {
+  const key = `${zip ?? ""} ${name} ${canton ?? ""}`.trim();
   if (localityCache.has(key)) return localityCache.get(key)!;
-  const p = (zip ? await swisstopo(`${zip} ${name}`, "zipcode") : null) ?? await swisstopo(name, "gg25,zipcode");
+  const o = { name, canton: canton ?? undefined };
+  const p = (zip ? await swisstopo(`${zip} ${name}`, "zipcode", o) : null) ?? await swisstopo(name, "gg25,zipcode", o)
+    ?? await swisstopo(name, "gazetteer", o);
   localityCache.set(key, p);
   return p;
 }
@@ -107,12 +120,12 @@ async function run(db: any, p: any) {
   const report: any = {};
 
   if (what === "all" || what === "attractions") {
-    let q = db.from("attractions").select("id,name,locality,address,lat,lon,image_url").eq("status", "published");
+    let q = db.from("attractions").select("id,name,locality,canton,address,lat,lon,image_url").eq("status", "published");
     if (!p.force) q = q.is("enriched_at", null);
     const { data } = await q.limit(limit);
     const r = report.attractions = { total: data?.length ?? 0, wikidata: 0, photo: 0, swisstopo: 0, none: 0 };
     for (const a of data ?? []) {
-      const near = await locality(a.locality);
+      const near = await locality(a.locality, null, a.canton);
       let patch: any = { enriched_at: now };
       try {
         const w = await wikidata(a.name, near);
@@ -126,7 +139,7 @@ async function run(db: any, p: any) {
         }
       } catch (e) { console.error(a.name, e); }
       if (patch.lat == null && a.lat == null) {
-        const pos = (a.address ? await swisstopo(`${a.address}`, "address") : null) ?? near;
+        const pos = (a.address ? await swisstopo(`${a.address}`, "address", { canton: a.canton }) : null) ?? near;
         if (pos) { r.swisstopo++; Object.assign(patch, { lat: pos[0], lon: pos[1], geo_source: "swisstopo" }); } else r.none++;
       }
       await db.from("attractions").update(patch).eq("id", a.id);
@@ -135,13 +148,13 @@ async function run(db: any, p: any) {
   }
 
   if (what === "all" || what === "hikes") {
-    let q = db.from("hikes").select("id,locality,start_point").eq("status", "published");
+    let q = db.from("hikes").select("id,locality,canton,start_point").eq("status", "published");
     if (!p.force) q = q.is("enriched_at", null);
     const { data } = await q.limit(limit);
     const r = report.hikes = { total: data?.length ?? 0, start: 0, locality: 0, none: 0 };
     for (const h of data ?? []) {
-      let start = h.start_point ? await swisstopo(`${h.start_point} ${h.locality}`, "gazetteer,address") : null;
-      const town = await locality(h.locality);
+      let start = h.start_point ? await swisstopo(`${h.start_point} ${h.locality}`, "gazetteer,address", { canton: h.canton }) : null;
+      const town = await locality(h.locality, null, h.canton);
       // Der Startpunkt wird schweizweit gesucht: „Ochsenplatz“ traf 10.12.2026 einen Ort bei Zürich statt Niederurnen.
       // Liegt der Treffer weiter als 15 km vom Ort, gilt der Ort.
       if (start && town && kmBetween(start, town) > 15) start = null;

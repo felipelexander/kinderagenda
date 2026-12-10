@@ -18,6 +18,9 @@ Camp Schwarzsee und Camp Estavayer sind bewusst nicht dabei (keine eigenen Unter
   `kinderagenda-schoolcheck`. Nur Angaben, deren Zitat wörtlich auf der offiziellen Seite steht.
   Ein Preis wird nur gespeichert, wenn jede Zahl im Zitat vorkommt. `result`: `checked`, `robots`,
   `blocked`, `refused`, `not_this_place`.
+  Schulstufen (seit 10.12.2026): `levels` (`kindergarten`, `unterstufe`, `mittelstufe`, `oberstufe`, `sek2`) mit
+  `levels_quote`. Die KI liefert nur das Zitat, die Stufen liest `_shared/schoolLevels.ts` daraus (Tests daneben:
+  `node --experimental-strip-types --test supabase/functions/_shared/schoolLevels.test.ts`). Altersangaben zählen nicht.
 
 ## Funktionen
 
@@ -26,6 +29,7 @@ Camp Schwarzsee und Camp Estavayer sind bewusst nicht dabei (keine eigenen Unter
   Anmeldepflicht und Programm heraus. KI-Stufe light, zählt aufs Monatsbudget.
 - `kinderagenda-camps` (GET, öffentlich): ohne Parameter die Regionen; mit `?region=<key>&lang=de|fr|it|en`
   alle veröffentlichten Ausflugsziele und Wanderungen im Umkreis, nach Distanz sortiert, mit
-  Schulangebot, wo geprüft. Für die Klassenlager-Seiten von schoolweeks.
+  Schulangebot, wo geprüft. Für die Klassenlager-Seiten von schoolweeks. In `school` heisst `true` belegt und
+  `null` „steht nicht auf der Seite“ (seit 10.12.2026, vorher `false`); dazu `levels` und `levels_quote`.
 
 Ausflugsziele ohne Koordinaten erscheinen nicht; `kinderagenda-enrich` holt sie.

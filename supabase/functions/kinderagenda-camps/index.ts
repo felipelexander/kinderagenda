@@ -45,9 +45,11 @@ Deno.serve(async (req) => {
   ]);
   const hl = (x: any) => (lang === "de" ? x.highlights : x[`highlights_${lang}`]) ?? [];
   const near = (xs: any[]) => xs.map((x) => ({ x, d: km(region, x) })).filter(({ x, d }) => d <= region.radius_km && (!region.cantons?.length || region.cantons.includes(x.canton))).sort((p, q) => p.d - q.d);
-  // Schulangaben: nur die belegten Werte, keine internen Prüfdaten
+  // Schulangaben: nur die belegten Werte, keine internen Prüfdaten. true = auf der Seite belegt, null = steht nicht da
+  // (heisst nicht "nein"). levels: Schulstufen (kindergarten, unterstufe, mittelstufe, oberstufe, sek2) mit Zitat.
   const school = (s: any) => !s || s.result !== "checked" ? null : {
-    offer: s.offer ?? false, price: s.price ?? null, booking_required: s.booking_required ?? false,
+    offer: s.offer ?? null, price: s.price ?? null, booking_required: s.booking_required ?? null,
+    levels: s.levels?.length ? s.levels : null, levels_quote: s.levels?.length ? s.levels_quote : null,
     program: (lang === "fr" ? s.program_fr : s.program_de) ?? null, source: s.source ?? null, checked_at: s.checked_at,
   };
   const page = (path: string) => `https://familymap.ch${lang === "de" ? "" : "/" + lang}${path}`;

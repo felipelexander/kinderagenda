@@ -14,6 +14,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 import { makeAI, BudgetExceeded } from "../_shared/ai.ts";
 
 const UA = "FamilyMapBot/1.0 (+https://familymap.ch)";
+const json = (b: unknown, s = 200) => new Response(JSON.stringify(b, null, 2), { status: s, headers: { "Content-Type": "application/json" } });
 
 function pageText(html: string, base: string): string {
   let h = html.replace(/<(script|style|noscript|svg)\b[\s\S]*?<\/\1>/gi, " ");

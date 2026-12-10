@@ -5,6 +5,7 @@
 // Pro Ziel (veröffentlicht, im Umkreis einer Region): offizielle Website laden, Claude wählt bis zu 2 Unterseiten für
 // Schulen/Gruppen, liest Angebot, Gruppentarif, Anmeldepflicht und Programm – jeweils mit wörtlichem Zitat.
 // Ohne Claude geprüft: das Zitat steht auf der Seite, jede Zahl des Preises steht im Zitat. Sonst wird die Angabe verworfen.
+// Schulstufen (levels): Claude liefert nur das Zitat, die Stufen liest schoolLevels.ts daraus (10.12.2026).
 // Ergebnis in attractions.school_info (jsonb). Steht nichts zu Schulen auf der Seite, bleibt es leer – das ist auch eine Antwort.
 // Schema nur mit einfachen Typen (die API erlaubt nur wenige anyOf/null): leeres Zitat heisst "steht nicht da".
 //
@@ -12,6 +13,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 import { makeAI, BudgetExceeded } from "../_shared/ai.ts";
+import { levelsFromQuote } from "../_shared/schoolLevels.ts";
 
 const UA = "FamilyMapBot/1.0 (+https://familymap.ch)";
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b, null, 2), { status: s, headers: { "Content-Type": "application/json" } });
@@ -69,9 +71,9 @@ const PICK = { type: "object", additionalProperties: false, required: ["urls"], 
 const B = { type: "object", additionalProperties: false, required: ["value", "quote"], properties: { value: { type: "boolean" }, quote: { type: "string" } } };
 const S = { type: "object", additionalProperties: false, required: ["value", "quote"], properties: { value: { type: "string" }, quote: { type: "string" } } };
 const EXTRACT = { type: "object", additionalProperties: false,
-  required: ["is_this_place", "offer", "price", "booking_required", "program_de", "program_fr", "program_quote"],
+  required: ["is_this_place", "offer", "price", "booking_required", "program_de", "program_fr", "program_quote", "levels_quote"],
   properties: { is_this_place: { type: "boolean" }, offer: B, price: S, booking_required: B,
-    program_de: { type: "string" }, program_fr: { type: "string" }, program_quote: { type: "string" } } };
+    program_de: { type: "string" }, program_fr: { type: "string" }, program_quote: { type: "string" }, levels_quote: { type: "string" } } };
 
 const PICK_SYSTEM = `You help check a Swiss attraction for school classes. You get the text of its official homepage; links appear as "text [url]".
 Return up to 2 URLs on the same website most likely to contain information for school classes or groups: pages named like Schulen, Schulklassen, Gruppen, Lehrpersonen, Bildung, Führungen, écoles, classes, groupes, scolaires, enseignants, visites guidées, scuole, gruppi. If there is none, return the prices page. Return absolute URLs exactly as given. Never pick shop checkout, job or press pages.`;
@@ -82,7 +84,8 @@ Every fact needs "quote": a short passage (max 160 characters) copied EXACTLY as
 - offer: true if the pages explicitly address school classes / Schulklassen / écoles / scuole (special offer, tariff, guided tour or workshop).
 - price: the price for school classes or pupils exactly as written (e.g. "CHF 8.– pro Schüler/in"), only if a school or group price is stated; general adult/child prices do not count.
 - booking_required: true only if the pages say school classes or groups must book / register in advance.
-- program_de / program_fr: one short sentence (max 25 words) describing the school offer (guided tour, workshop, teaching material) in German (Swiss spelling, "ss") and French, in your own words, no numbers. program_quote: an exact quote that proves it. Empty strings if there is no school programme.`;
+- program_de / program_fr: one short sentence (max 25 words) describing the school offer (guided tour, workshop, teaching material) in German (Swiss spelling, "ss") and French, in your own words, no numbers. program_quote: an exact quote that proves it. Empty strings if there is no school programme.
+- levels_quote: an exact quote naming the school levels, grades or cycles the school offer is meant for (e.g. "für die 3.–6. Klasse", "Zyklus 2", "Oberstufe", "Kindergarten und Unterstufe", "de la 5H à la 8H"). Ages alone ("ab 8 Jahren") do not count. Empty string if the pages do not name a school level.`;
 
 Deno.serve(async (req) => {
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { db: { schema: "kinderagenda" } });
@@ -161,6 +164,9 @@ async function checkOne(db: any, ai: NonNullable<ReturnType<typeof makeAI>>, a: 
   if (x.program_de && x.program_fr && ok(x.program_quote) && !/\d/.test(x.program_de + x.program_fr)) {
     info.program_de = x.program_de; info.program_fr = x.program_fr; info.program_quote = x.program_quote; info.source ??= srcOf(x.program_quote);
   }
+  // Schulstufen: das Zitat muss auf der Seite stehen, die Stufen liest der Code selbst aus dem Zitat (schoolLevels.ts)
+  const levels = ok(x.levels_quote) ? levelsFromQuote(x.levels_quote) : [];
+  if (levels.length) { info.levels = levels; info.levels_quote = x.levels_quote; info.source ??= srcOf(x.levels_quote); }
   await save(info);
-  return { slug: a.slug, result: "checked", offer: !!info.offer, price: !!info.price, booking: !!info.booking_required, program: !!info.program_de };
+  return { slug: a.slug, result: "checked", offer: !!info.offer, price: !!info.price, booking: !!info.booking_required, program: !!info.program_de, levels };
 }

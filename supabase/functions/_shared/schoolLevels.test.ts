@@ -43,4 +43,5 @@ test("Spannen zwischen Stufen", () => {
   assert.deepEqual(L("vom Kindergarten bis zur Mittelstufe"), ["kindergarten", "unterstufe", "mittelstufe"]);
   assert.deepEqual(L("Unterstufe - Oberstufe"), ["unterstufe", "mittelstufe", "oberstufe"]);
   assert.deepEqual(L("Kindergarten und Mittelstufe"), ["kindergarten", "mittelstufe"]);
+  assert.deepEqual(L("Kindergarten bis Mittelschule"), ["kindergarten", "unterstufe", "mittelstufe", "oberstufe", "sek2"]);
 });

@@ -39,6 +39,13 @@ export function yearsFromText(text: string): Set<number> {
   const years = new Set<number>();
   for (const [rx, a, b] of WORDS) if (rx.test(t)) add(years, a, b);
 
+  // Spannen zwischen Stufennamen: "Kindergarten bis Mittelstufe", "Unterstufe - Oberstufe"
+  const START: Record<string, number> = { kindergarten: 1, unterstufe: 3, primarschule: 3, primarstufe: 3, mittelstufe: 6, oberstufe: 9 };
+  const END: Record<string, number> = { unterstufe: 5, mittelstufe: 8, primarschule: 8, primarstufe: 8, oberstufe: 11, gymnasium: 12, "sekundarstufe ii": 12, "sek ii": 12 };
+  for (const m of t.matchAll(/\b(kindergarten|unterstufe|primarschule|primarstufe|mittelstufe|oberstufe)\s*(?:-|bis(?: zur?| in die)?)\s*(unterstufe|mittelstufe|primarschule|primarstufe|oberstufe|gymnasium|sekundarstufe ii|sek ii)\b/g)) {
+    add(years, START[m[1]], END[m[2]]);
+  }
+
   // Zyklus / cycle (Lehrplan 21, PER)
   for (const m of t.matchAll(/\b(?:zyklus|zyklen|cycles?)\s+([123])(?:\s*(?:-|und|et|bis|a|au)\s*([123]))?\b/g)) {
     add(years, CYCLE[m[1]][0], CYCLE[m[2] ?? m[1]][1]);

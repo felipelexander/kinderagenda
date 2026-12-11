@@ -7,9 +7,21 @@ import { t, homePath, hasLang, dateParts, cantonName, categoryName, placePath, p
 import { loadData, placeHasPage, cantonsWithPage } from "../lib/data";
 import { loadAttractions, attractionHasLang, attractionsPath, AT } from "../lib/attractions";
 import { loadHikes, hikeHasLang, hikesPath, HT } from "../lib/hikes";
+import { ACCOUNT_PATH } from "../lib/family";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const T = t[lang];
+// Teaser fürs Eltern-Konto: erscheint erst, wenn der Schalter "login" an ist (revealFlagged in Base), einzelne Punkte nach ihrem Schalter.
+const ACC = {
+  de: { kicker: "Neu · kostenlos", title: "Mein FamilyMap", lead: "Mit deiner E-Mail-Adresse anmelden – ohne Passwort, du bekommst einen Code.", cta: "Kostenlos anmelden",
+    items: [["watchlist", "♡ Ausflüge und Termine merken – auch als Kalender fürs Handy"], ["reminders", "⏰ Erinnerung kurz vor gemerkten Terminen"], ["weekly_mail", "✉ Jeden Donnerstag die Tipps fürs Wochenende aus deinem Kanton"], ["going", "👋 Sehen, welche Familien auch hingehen"], ["groups", "👪 Gruppen nach Region und Thema"], ["stories", "✍ Eigene Ausflugs-Berichte schreiben – als Dank gibt's einen Gutschein"], ["talks", "💬 Online-Gesprächsrunden mit anderen Eltern"]] },
+  fr: { kicker: "Nouveau · gratuit", title: "Mon FamilyMap", lead: "Connexion avec ton adresse e-mail – sans mot de passe, tu reçois un code.", cta: "S'inscrire gratuitement",
+    items: [["watchlist", "♡ Garder des sorties et activités – aussi en calendrier sur le téléphone"], ["reminders", "⏰ Rappel peu avant les activités gardées"], ["weekly_mail", "✉ Chaque jeudi les idées du week-end dans ton canton"], ["going", "👋 Voir quelles familles y vont aussi"], ["groups", "👪 Groupes par région et thème"], ["stories", "✍ Écrire ses récits de sortie – un bon en remerciement"], ["talks", "💬 Cercles de discussion en ligne entre parents"]] },
+  it: { kicker: "Novità · gratis", title: "Il mio FamilyMap", lead: "Accedi con il tuo indirizzo e-mail – senza password, ricevi un codice.", cta: "Iscriviti gratis",
+    items: [["watchlist", "♡ Salvare gite e attività – anche come calendario sul telefono"], ["reminders", "⏰ Promemoria poco prima delle attività salvate"], ["weekly_mail", "✉ Ogni giovedì le idee per il weekend nel tuo cantone"], ["going", "👋 Vedere quali famiglie ci vanno"], ["groups", "👪 Gruppi per regione e tema"], ["stories", "✍ Scrivere racconti delle gite – in regalo un buono"], ["talks", "💬 Incontri online tra genitori"]] },
+  en: { kicker: "New · free", title: "My FamilyMap", lead: "Sign in with your email address – no password, you get a code.", cta: "Sign up for free",
+    items: [["watchlist", "♡ Save days out and events – also as a calendar on your phone"], ["reminders", "⏰ A reminder shortly before saved events"], ["weekly_mail", "✉ Every Thursday: weekend tips for your canton"], ["going", "👋 See which families are going too"], ["groups", "👪 Groups by region and topic"], ["stories", "✍ Write about your days out – with a voucher as thanks"], ["talks", "💬 Online talk circles with other parents"]] },
+}[lang];
 const { places, categories, events: all } = await loadData();
 const events = all.filter((e) => hasLang(e, lang));
 
@@ -98,6 +110,18 @@ const siteLd = {
       <img src="/img/wandern.webp" width="900" height="600" alt={PH.hike} loading="lazy" />
       <span class="tile-txt"><strong>{HT[lang].nav}</strong><span>{HT[lang].count(nHikes)}</span></span>
     </a>
+  </section>
+
+  <section class="wrap accteaser" data-fm-flag="login" hidden aria-labelledby="acc-teaser-h">
+    <div class="acc-card">
+      <div>
+        <p class="acc-kicker">{ACC.kicker}</p>
+        <h2 id="acc-teaser-h">{ACC.title}</h2>
+        <p class="acc-lead">{ACC.lead}</p>
+      </div>
+      <ul>{ACC.items.map(([flag, txt]) => <li data-fm-flag={flag} hidden>{txt}</li>)}</ul>
+      <a class="acc-cta" href={ACCOUNT_PATH[lang]}>{ACC.cta} →</a>
+    </div>
   </section>
 
   <div class="wrap layout" id="agenda">
@@ -298,6 +322,15 @@ const siteLd = {
     .month { display: grid; gap: 14px; }
     .month h2 { font-size: 1.5rem; font-weight: 800; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 14px; }
+    .accteaser { padding-block: 8px 4px; }
+    .acc-card { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); padding: 22px; border-radius: 22px; background: var(--card); box-shadow: var(--shadow); border: 2px solid var(--sun); }
+    .acc-kicker { margin: 0; font: 700 .8rem/1 var(--font-body); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+    .acc-card h2 { margin: 6px 0 4px; font-size: 1.6rem; font-weight: 800; }
+    .acc-lead { margin: 0; color: var(--muted); }
+    .acc-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+    .acc-card li { padding: 10px 12px; border-radius: 12px; background: var(--paper); font-weight: 600; }
+    .acc-cta { justify-self: start; padding: 12px 18px; border-radius: 999px; background: var(--ink); color: var(--paper); font-weight: 700; text-decoration: none; }
+    .acc-cta:hover { opacity: .9; }
     .cantons { display: grid; gap: 12px; }
     .cantons h2 { font-size: 1.5rem; font-weight: 800; }
     .cantons ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 8px; }

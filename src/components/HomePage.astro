@@ -30,11 +30,14 @@ const ages = Array.from({ length: 17 }, (_, i) => i);
 const placesWithPage = places.filter((p) => placeHasPage(all, p.id, lang));
 const alternates = Object.fromEntries(LANGS.map((l) => [l, homePath(l)]));
 const next = events[0];
-const cantonCounts = ALL_CANTONS.map((c) => ({ c, n: events.filter((e) => e.canton === c).length }))
+const attrsL = (await loadAttractions()).filter((a) => attractionHasLang(a, lang));
+const hikesL = (await loadHikes()).filter((h) => hikeHasLang(h, lang));
+const nAttr = attrsL.length;
+const nHikes = hikesL.length;
+// Zahl pro Kanton = alles, was die Kantonsseite zeigt: Termine, Ausflugsziele und Wanderungen
+const cantonCounts = ALL_CANTONS.map((c) => ({ c, n: events.filter((e) => e.canton === c).length + attrsL.filter((a) => a.canton === c).length + hikesL.filter((h) => h.canton === c).length }))
   .sort((a, b) => cantonName(lang, a.c).localeCompare(cantonName(lang, b.c), lang));
 void cantonsWithPage;
-const nAttr = (await loadAttractions()).filter((a) => attractionHasLang(a, lang)).length;
-const nHikes = (await loadHikes()).filter((h) => hikeHasLang(h, lang)).length;
 const PH = {
   de: { winter: "Kinder mit Helm und Schlitten im Schnee", summer: "Kindergruppe auf einer Alpwiese im Sommer", ski: "Familien auf der Skipiste vor Bergpanorama", hike: "Familie wandert über eine Alpwiese", agenda: "Agenda", explore: "Entdecken" },
   fr: { winter: "Enfants casqués avec des luges dans la neige", summer: "Groupe d’enfants sur un alpage en été", ski: "Familles sur les pistes face aux montagnes", hike: "Famille en randonnée sur un alpage", agenda: "Agenda", explore: "Découvrir" },

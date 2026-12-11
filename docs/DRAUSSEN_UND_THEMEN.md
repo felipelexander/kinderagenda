@@ -7,7 +7,9 @@ Philipp: „Mach alle 1 bis 5“. Fünf neue Bereiche, alle aus vorhandenen oder
 - Tabelle `kinderagenda.osm_places` (Migration 0024): Spielplätze, Abenteuerspielplätze, Feuerstellen,
   Freibäder/Badeplätze, Hallenbäder, Erlebnisbäder, Skateparks, Pumptracks.
 - Funktion `kinderagenda-osm`:
-  - `load` holt pro Kanton aus der Overpass-API, monatlich (pg_cron `kinderagenda-osm-load`, am 1. um 03:17 UTC).
+  - `load` holt pro Kanton aus der Overpass-API, täglich 3 Kantone im Wechsel (pg_cron `kinderagenda-osm-load`, 03:17 UTC); jeder Kanton ist so alle 9 Tage frisch.
+  - Server: overpass.osm.ch (Swiss OSM Association), Ersatz overpass.kumi.systems.
+  - overpass-api.de sperrt die Adressen von Supabase dauerhaft. Das nicht umgehen.
   - `locate` trägt die Gemeinde von swisstopo nach, täglich (`kinderagenda-osm-locate`).
 - Einordnung: `supabase/functions/_shared/osmClassify.ts` (Tests daneben). Was privat ist (`access=private/no/customers`), fällt weg.
 - Was in OSM fehlt, wird nicht gelöscht, sondern auf `active = false` gesetzt.

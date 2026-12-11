@@ -10,6 +10,9 @@ const INDOOR = /hallenbad|piscine couverte|coperta|indoor|hallen|thermal|therme|
 export function classify(t: Record<string, string>): Kind | null {
   if (/^(private|no|customers|delivery)$/.test(t.access ?? "")) return null;
   const name = t.name ?? "";
+  // FKK-Plätze und Geschäfte (z. B. ein Sportgeschäft mit sport=skateboard) gehören nicht auf eine Familienseite
+  if (/^(yes|designated|customary)$/.test(t.nudism ?? "") || /\bFKK\b|naturis|nudis/i.test(name)) return null;
+  if (t.shop) return null;
   if (PUMP.test(name) || /pump_?track/.test(t.sport ?? "") || t.bmx === "pump_track" || t.cycling === "pump_track") return "pumptrack";
   if (/skateboard/.test(t.sport ?? "")) return "skatepark";
   if (t.leisure === "playground") return ADVENTURE.test(name) || t.playground === "adventure" ? "adventure_playground" : "playground";

@@ -25,6 +25,8 @@ const star = topic === "play" ? here.filter((p) => p.kind === "adventure_playgro
 const kindCounts = kinds.map((k) => ({ k, n: here.filter((p) => p.kind === k).length })).filter((x) => x.n > 0);
 const alternates = Object.fromEntries(LANGS.map((l) => [l, outPath(l, topic, canton)]));
 const jsonLd = { "@context": "https://schema.org", "@type": "CollectionPage", name: T.h1(cPhrase), description: T.desc(cPhrase), url: new URL(outPath(lang, topic, canton), Astro.site).href };
+// Name sagt schon, was es ist («Hallenbad Lättich») → Art nicht davor wiederholen
+const SAYS_KIND = /bad|badi|lido|piscine|piscina|plage|spiaggia|bain|spiel|jeux|giochi|robi|feuer|grill|foyer|skate|pump/i;
 const other: OutKey = topic === "play" ? "swim" : "play";
 ---
 <Base lang={lang} title={`${T.title(cPhrase)} – ${G.siteName}`} description={T.desc(cPhrase)} alternates={alternates} jsonLd={jsonLd} noindex={here.length < 3}>
@@ -55,13 +57,13 @@ const other: OutKey = topic === "play" ? "swim" : "play";
     {canton && townList.length > 0 && (
       <section><h2>{T.byTown}</h2>
         <div class="towns">{townList.map(([town, list]) => {
-          const named = list.filter((p) => p.name).sort((a, b) => order(a) - order(b) || a.name!.localeCompare(b.name!, lang));
+          const named = [...new Map(list.filter((p) => p.name).map((p) => [`${p.kind}|${p.name!.toLowerCase()}`, p])).values()].sort((a, b) => order(a) - order(b) || a.name!.localeCompare(b.name!, lang));
           const unnamed = kinds.map((k) => ({ k, ps: list.filter((p) => !p.name && p.kind === k) })).filter((x) => x.ps.length);
           return (
             <div class="town"><h3>{town || T.unknownTown}</h3>
               <ul>
                 {named.map((p) => { const f = osmFacts(lang, p); return (
-                  <li><span class="k">{osmKindName(lang, p.kind)}</span> {p.name}
+                  <li>{!SAYS_KIND.test(p.name!) && <><span class="k">{osmKindName(lang, p.kind)}</span>{" "}</>}{p.name}
                     {f.length > 0 && <span class="muted"> · {f.join(" · ")}</span>}
                     {" "}<a href={osmMapUrl(p)} rel="nofollow noopener" target="_blank">{T.map}</a>
                     {osmWebsite(p) && <> · <a href={osmWebsite(p)!} rel="nofollow noopener" target="_blank">{T.site}</a></>}</li>); })}

@@ -15,7 +15,9 @@ import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 import { classify } from "../_shared/osmClassify.ts";
 
 const CANTONS = ["AG","AI","AR","BE","BL","BS","FR","GE","GL","GR","JU","LU","NE","NW","OW","SG","SH","SO","SZ","TG","TI","UR","VD","VS","ZG","ZH"];
-const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
+// overpass-api.de sperrt die Adressen von Supabase dauerhaft (11.12.2026) – nicht umgehen. Der Schweizer Server der
+// Swiss OSM Association deckt genau die Schweiz ab; overpass.kumi.systems als Ersatz.
+const OVERPASS = ["https://overpass.osm.ch/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
 const UA = "familymap.ch/1.0 (+https://familymap.ch; Kinder-Ausflüge Schweiz)";
 const KEEP = ["access","fee","covered","wheelchair","website","contact:website","opening_hours","operator","surface","min_age","max_age","indoor","drinking_water","toilets","capacity"];
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b, null, 2), { status: s, headers: { "Content-Type": "application/json" } });

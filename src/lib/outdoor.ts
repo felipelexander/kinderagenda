@@ -10,6 +10,8 @@ import { IS_DEMO } from "./data";
 export type OsmKind = "playground" | "adventure_playground" | "firepit" | "swim_outdoor" | "swim_indoor" | "water_park" | "skatepark" | "pumptrack";
 export type OsmPlace = { id: string; kind: OsmKind; name: string | null; lat: number; lon: number; canton: string; municipality: string | null; tags: Record<string, string> };
 
+const GENERIC = /^(kinder)?(spielplatz|feuerstelle|grillplatz|grillstelle|feuerplatz|rastplatz|place de jeux|place de pique-nique|foyer|barbecue|parco giochi|focolare|griglia|playground|fire ?pit|bbq|skatepark|skate ?park|pump ?track|badi|badeplatz|schwimmbad|piscine|piscina)$/i;
+const LAKE = /^(lac|lago) |see( \([A-Z]{2}\))?$/i;
 let cache: Promise<OsmPlace[]> | null = null;
 export function loadOsm(): Promise<OsmPlace[]> {
   cache ??= (async () => {
@@ -20,7 +22,11 @@ export function loadOsm(): Promise<OsmPlace[]> {
     for (let from = 0; ; from += 1000) {
       const { data, error } = await sb.from("osm_places").select("id,kind,name,lat,lon,canton,municipality,tags").eq("active", true).order("id").range(from, from + 999);
       if (error) throw new Error(`Supabase osm_places: ${error.message}`);
-      out.push(...((data ?? []) as OsmPlace[]));
+      // Ein Name, der nur die Art wiederholt («Feuerstelle», «Spielplatz»), ist kein Name
+      // Seeflächen (swisstopo liefert dort «Zugersee (ZG)») sind keine Gemeinde
+      for (const p of (data ?? []) as OsmPlace[]) out.push({ ...p,
+        name: p.name && GENERIC.test(p.name.trim()) ? null : p.name,
+        municipality: p.municipality && LAKE.test(p.municipality) ? null : p.municipality });
       if (!data || data.length < 1000) break;
     }
     return out;
@@ -116,12 +122,12 @@ export const OUT_T: Record<OutKey, Record<Lang, OT>> = {
       h1: (c) => c ? `Badis, Seebäder und Hallenbäder im Kanton ${c}` : "Badis, Seebäder und Hallenbäder",
       desc: (c) => c ? `Freibäder, Seebäder, Badeplätze, Erlebnis- und Hallenbäder im Kanton ${c} – nach Gemeinde, mit Karte.` : "Freibäder, Seebäder, Badeplätze, Erlebnis- und Hallenbäder in der ganzen Schweiz – nach Kanton und Gemeinde.",
       intro: "Freibäder, Seebäder und Flussbadeplätze für den Sommer, Erlebnis- und Hallenbäder fürs ganze Jahr. Öffnungszeiten und Wasserqualität bitte vor dem Besuch beim Bad oder bei der Gemeinde prüfen.",
-      byCanton: "Nach Kanton", byTown: "Nach Gemeinde", more: (n, w) => `+ ${n} weitere ${w}`, map: "Karte", site: "Website", total: (n) => `${n} Bäder und Badeplätze`, none: "Noch keine Einträge.", unknownTown: "Weitere Orte" },
+      byCanton: "Nach Kanton", byTown: "Nach Gemeinde", more: (n, w) => `+ ${n} weitere ${w}`, map: "Karte", site: "Website", total: (n) => `${n} Orte zum Baden`, none: "Noch keine Einträge.", unknownTown: "Weitere Orte" },
     fr: { nav: "Baignade", title: (c) => c ? `Piscines et plages – canton ${c}` : "Piscines, plages et bains en Suisse",
       h1: (c) => c ? `Piscines, plages et bains – canton ${c}` : "Piscines, plages et bains pour les familles",
       desc: (c) => c ? `Piscines en plein air, plages, parcs aquatiques et piscines couvertes du canton ${c} – par commune, avec carte.` : "Piscines en plein air, plages, parcs aquatiques et piscines couvertes dans toute la Suisse – par canton et commune.",
       intro: "Piscines en plein air, plages de lac et de rivière pour l'été, parcs aquatiques et piscines couvertes toute l'année. Vérifie les horaires et la qualité de l'eau auprès de la piscine ou de la commune.",
-      byCanton: "Par canton", byTown: "Par commune", more: (n, w) => `+ ${n} autres : ${w.toLowerCase()}`, map: "Carte", site: "Site web", total: (n) => `${n} lieux de baignade`, none: "Pas encore d'entrées.", unknownTown: "Autres lieux" },
+      byCanton: "Par canton", byTown: "Par commune", more: (n, w) => `+ ${n} autres : ${w.toLowerCase()}`, map: "Carte", site: "Site web", total: (n) => `${n} lieux pour se baigner`, none: "Pas encore d'entrées.", unknownTown: "Autres lieux" },
     it: { nav: "Bagni", title: (c) => c ? `Lidi e piscine – Canton ${c}` : "Lidi, spiagge e piscine in Svizzera",
       h1: (c) => c ? `Lidi, spiagge e piscine – Canton ${c}` : "Lidi, spiagge e piscine per famiglie",
       desc: (c) => c ? `Piscine all'aperto, lidi, parchi acquatici e piscine coperte del Canton ${c} – per comune, con mappa.` : "Piscine all'aperto, lidi, parchi acquatici e piscine coperte in tutta la Svizzera – per cantone e comune.",

@@ -13,9 +13,10 @@ export const SP_SEG: Record<SpecialKey, Record<Lang, string>> = {
 export const specialPath = (lang: Lang, k: SpecialKey) => `${prefix(lang)}/${SP_SEG[k][lang]}`;
 
 // Ferienlager: Kategorie Sprachcamp oder ein eindeutiges Lager-Wort im Titel/Text. Einzelne Ferienpass-Kurse sind keine Lager.
-const CAMP = /\b(ferienlager|sommerlager|herbstlager|osterlager|skilager|sportlager|tageslager|daycamps?|day camps?|feriencamps?|sportcamps?|sprachcamps?|summer camps?|colonies? de vacances|camps? de vacances|camps? d'été|camps? de jour|campo estivo|campi estivi|colonia estiva)\b/i;
+const CAMP = /(lager|camps?)\b|colonies? de vacances|camps? de vacances|camps? d'été|camps? de jour|centres? aérés?|campo estivo|campi estivi|colonia estiva/i; // Sportlager, Jugendsportcamp, Daycamp …
+const CAMP_TEXT = /\b(ferienlager|sommerlager|sportlager|skilager|jugendsportcamps?|daycamps?|feriencamps?|sprachcamps?|tageslager)\b|colonies? de vacances|camps? de vacances|campo estivo|campi estivi/i;
 export const isCamp = (e: EventItem, lang: Lang) =>
-  e.categories.includes("sprachcamp") || CAMP.test(`${e.title} ${e[`summary_${lang}`] ?? ""}`);
+  e.categories.includes("sprachcamp") || CAMP.test(e.title) || CAMP_TEXT.test(e[`summary_${lang}`] ?? ""); // «Lager» im Text heisst oft Vorratslager
 
 // Teenager: ausdrücklich ab 10 Jahren (oder ab 9 und bis mindestens 14) – fehlende Altersangabe zählt nicht
 export const isTeenEvent = (e: EventItem) => (e.age_min != null && e.age_min >= 10) || (e.age_min != null && e.age_min >= 9 && e.age_max != null && e.age_max >= 14);

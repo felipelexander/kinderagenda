@@ -18,6 +18,40 @@ const CAMP_TEXT = /\b(ferienlager|sommerlager|sportlager|skilager|jugendsportcam
 export const isCamp = (e: EventItem, lang: Lang) =>
   e.categories.includes("sprachcamp") || CAMP.test(e.title) || CAMP_TEXT.test(e[`summary_${lang}`] ?? ""); // «Lager» im Text heisst oft Vorratslager
 
+// Art eines Ferienangebots (Filter auf /ferienlager, 11.12.2026). Ein Angebot kann mehrere Arten haben.
+// Ohne Treffer bleibt es nur unter «Alle» – lieber unsortiert als falsch eingeordnet.
+export type CampType = "overnight" | "day" | "family" | "language" | "sport";
+export const CAMP_TYPES: CampType[] = ["overnight", "day", "family", "language", "sport"];
+const CT: Record<CampType, RegExp> = {
+  day: /day ?camps?|tageslager|tagescamps?|camps? de jour|centres? aérés?|campo diurno|campi diurni|ferienbetreuung/i,
+  family: /famil|famille|famiglia|eltern und kinder|parents et enfants/i,
+  language: /sprach|language|lingu|langue|englisch|french camp|deutschkurs/i,
+  sport: /sport|\bski|snowboard|kletter|klettern|escalade|polysport|j\+s|fussball|football|calcio|tennis|reit|équitation|schwimm|natation|bike|velo|vtt|judo|tanz|danse/i,
+  overnight: /(lager)\b|colonies? de vacances|camps? de vacances|campo estivo|campi estivi|colonia estiva|übernachtung|nuitées?|pernott/i,
+};
+export function campTypes(e: EventItem, lang: Lang): CampType[] {
+  // Nur der Titel: die Zusammenfassungen gibt es je Sprache, und ein Text über Familienwochen erwähnt oft das Daycamp.
+  // So bekommt ein Angebot in allen Sprachen dieselbe Art.
+  const title = e.title;
+  void lang;
+  const out = new Set<CampType>();
+  if (CT.day.test(title)) out.add("day");
+  if (CT.family.test(title)) out.add("family"); // nur Titel: «Familie» steht in vielen Texten über Kinderangebote
+  if (e.categories.includes("sprachcamp") || CT.language.test(title)) out.add("language");
+  if (CT.sport.test(title)) out.add("sport");
+  if (!out.has("day") && !out.has("family") && CT.overnight.test(title)) out.add("overnight");
+  return [...out];
+}
+export const CAMP_TYPE_NAME: Record<CampType, Record<Lang, string>> = {
+  overnight: { de: "Lager mit Übernachtung", fr: "Camps avec nuitées", it: "Campi con pernottamento", en: "Overnight camps" },
+  day: { de: "Day Camps", fr: "Camps de jour", it: "Campi diurni", en: "Day camps" },
+  family: { de: "Family Camps", fr: "Camps en famille", it: "Campi per famiglie", en: "Family camps" },
+  language: { de: "Sprachcamps", fr: "Camps linguistiques", it: "Campi linguistici", en: "Language camps" },
+  sport: { de: "Sportcamps", fr: "Camps sportifs", it: "Campi sportivi", en: "Sports camps" },
+};
+export const ALL_LABEL: Record<Lang, string> = { de: "Alle", fr: "Tous", it: "Tutti", en: "All" };
+export const FAMILY_HOLIDAYS: Record<Lang, string> = { de: "Familienferien in den Bergen", fr: "Vacances en famille à la montagne", it: "Vacanze in famiglia in montagna", en: "Family holidays in the mountains" };
+
 // Teenager: ausdrücklich ab 10 Jahren (oder ab 9 und bis mindestens 14) – fehlende Altersangabe zählt nicht
 export const isTeenEvent = (e: EventItem) => (e.age_min != null && e.age_min >= 10) || (e.age_min != null && e.age_min >= 9 && e.age_max != null && e.age_max >= 14);
 // Ausflugsziele: ab 10 Jahren, oder der Name sagt klar, dass es um Klettern, Escape Room, Lasertag, Kart … geht.
@@ -49,19 +83,19 @@ export const SPT: Record<SpecialKey, Record<Lang, Txt>> = {
       events: "", attractions: "Venues with a birthday package", empty: "We are checking the venues right now – the first offers will appear in the next few days.", extra: "Book" },
   },
   camps: {
-    de: { nav: "Ferienlager", title: "Ferienlager & Camps für Kinder in der Schweiz", h1: "Ferienlager und Camps",
+    de: { nav: "Ferien & Camps", title: "Ferienlager, Day Camps, Family Camps & Sprachcamps in der Schweiz", h1: "Ferienlager und Camps",
       desc: "Sommerlager, Sportcamps, Sprachcamps, Tageslager und Feriencamps für Kinder und Jugendliche in der Schweiz – mit Daten und Anmeldung.",
       intro: ["Lager, Tagescamps und Sprachcamps: hier stehen die Ferienangebote mit Datum, die wir bei Veranstaltern gefunden haben. Viele Lager sind früh ausgebucht – Anmeldeschluss beim Veranstalter prüfen.", "Für Lager mit Übernachtung lohnt sich auch ein Blick auf Pfadi, Jungwacht Blauring und J+S-Lager der Vereine in deiner Gemeinde."],
       events: "Lager und Camps mit Datum", attractions: "", empty: "Im Moment stehen keine Lager an. Die meisten Sommerlager werden ab Februar ausgeschrieben.", extra: "Eigene Angebote (frilingue)" },
-    fr: { nav: "Camps", title: "Camps de vacances pour enfants en Suisse", h1: "Camps de vacances",
+    fr: { nav: "Vacances & camps", title: "Camps de vacances, camps de jour et camps en famille en Suisse", h1: "Camps de vacances",
       desc: "Camps d'été, camps sportifs, camps linguistiques, et camps de jour pour enfants et ados en Suisse – dates et inscription.",
       intro: ["Camps, camps de jour et camps linguistiques : voici les offres de vacances avec date trouvées chez les organisateurs. Beaucoup de camps sont vite complets – vérifie le délai d'inscription.", "Pour les camps avec nuitées, regarde aussi les scouts et les camps J+S des sociétés de ta commune."],
       events: "Camps avec dates", attractions: "", empty: "Aucun camp pour le moment. La plupart des camps d'été sont publiés dès février.", extra: "Nos propres offres (frilingue)" },
-    it: { nav: "Campi vacanze", title: "Campi vacanze per bambini in Svizzera", h1: "Campi vacanze",
+    it: { nav: "Vacanze e campi", title: "Campi vacanze, campi diurni e campi per famiglie in Svizzera", h1: "Campi vacanze",
       desc: "Campi estivi, campi sportivi, campi linguistici, e campi diurni per bambini e ragazzi in Svizzera – date e iscrizione.",
       intro: ["Campi, campi diurni e campi linguistici: ecco le offerte con data trovate presso gli organizzatori. Molti campi si riempiono presto – controlla il termine d'iscrizione.", "Per i campi con pernottamento vale la pena guardare anche gli scout e i campi G+S delle società del tuo comune."],
       events: "Campi con date", attractions: "", empty: "Al momento nessun campo. La maggior parte dei campi estivi viene pubblicata da febbraio.", extra: "Le nostre offerte (frilingue)" },
-    en: { nav: "Holiday camps", title: "Holiday camps for kids in Switzerland", h1: "Holiday camps",
+    en: { nav: "Holidays & camps", title: "Holiday camps, day camps & family camps in Switzerland", h1: "Holiday camps",
       desc: "Summer camps, sports camps, language camps, and day camps for children and teens in Switzerland – dates and registration.",
       intro: ["Camps, day camps and language camps: these are the holiday offers with dates we found at organisers. Many camps fill up early – check the registration deadline.", "For overnight camps, also look at the scouts and the J+S camps run by clubs in your municipality."],
       events: "Camps with dates", attractions: "", empty: "No camps right now. Most summer camps are announced from February.", extra: "Our own offers (frilingue)" },

@@ -8,9 +8,10 @@ import { LANGS } from "../lib/types";
 import { t, hasLang, cantonName, ALL_CANTONS } from "../lib/i18n";
 import { loadData } from "../lib/data";
 import { loadAttractions, attractionHasLang, attractionPath } from "../lib/attractions";
-import { SPT, SPECIALS, BT, OWN_CAMPS, specialPath, isCamp, isTeenEvent, isTeenAttraction, hasBirthday, type SpecialKey } from "../lib/special";
+import { SPT, SPECIALS, BT, OWN_CAMPS, specialPath, isCamp, campTypes, CAMP_TYPES, CAMP_TYPE_NAME, ALL_LABEL, FAMILY_HOLIDAYS, isTeenEvent, isTeenAttraction, hasBirthday, type SpecialKey } from "../lib/special";
 import { loadOsm, TEEN_KINDS, OSM_CREDIT, osmKindName, osmMapUrl, type OsmPlace } from "../lib/outdoor";
 import { THT, themePath } from "../lib/themes";
+import { STAY_REGIONS, stayRegionPath } from "../lib/stays";
 import { OUT_T, outPath } from "../lib/outdoor";
 interface Props { lang: Lang; page: SpecialKey }
 const { lang, page } = Astro.props;
@@ -30,6 +31,11 @@ const byCanton = [...groups.entries()].sort((a, b) => cantonName(lang, a[0]).loc
 // Ferienlager: eigene Angebote zählen nicht für die Indexierung – die Seite soll nicht nur aus unseren Lagern bestehen
 const total = (page === "camps" ? events.filter((e) => !e.own_offer).length : events.length) + attractions.length + teenSpots.length;
 events.sort((a, b) => Number(a.own_offer) - Number(b.own_offer));
+// Ferien: Filter nach Art (Lager, Day Camp, Family Camp, Sprachcamp, Sportcamp); Chips nur mit Einträgen
+const shown = events.slice(0, 80);
+const types = new Map(shown.map((e) => [e.id, page === "camps" ? campTypes(e, lang) : []]));
+const typeCounts = CAMP_TYPES.map((k) => ({ k, n: shown.filter((e) => types.get(e.id)!.includes(k)).length })).filter((x) => x.n > 0);
+const familyRegions = STAY_REGIONS.filter((r) => r.house.forFamilies);
 const alternates = Object.fromEntries(LANGS.map((l) => [l, specialPath(l, page)]));
 const jsonLd = { "@context": "https://schema.org", "@type": "CollectionPage", name: T.h1, description: T.desc, url: new URL(specialPath(lang, page), Astro.site).href };
 const prog = (a: (typeof attractions)[number]) => (lang === "fr" || lang === "it" ? a.birthday_info?.program_fr : a.birthday_info?.program_de);
@@ -53,7 +59,17 @@ const showProg = lang === "de" || lang === "fr";
         <ul>{OWN_CAMPS[lang].map((o) => <li><a href={o.url} target="_blank" rel="noopener"><b>{o.name}</b></a> – {o.text}</li>)}</ul>
       </section>)}
     {total === 0 && <p class="empty">{T.empty}</p>}
-    {events.length > 0 && <section><h2>{T.events}</h2><div class="grid">{events.slice(0, 60).map((e) => <EventCard lang={lang} e={e} categories={categories} />)}</div></section>}
+    {events.length > 0 && <section><h2>{T.events}</h2>
+      {page === "camps" && typeCounts.length > 1 && (
+        <div class="ctypes" role="group">
+          <button type="button" class="ct on" data-ct="" aria-pressed="true">{ALL_LABEL[lang]} <span>{shown.length}</span></button>
+          {typeCounts.map((x) => <button type="button" class="ct" data-ct={x.k} aria-pressed="false">{CAMP_TYPE_NAME[x.k][lang]} <span>{x.n}</span></button>)}
+        </div>)}
+      <div class="grid">{shown.map((e) => <div class="cell" data-ct={types.get(e.id)!.join(" ")}><EventCard lang={lang} e={e} categories={categories} /></div>)}</div></section>}
+    {page === "camps" && (
+      <section><h2>{FAMILY_HOLIDAYS[lang]}</h2>
+        <nav class="others">{familyRegions.map((r) => <a href={stayRegionPath(lang, r)}>{r.name[lang]}</a>)}</nav>
+      </section>)}
     {page === "birthday" && byCanton.length > 0 && (
       <section><h2>{T.attractions}</h2>
         {byCanton.map(([c, list]) => (
@@ -79,6 +95,14 @@ const showProg = lang === "de" || lang === "fr";
         <p class="credit">{OSM_CREDIT[lang]} <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">openstreetmap.org/copyright</a></p>
       </section>)}
   </div>
+  <script>
+    // Filter Ferienangebote: Chips blenden Karten aus, ohne die Seite neu zu laden
+    document.querySelectorAll<HTMLButtonElement>(".ct").forEach((b) => b.addEventListener("click", () => {
+      const k = b.dataset.ct ?? "";
+      document.querySelectorAll<HTMLButtonElement>(".ct").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); });
+      document.querySelectorAll<HTMLElement>(".cell").forEach((c) => { c.hidden = !!k && !(c.dataset.ct ?? "").split(" ").includes(k); });
+    }));
+  </script>
   <style>
     .sp { display: grid; gap: 28px; padding-block: 24px 8px; min-width: 0; }
     .shead { display: grid; gap: 10px; max-width: 70ch; }
@@ -105,6 +129,13 @@ const showProg = lang === "de" || lang === "fr";
     details ul { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: .92rem; }
     .k { font-weight: 700; }
     .credit { font-size: .82rem; color: var(--muted); }
+    .ctypes { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; min-width: 0; }
+    .ct { flex: none; border: 0; cursor: pointer; padding: 8px 14px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow); font: inherit; font-weight: 700; font-size: .9rem; color: inherit; }
+    .ct span { color: var(--muted); font-weight: 600; margin-left: 4px; }
+    .ct.on { background: var(--ink); color: var(--paper); }
+    .ct.on span { color: inherit; opacity: .75; }
+    .cell { display: grid; min-width: 0; }
+    .cell[hidden] { display: none; }
     .empty { padding: 18px; background: var(--card); border-radius: 16px; }
   </style>
 </Base>

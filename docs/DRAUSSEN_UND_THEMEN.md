@@ -35,6 +35,8 @@ Philipp: „Mach alle 1 bis 5“. Fünf neue Bereiche, alle aus vorhandenen oder
   - Termine mit Kategorie Sprachcamp oder Ferienpass oder mit einem eindeutigen Lager-Wort (`isCamp` in src/lib/special.ts)
   - die eigenen Angebote Jugendsprachferien und Family Hostel, **ausdrücklich als Angebot von frilingue gekennzeichnet**
 - Mehr Lager kommen über neue Quellen in `kinderagenda.sources`.
+- **Ein Bereich «Ferien & Camps» statt vieler Seiten:** Day Camps, Family Camps, Sprachcamps, Sportcamps und Lager mit Übernachtung sind Filter auf `/ferienlager` (`campTypes` in src/lib/special.ts, nur nach Titel, damit jede Sprache gleich einordnet). Darunter Links zu den Familienferien-Regionen.
+  - Neue Ferienangebote kommen als Filter dazu, nicht als neue Seite (Philipp, 11.12.2026: lieber drei klare Bereiche – Heute/Wochenende, Ferien, Anlässe – als eine lange Liste).
 
 ## 5: Mit Teenagern
 

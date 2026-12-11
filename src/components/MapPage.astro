@@ -8,7 +8,7 @@ import { t, hasLang, eventPath } from "../lib/i18n";
 import { loadData } from "../lib/data";
 import { loadHikes, hikeHasLang, hikePath, formatKm, formatDuration, hikesPath } from "../lib/hikes";
 import { loadAttractions, attractionHasLang, attractionPath, kindName, commonsThumb, attractionsPath } from "../lib/attractions";
-import { MT, mapPath } from "../lib/map";
+import { MT, mapPath, MAP_CATS, ALL_CATS, catsOfKind, catsOfThemes } from "../lib/map";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const T = MT[lang], G = t[lang];
@@ -25,12 +25,14 @@ const day = (iso: string) => new Date(iso).toLocaleDateString(LOCALE, { weekday:
 const points = [
   ...attractions.map((a) => ({ t: "a", la: r4(a.lat!), lo: r4(a.lon!), n: a.name, u: attractionPath(lang, a),
     s: `${kindName(lang, a.kind)} · ${a.locality}`, a0: a.age_min, a1: a.age_max, r: a.rain_ok ? 1 : 0,
-    i: a.image_url ? commonsThumb(a.image_url, 330) : null })),
+    i: a.image_url ? commonsThumb(a.image_url, 330) : null, c: catsOfKind(a.kind) })),
   ...hikes.map((h) => ({ t: "h", la: r4(h.lat!), lo: r4(h.lon!), n: h.name, u: hikePath(lang, h),
-    s: [h.locality, formatKm(lang, h.distance_km), formatDuration(lang, h.duration_min)].filter(Boolean).join(" · "), a0: h.min_age, a1: null, r: 0, i: null })),
+    s: [h.locality, formatKm(lang, h.distance_km), formatDuration(lang, h.duration_min)].filter(Boolean).join(" · "), a0: h.min_age, a1: null, r: 0, i: null, c: [] as string[] })),
   ...soon.map((e) => ({ t: "e", la: r4(e.lat!), lo: r4(e.lon!), n: e.title, u: eventPath(lang, e),
-    s: `${day(e.starts_at)} · ${e.locality ?? ""}`, a0: e.age_min, a1: e.age_max, r: 0, i: null })),
+    s: `${day(e.starts_at)} · ${e.locality ?? ""}`, a0: e.age_min, a1: e.age_max, r: 0, i: null, c: catsOfThemes(e.categories ?? []) })),
 ];
+const LI = { de: 0, fr: 1, it: 2, en: 3 }[lang];
+const cats = MAP_CATS.map((c) => ({ k: c.k, n: c.name[LI], icon: c.icon, count: points.filter((p) => p.c.includes(c.k)).length })).filter((c) => c.count > 0);
 const alternates = Object.fromEntries(LANGS.map((l) => [l, mapPath(l)]));
 const labels = { a: T.attractions, h: T.hikes, e: T.events, open: T.open, more: T.more(0).replace("0", "{n}"), shown: T.shown(0).replace("0", "{n}"), nearFail: T.nearFail };
 ---
@@ -41,6 +43,10 @@ const labels = { a: T.attractions, h: T.hikes, e: T.events, open: T.open, more: 
       <p class="lead">{T.lead}</p>
     </header>
     <form class="filters" id="mfilters" onsubmit="return false">
+      <div class="cats" role="radiogroup">
+        <label class="cat"><input type="radio" name="c" value="" checked /><span>{ALL_CATS[lang]}</span></label>
+        {cats.map((c) => <label class="cat"><input type="radio" name="c" value={c.k} /><span>{c.icon} {c.n} <small>{c.count}</small></span></label>)}
+      </div>
       <label class="chip a"><input type="checkbox" name="t" value="a" checked /> <i></i>{T.attractions}</label>
       <label class="chip h"><input type="checkbox" name="t" value="h" checked /> <i></i>{T.hikes}</label>
       <label class="chip e"><input type="checkbox" name="t" value="e" checked /> <i></i>{T.events}</label>
@@ -58,7 +64,7 @@ const labels = { a: T.attractions, h: T.hikes, e: T.events, open: T.open, more: 
   <script>
     import L from "leaflet";
     import "leaflet/dist/leaflet.css";
-    type P = { t: "a" | "h" | "e"; la: number; lo: number; n: string; u: string; s: string; a0: number | null; a1: number | null; r: number; i: string | null };
+    type P = { c: string[]; t: "a" | "h" | "e"; la: number; lo: number; n: string; u: string; s: string; a0: number | null; a1: number | null; r: number; i: string | null };
     const { points, labels } = JSON.parse(document.getElementById("mdata")!.textContent!) as { points: P[]; labels: Record<string, string> };
     const COLOR = { a: "#e4572e", h: "#2e8b57", e: "#2f6fde" } as const;
     const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
@@ -75,8 +81,8 @@ const labels = { a: T.attractions, h: T.hikes, e: T.events, open: T.open, more: 
     function draw() {
       const fd = new FormData(form);
       const types = new Set(fd.getAll("t") as string[]);
-      const age = Number(fd.get("age") || 0), rain = fd.get("rain") === "1";
-      const shown = points.filter((p) => types.has(p.t)
+      const age = Number(fd.get("age") || 0), rain = fd.get("rain") === "1", cat = String(fd.get("c") || "");
+      const shown = points.filter((p) => types.has(p.t) && (!cat || p.c.includes(cat))
         && (!age || ((p.a0 == null || p.a0 <= age) && (p.a1 == null || p.a1 >= age)))
         && (!rain || (p.t === "a" && p.r === 1)));
       // gleiche Koordinaten (z. B. mehrere Termine im selben Ort) zu einem Punkt zusammenfassen
@@ -116,10 +122,18 @@ const labels = { a: T.attractions, h: T.hikes, e: T.events, open: T.open, more: 
     .mp-more { margin: 4px 0 0; font-size: .85rem; color: #666; }
   </style>
   <style>
-    .mappage { display: grid; gap: 14px; padding-block: 20px 28px; }
+    .mappage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding-block: 20px 28px; }
     .mhead h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); }
     .lead { color: var(--muted); margin-top: 6px; }
     .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .cats { display: flex; gap: 6px; flex: 1 1 100%; width: 100%; min-width: 0; max-width: 100%; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: thin; }
+    .cat { flex: none; cursor: pointer; position: relative; }
+    .cat input { position: absolute; opacity: 0; pointer-events: none; }
+    .cat span { display: inline-flex; align-items: center; gap: 5px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); font: 600 .88rem/1 var(--font-body); white-space: nowrap; }
+    .cat span small { color: var(--muted); font-weight: 500; }
+    .cat input:checked + span { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+    .cat input:checked + span small { color: inherit; opacity: .75; }
+    .cat input:focus-visible + span { outline: 2px solid var(--accent, #0b7a68); outline-offset: 2px; }
     .chip { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow); font: 600 .9rem/1 var(--font-body); cursor: pointer; }
     .chip i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
     .chip.a i { background: #e4572e; } .chip.h i { background: #2e8b57; } .chip.e i { background: #2f6fde; }

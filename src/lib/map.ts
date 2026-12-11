@@ -47,3 +47,23 @@ export const MT = {
     lists: "As a list",
   },
 } as const;
+
+// Kategorien auf der Karte (11.12.2026): Ausflugsziele nach Art, Termine nach Thema. Wanderungen haben eigene Auswahl.
+export type MapCat = "museum" | "theater" | "markt" | "tiere" | "baden" | "indoor" | "natur" | "technik" | "basteln" | "sport" | "musik" | "erlebnis";
+export const MAP_CATS: { k: MapCat; kinds: string[]; themes: string[]; name: [string, string, string, string]; icon: string }[] = [
+  { k: "museum", kinds: ["museum", "castle"], themes: ["museum"], name: ["Museen & Schlösser", "Musées & châteaux", "Musei e castelli", "Museums & castles"], icon: "🏛" },
+  { k: "theater", kinds: [], themes: ["theater"], name: ["Theater", "Théâtre", "Teatro", "Theatre"], icon: "🎭" },
+  { k: "markt", kinds: [], themes: ["markt"], name: ["Märkte & Flohmärkte", "Marchés & puces", "Mercati e pulci", "Markets & flea markets"], icon: "🛍" },
+  { k: "tiere", kinds: ["zoo", "farm"], themes: ["natur"], name: ["Zoo & Tiere", "Zoo & animaux", "Zoo e animali", "Zoo & animals"], icon: "🦒" },
+  { k: "baden", kinds: ["bath"], themes: [], name: ["Baden", "Baignade", "Bagni", "Swimming"], icon: "🏊" },
+  { k: "indoor", kinds: ["indoor"], themes: [], name: ["Indoor-Spielen", "Jeux en salle", "Giochi al coperto", "Indoor play"], icon: "🤸" },
+  { k: "natur", kinds: ["nature"], themes: [], name: ["Natur", "Nature", "Natura", "Nature"], icon: "🌲" },
+  { k: "technik", kinds: ["science"], themes: ["technik"], name: ["Wissen & Technik", "Sciences", "Scienza", "Science"], icon: "🔬" },
+  { k: "basteln", kinds: [], themes: ["workshop", "kochen"], name: ["Basteln & Kochen", "Bricolage & cuisine", "Bricolage e cucina", "Crafts & cooking"], icon: "✂" },
+  { k: "sport", kinds: [], themes: ["sport"], name: ["Sport", "Sport", "Sport", "Sport"], icon: "⚽" },
+  { k: "musik", kinds: [], themes: ["musik"], name: ["Musik & Tanz", "Musique & danse", "Musica e danza", "Music & dance"], icon: "🎵" },
+  { k: "erlebnis", kinds: ["experience"], themes: ["ausflug"], name: ["Erlebnis", "Expériences", "Esperienze", "Experiences"], icon: "✨" },
+];
+export const ALL_CATS: Record<Lang, string> = { de: "Alle", fr: "Tout", it: "Tutto", en: "All" };
+export const catsOfKind = (kind: string) => MAP_CATS.filter((c) => c.kinds.includes(kind)).map((c) => c.k);
+export const catsOfThemes = (themes: string[]) => MAP_CATS.filter((c) => c.themes.some((t) => themes.includes(t))).map((c) => c.k);

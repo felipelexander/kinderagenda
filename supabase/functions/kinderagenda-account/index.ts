@@ -117,12 +117,12 @@ const label = (a: any, lang: Lang) => a.display_name || ({ de: "Familie", fr: "F
 // ---------- Moderation ----------
 const URL_RE = /(https?:\/\/|www\.)\S+/i;
 const CONTACT_RE = /[^\s@]+@[^\s@]+\.[a-z]{2,}|(\+41|0041|\b0)\s?\d{2}[\s.]?\d{3}[\s.]?\d{2}[\s.]?\d{2}/i;
-const MOD_SYSTEM = `You moderate a Swiss community platform where parents exchange with other parents (FamilyMap: family outings, a swap market for children's things, family meetups, theme/region groups). Texts are German, French, Italian or English.
+const MOD_SYSTEM = `You moderate a Swiss community platform where parents exchange with other parents (FamilyMap: family outings, a swap market for children's things, family meetups, theme/region groups, parents' stories about their own outings, online talk circles between parents on parenting topics). Texts are German, French, Italian or English.
 Decide for one text:
 - "allow": normal parent exchange, also short, informal or critical but polite.
 - "block": spam, scams or phishing, commercial advertising by businesses (private selling of used children's items IS allowed in the market), insults, harassment, hate, discrimination, violence, sexual content, anything sexualising minors, drugs/weapons/alcohol/tobacco sales, offering childcare or contact with other people's children by strangers, asking for photos of children, identifying details of a child (full name together with school, address or photos), medical claims that endanger children.
 - "review": unclear cases a human should look at, e.g. external links, possibly commercial, adults wanting to meet children, contact details in a public post.
-Be lenient with ordinary parent talk. reason: one short sentence in the language of the text, addressed to the author, only for block/review.`;
+Parenting worries (e.g. a difficult teenager, sleep, school stress) are welcome topics: allow them, do not block. Be lenient with ordinary parent talk. reason: one short sentence in the language of the text, addressed to the author, only for block/review.`;
 const MOD_SCHEMA = { type: "object", additionalProperties: false, required: ["decision", "reason", "categories"],
   properties: { decision: { type: "string", enum: ["allow", "review", "block"] }, reason: { type: "string" }, categories: { type: "array", items: { type: "string" } } } };
 
@@ -141,7 +141,7 @@ async function moderate(sb: any, where: "post" | "message", textIn: string): Pro
     return { decision: "review", reason: "", categories: [e instanceof BudgetExceeded ? "budget" : "error"], by: "error" };
   }
 }
-async function askHuman(sb: any, table: "posts" | "messages", id: string, what: string, body: string, why: string) {
+async function askHuman(sb: any, table: "posts" | "messages" | "stories", id: string, what: string, body: string, why: string) {
   const link = async (d: string) => `${FN_URL()}?mod=${table}:${id}&decision=${d}&sig=${await sign(sb, `mod:${table}:${id}:${d}`)}`;
   await notifyCentral({
     type: "info", title: `FamilyMap: ${what} prüfen`, message: `${what}: «${body.slice(0, 300)}»${why ? ` – KI: ${why}` : ""}. Freigabe per Link in der Mail.`,
@@ -311,7 +311,7 @@ async function setGoing(sb: any, a: any, b: any) {
 
 async function createPost(sb: any, a: any, b: any, f: Record<string, boolean>) {
   const kind = String(b.kind);
-  if (!(kind === "market" && f.market) && !(kind === "family_event" && f.family_events) && !(kind === "group" && f.groups)) return fail("disabled", 403);
+  if (!(kind === "market" && f.market) && !(kind === "family_event" && f.family_events) && !(kind === "group" && f.groups) && !(kind === "talk" && f.talks)) return fail("disabled", 403);
   if (await rateCount(sb, "posts", "account_id", a.id, 864e5) >= 5) return fail("rate_limit", 429);
   const title = str(b.title, 100), body = str(b.body, 1500);
   if (title.length < 3 || body.length < 10) return fail("text", 422);
@@ -322,7 +322,7 @@ async function createPost(sb: any, a: any, b: any, f: Record<string, boolean>) {
     const { data: m } = await sb.from("group_members").select("group_id").eq("group_id", g.id).eq("account_id", a.id).maybeSingle();
     if (!m) return fail("not_member", 403);
     row.group_id = g.id;
-  } else if (!row.canton) return fail("canton", 422);
+  } else if (!row.canton && kind !== "talk") return fail("canton", 422);
   if (kind === "market") {
     row.market_type = ["give", "swap", "sell", "wanted"].includes(b.market_type) ? b.market_type : null;
     if (!row.market_type) return fail("market_type", 422);
@@ -339,21 +339,31 @@ async function createPost(sb: any, a: any, b: any, f: Record<string, boolean>) {
     if (!row.place) return fail("place", 422);
     row.expires_at = new Date(+s + 864e5).toISOString();
   }
+  if (kind === "talk") {
+    // Online-Gesprächsrunde: frühestens in 1 Stunde, Raum bei Jitsi mit zufälligem Namen (nicht erratbar)
+    const s = new Date(String(b.starts_at ?? ""));
+    if (isNaN(+s) || +s < Date.now() + 3600e3 || +s > Date.now() + 180 * 864e5) return fail("starts_at", 422);
+    row.starts_at = s.toISOString();
+    row.room_url = `https://meet.jit.si/FamilyMap-${hex(12)}`;
+    row.max_participants = 12;
+    row.expires_at = new Date(+s + 3 * 3600e3).toISOString();
+  }
   const mod = await moderate(sb, "post", `${title}\n\n${body}${row.place ? `\n\nOrt: ${row.place}` : ""}`);
   row.status = mod.decision === "allow" ? "published" : mod.decision === "block" ? "rejected" : "review";
   row.moderation = { ...mod, at: new Date().toISOString() };
   const { error } = await sb.from("posts").insert(row);
   if (error) { console.error(error); return fail("server", 500); }
-  if (row.status === "review") await askHuman(sb, "posts", row.id as string, { market: "Tauschbörse", family_event: "Familien-Treffen", group: "Gruppenbeitrag" }[kind]!, `${title}\n${body}`, mod.reason);
+  if (row.status === "review") await askHuman(sb, "posts", row.id as string, { market: "Tauschbörse", family_event: "Familien-Treffen", group: "Gruppenbeitrag", talk: "Gesprächsrunde" }[kind]!, `${title}\n${body}`, mod.reason);
   return json({ ok: true, status: row.status, reason: mod.decision === "block" ? mod.reason : null });
 }
 
 async function listPosts(sb: any, a: any, b: any, f: Record<string, boolean>) {
   const kind = String(b.kind);
-  if (!(kind === "market" && f.market) && !(kind === "family_event" && f.family_events) && !(kind === "group" && f.groups)) return fail("disabled", 403);
+  if (!(kind === "market" && f.market) && !(kind === "family_event" && f.family_events) && !(kind === "group" && f.groups) && !(kind === "talk" && f.talks)) return fail("disabled", 403);
   const now = new Date().toISOString();
-  let q = sb.from("posts").select("id,account_id,kind,title,body,canton,market_type,price_chf,starts_at,place,created_at,status")
-    .eq("kind", kind).or(`expires_at.is.null,expires_at.gt.${now}`).order(kind === "family_event" ? "starts_at" : "created_at", { ascending: kind === "family_event" }).limit(100);
+  const timed = kind === "family_event" || kind === "talk";
+  let q = sb.from("posts").select("id,account_id,kind,title,body,canton,market_type,price_chf,starts_at,place,created_at,status,room_url,max_participants")
+    .eq("kind", kind).or(`expires_at.is.null,expires_at.gt.${now}`).order(timed ? "starts_at" : "created_at", { ascending: timed }).limit(100);
   if (b.mine) q = q.eq("account_id", a.id).neq("status", "removed");
   else q = q.eq("status", "published");
   if (kind === "group") {
@@ -368,7 +378,21 @@ async function listPosts(sb: any, a: any, b: any, f: Record<string, boolean>) {
   const { data: authors } = ids.length ? await sb.from("accounts").select("id,display_name,cantons").in("id", ids) : { data: [] };
   const by = new Map((authors ?? []).map((x: any) => [x.id, x]));
   const lang = asLang(b.lang);
-  return json({ ok: true, posts: (data ?? []).map(({ account_id, ...p }: any) => ({ ...p, author: label(by.get(account_id) ?? {}, lang), mine: account_id === a.id })) });
+  // Gesprächsrunden: Teilnehmerzahl; den Raum-Link nur für Angemeldete der Runde, ab 15 Min. vor Beginn
+  const talkIds = kind === "talk" ? (data ?? []).map((p: any) => p.id) : [];
+  const { data: parts } = talkIds.length ? await sb.from("talk_participants").select("post_id,account_id").in("post_id", talkIds) : { data: [] };
+  return json({ ok: true, posts: (data ?? []).map(({ account_id, room_url, max_participants, ...p }: any) => {
+    const out: Record<string, unknown> = { ...p, author: label(by.get(account_id) ?? {}, lang), mine: account_id === a.id };
+    if (kind === "talk") {
+      const ps = (parts ?? []).filter((x: any) => x.post_id === p.id);
+      const joined = account_id === a.id || ps.some((x: any) => x.account_id === a.id);
+      out.participants = ps.length + 1;
+      out.max_participants = max_participants;
+      out.joined = joined;
+      out.room_url = joined && Date.now() >= new Date(p.starts_at).getTime() - 15 * 60e3 ? room_url : null;
+    }
+    return out;
+  }) });
 }
 
 async function removePost(sb: any, a: any, b: any) {
@@ -494,11 +518,86 @@ async function ical(sb: any, token: string) {
 }
 
 // ---------- Admin: Freigaben und Schalter per signiertem Link ----------
+async function joinTalk(sb: any, a: any, b: any) {
+  const { data: p } = await sb.from("posts").select("id,account_id,starts_at,max_participants,status").eq("id", String(b.id ?? "")).eq("kind", "talk").maybeSingle();
+  if (!p || p.status !== "published") return fail("post", 404);
+  if (b.on === false) { await sb.from("talk_participants").delete().eq("post_id", p.id).eq("account_id", a.id); return json({ ok: true }); }
+  if (p.account_id === a.id) return json({ ok: true });
+  const { count } = await sb.from("talk_participants").select("*", { count: "exact", head: true }).eq("post_id", p.id);
+  if ((count ?? 0) + 1 >= (p.max_participants ?? 12)) return fail("full", 409);
+  await sb.from("talk_participants").upsert({ post_id: p.id, account_id: a.id }, { onConflict: "post_id,account_id", ignoreDuplicates: true });
+  return json({ ok: true });
+}
+
+// ---------- Eltern-Berichte ----------
+const slugify = (t: string) => t.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").normalize("NFKD")
+  .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
+async function createStory(sb: any, a: any, b: any) {
+  if (await rateCount(sb, "stories", "account_id", a.id, 7 * 864e5) >= 3) return fail("rate_limit", 429);
+  const title = str(b.title, 120), body = str(b.body, 12000);
+  if (title.length < 8) return fail("title", 422);
+  if (body.split(/\s+/).filter(Boolean).length < 250) return fail("too_short", 422);
+  const lang = asLang(b.lang);
+  let attraction_id = null, hike_id = null, canton = CANTONS.includes(b.canton) ? b.canton : null;
+  if (b.item_kind && b.item_slug) {
+    const t = b.item_kind === "hike" ? "hikes" : "attractions";
+    const { data: it } = await sb.from(t).select("id,canton").eq("slug", String(b.item_slug)).eq("status", "published").maybeSingle();
+    if (it) { if (t === "hikes") hike_id = it.id; else attraction_id = it.id; canton = canton ?? it.canton; }
+  }
+  const mod = await moderate(sb, "post", `${title}\n\n${body}`);
+  const id = uuid();
+  const status = mod.decision === "block" ? "rejected" : "review"; // Berichte nie automatisch veröffentlichen
+  const { error } = await sb.from("stories").insert({ id, slug: `${slugify(title) || "bericht"}-${hex(3)}`, account_id: a.id, lang, title, body, canton,
+    attraction_id, hike_id, author_label: label(a, lang), status, moderation: { ...mod, at: new Date().toISOString() } });
+  if (error) { console.error(error); return fail("server", 500); }
+  if (status === "review") {
+    const year = new Date().getFullYear();
+    const { count } = await sb.from("stories").select("*", { count: "exact", head: true }).eq("account_id", a.id).neq("reward_status", "none").gte("published_at", `${year}-01-01`);
+    const words = body.split(/\s+/).filter(Boolean).length;
+    await askHuman(sb, "stories", id, `Eltern-Bericht (${words} Wörter${count ? "" : ", erster dieses Jahr → Gutschein fällig"})`, `${title}\n\n${body}`,
+      `KI: ${mod.decision}${mod.reason ? ` – ${mod.reason}` : ""}`);
+  }
+  return json({ ok: true, status, reason: status === "rejected" ? mod.reason : null });
+}
+async function myStories(sb: any, a: any) {
+  const { data } = await sb.from("stories").select("id,slug,lang,title,status,reward_status,created_at,published_at").eq("account_id", a.id).neq("status", "removed").order("created_at", { ascending: false });
+  return json({ ok: true, stories: data ?? [] });
+}
+async function approveStory(sb: any, id: string) {
+  const { data: st } = await sb.from("stories").select("id,account_id,lang,slug,title").eq("id", id).eq("status", "review").maybeSingle();
+  if (!st) return text("Schon entschieden.");
+  const { data: a } = await sb.from("accounts").select("display_name,cantons,email,lang").eq("id", st.account_id).maybeSingle();
+  const year = new Date().getFullYear();
+  const { count } = await sb.from("stories").select("*", { count: "exact", head: true }).eq("account_id", st.account_id).neq("reward_status", "none").gte("published_at", `${year}-01-01`);
+  const reward = (count ?? 0) === 0 ? "due" : "none";
+  const { data: upd } = await sb.from("stories").update({ status: "published", published_at: new Date().toISOString(), reward_status: reward, author_label: label(a ?? {}, asLang(st.lang)) })
+    .eq("id", id).eq("status", "review").select("id");
+  if (!upd?.length) return text("Schon entschieden.");
+  if (a) {
+    const L = asLang(a.lang);
+    const S = { de: ["Dein Bericht ist freigegeben", "Danke! Dein Bericht erscheint mit dem nächsten Update der Website (spätestens morgen früh).", "Als Dankeschön bekommst du einen Gutschein von 30 % für das Family Hostel – wir schicken ihn dir in den nächsten Tagen."],
+      fr: ["Ton récit est validé", "Merci ! Ton récit paraît avec la prochaine mise à jour du site (au plus tard demain matin).", "En remerciement, tu reçois un bon de 30 % pour le Family Hostel – nous te l'envoyons dans les prochains jours."],
+      it: ["Il tuo racconto è stato approvato", "Grazie! Il tuo racconto appare con il prossimo aggiornamento del sito (al più tardi domattina).", "Per ringraziarti ricevi un buono del 30 % per il Family Hostel – te lo inviamo nei prossimi giorni."],
+      en: ["Your story has been approved", "Thank you! Your story goes live with the next site update (by tomorrow morning at the latest).", "As a thank-you you'll get a 30 % voucher for the Family Hostel – we'll send it in the next few days."] }[L];
+    try { await mail(a.email, S[0], `<p>${S[1]}</p><p><b>${esc(st.title)}</b></p>${reward === "due" ? `<p>${S[2]}</p>` : ""}`); } catch (e) { console.error("story mail", e); }
+  }
+  if (reward === "due") await notifyCentral({ type: "info", title: "FamilyMap: Gutschein fällig (Eltern-Bericht)",
+    message: `Bericht «${st.title}» freigegeben. Gutschein 30 % Family Hostel an das Konto ${st.account_id} schicken (von Hand, bis das Rabattprogramm im Hub bestätigt ist), danach stories.reward_status = 'sent'.`,
+    metadata: { project: "familymap", story_id: id, account_id: st.account_id },
+    html: `<p>Bericht <b>${esc(st.title)}</b> freigegeben.</p><p>Gutschein 30 % Family Hostel fällig – E-Mail: ${esc(a?.email ?? "–")}.</p><p>Danach: <code>update kinderagenda.stories set reward_status = 'sent' where id = '${id}'</code></p>` });
+  return text("Bericht freigegeben. Er erscheint beim nächsten Neubau der Website.");
+}
+
 async function decide(sb: any, url: URL) {
   const [table, id] = String(url.searchParams.get("mod")).split(":");
   const d = url.searchParams.get("decision");
-  if (!["posts", "messages"].includes(table) || !/^[0-9a-f-]{36}$/.test(id ?? "") || !["approve", "reject"].includes(d ?? "")) return text("Ungültiger Link.", 400);
+  if (!["posts", "messages", "stories"].includes(table) || !/^[0-9a-f-]{36}$/.test(id ?? "") || !["approve", "reject"].includes(d ?? "")) return text("Ungültiger Link.", 400);
   if (url.searchParams.get("sig") !== await sign(sb, `mod:${table}:${id}:${d}`)) return text("Ungültiger Link.", 403);
+  if (table === "stories") {
+    if (d === "approve") return await approveStory(sb, id);
+    const { data } = await sb.from("stories").update({ status: "rejected" }).eq("id", id).eq("status", "review").select("id");
+    return text(data?.length ? "Abgelehnt." : "Schon entschieden.");
+  }
   const status = table === "posts" ? (d === "approve" ? "published" : "rejected") : (d === "approve" ? "sent" : "rejected");
   const { data } = await sb.from(table).update({ status }).eq("id", id).eq("status", "review").select(table === "messages" ? "to_account,body" : "id");
   if (!data?.length) return text("Schon entschieden.");
@@ -659,6 +758,9 @@ Deno.serve(async (req) => {
       case "report": return await report(sb, a, b);
       case "send_message": return f.messages ? await sendMessage(sb, a, b) : fail("disabled", 403);
       case "list_messages": return f.messages ? await listMessages(sb, a, b) : fail("disabled", 403);
+      case "join_talk": return f.talks ? await joinTalk(sb, a, b) : fail("disabled", 403);
+      case "create_story": return f.stories ? await createStory(sb, a, b) : fail("disabled", 403);
+      case "my_stories": return f.stories ? await myStories(sb, a) : fail("disabled", 403);
       case "list_groups": return f.groups ? await listGroups(sb, a, b) : fail("disabled", 403);
       case "join_group": return f.groups ? await joinGroup(sb, a, b) : fail("disabled", 403);
     }

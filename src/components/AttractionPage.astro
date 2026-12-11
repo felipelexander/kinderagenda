@@ -1,4 +1,5 @@
 ---
+import { loadStories, storyPath, ST } from "../lib/stories";
 import FamilyActions from "./FamilyActions.astro";
 import Base from "../layouts/Base.astro";
 import AttractionCard from "./AttractionCard.astro";
@@ -48,6 +49,7 @@ const jsonLd = {
 };
 const faq = attractionFaq(a, lang);
 const ld = [jsonLd, faqLd(faq)].filter(Boolean);
+const myStories = (await loadStories()).filter((s) => s.attraction_id === a.id && s.lang === lang);
 ---
 <Base lang={lang} title={`${a.name} ${({ de: "mit Kindern", fr: "avec des enfants", it: "con bambini", en: "with kids" })[lang]} – ${G.siteName}`} description={(text ?? a.name).slice(0, 160)} alternates={alternates} jsonLd={ld}>
   <div class="wrap page">
@@ -82,6 +84,7 @@ const ld = [jsonLd, faqLd(faq)].filter(Boolean);
     </article>
     <Faq lang={lang} items={faq} />
     <ParentChecks lang={lang} kind="attraction" slug={a.slug} checks={myChecks} />
+    {myStories.length > 0 && <section class="rel"><h2>{ST[lang].from}</h2><ul>{myStories.map((s) => <li><a href={storyPath(s)}>{s.title}</a> <span class="muted">– {s.author_label}</span></li>)}</ul></section>}
     {linked.length > 0 && <section class="rel"><h2>{T.events}</h2><div class="grid">{linked.map((e) => <EventCard lang={lang} e={e} categories={categories} />)}</div></section>}
     {hikes.length > 0 && <section class="rel"><h2>{T.hikes}</h2><div class="grid">{hikes.map((h) => <HikeCard lang={lang} h={h} />)}</div></section>}
     <NearStay lang={lang} lat={a.lat} lon={a.lon} canton={a.canton} />

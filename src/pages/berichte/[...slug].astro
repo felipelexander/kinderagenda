@@ -1,0 +1,10 @@
+---
+import StoryPages from "../../components/StoryPages.astro";
+import { loadStories } from "../../lib/stories";
+export async function getStaticPaths() {
+  const stories = (await loadStories()).filter((s) => s.lang === "de");
+  if (!stories.length) return [];
+  return [{ params: { slug: undefined }, props: { stories } }, ...stories.map((s) => ({ params: { slug: s.slug }, props: { story: s, stories } }))];
+}
+---
+<StoryPages lang="de" story={Astro.props.story} stories={Astro.props.stories} />

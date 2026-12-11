@@ -6,7 +6,7 @@ import type { Lang } from "./types";
 export const ACCOUNT_ENDPOINT = `${import.meta.env.PUBLIC_SUPABASE_URL ?? "https://agabxkqmhuzkvorxopkw.supabase.co"}/functions/v1/kinderagenda-account`;
 export const ACCOUNT_PATH: Record<Lang, string> = { de: "/konto", fr: "/fr/compte", it: "/it/conto", en: "/en/account" };
 
-export type Flags = Partial<Record<"login" | "watchlist" | "reminders" | "weekly_mail" | "going" | "market" | "family_events" | "messages" | "groups", boolean>>;
+export type Flags = Partial<Record<"login" | "watchlist" | "reminders" | "weekly_mail" | "going" | "market" | "family_events" | "messages" | "groups" | "stories" | "talks", boolean>>;
 
 const KEY_TOKEN = "fm_session", KEY_FLAGS = "fm_flags";
 const get = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };

@@ -16,7 +16,14 @@ const S = {
     soon: "Bald gibt es hier ein Konto für Eltern: Ausflüge merken, Erinnerungen, Kalender-Abo und Austausch mit Familien aus deiner Region.",
     email: "Deine E-Mail-Adresse", sendCode: "Code schicken", codeSent: "Wir haben dir einen 6-stelligen Code geschickt. Er gilt 10 Minuten.", code: "Code", login: "Anmelden", other: "Andere Adresse",
     consent: "Mit dem Anmelden legst du ein Konto an. Wir speichern deine E-Mail-Adresse und was du selbst einträgst; Details in der", privacy: "Datenschutzerklärung",
-    tabs: { list: "Merkliste", market: "Tauschbörse", meet: "Treffen", groups: "Gruppen", messages: "Nachrichten", profile: "Profil" },
+    tabs: { list: "Merkliste", market: "Tauschbörse", meet: "Treffen", groups: "Gruppen", messages: "Nachrichten", profile: "Profil", stories: "Berichte", talks: "Gesprächsrunden" },
+    storyLead: "Erzähl anderen Familien von einem eigenen Ausflug: Wie war es mit euren Kindern, was hat geklappt, was nicht? Mindestens 250 Wörter. Wir lesen jeden Bericht, bevor er erscheint. Für deinen ersten freigegebenen Bericht im Jahr gibt es einen Gutschein von 30 % für das Family Hostel.",
+    storyRules: "Nur eigene Erlebnisse, keine Kindernamen, keine Werbung, keine KI-Texte.", storyTitle: "Titel", storyBody: "Dein Bericht", words: "Wörter", storyAbout: "Zu welchem Ausflug? (aus deiner Merkliste, optional)", none: "–",
+    storySend: "Zur Prüfung senden", storySent: "Danke! Wir lesen deinen Bericht und melden uns per Mail.", tooShort: "Bitte mindestens 250 Wörter.", myStories: "Deine Berichte",
+    st: { review: "in Prüfung", published: "veröffentlicht", rejected: "nicht veröffentlicht" }, voucher: "Gutschein folgt per Mail",
+    talkLead: "Eltern reden mit Eltern: Schlag ein Thema vor (z. B. „Mein Teenager ist grad crazy“), andere melden sich an. Der Video-Link erscheint 15 Minuten vor Beginn, nur für Angemeldete. Höchstens 12 Familien, keine Aufnahme.",
+    newTalk: "Gesprächsrunde vorschlagen", topic: "Thema", talkBody: "Worum soll es gehen?", joinTalk: "Ich bin dabei", leaveTalk: "Abmelden", full: "Ausgebucht", enter: "Zur Gesprächsrunde",
+    linkSoon: "Der Link erscheint 15 Minuten vor Beginn.", seats: "Familien", help: "Austausch unter Eltern ersetzt keine Beratung. Hilfe rund um die Uhr: Elternnotruf 0848 35 45 55 · für Kinder und Jugendliche 147 (Pro Juventute) · Notfall 144.",
     emptyList: "Noch nichts gemerkt. Auf jeder Event-, Ausflugs- und Wanderseite gibt es den Knopf „Merken“.",
     events: "Termine", places: "Ausflugsziele", hikes: "Wanderungen", remove: "Entfernen",
     ical: "Kalender-Abo", icalHint: "Diese Adresse in Google, Apple oder Outlook als Kalender abonnieren – gemerkte Termine erscheinen dann automatisch.", copy: "Kopieren", copied: "Kopiert",
@@ -38,7 +45,14 @@ const S = {
     soon: "Bientôt un compte pour les parents : garder des sorties, rappels, abonnement calendrier et échanges avec les familles de ta région.",
     email: "Ton adresse e-mail", sendCode: "Envoyer le code", codeSent: "Nous t'avons envoyé un code à 6 chiffres. Il est valable 10 minutes.", code: "Code", login: "Se connecter", other: "Autre adresse",
     consent: "En te connectant, tu crées un compte. Nous enregistrons ton e-mail et ce que tu saisis toi-même ; détails dans la", privacy: "déclaration de protection des données",
-    tabs: { list: "Ma liste", market: "Troc", meet: "Rencontres", groups: "Groupes", messages: "Messages", profile: "Profil" },
+    tabs: { list: "Ma liste", market: "Troc", meet: "Rencontres", groups: "Groupes", messages: "Messages", profile: "Profil", stories: "Récits", talks: "Discussions" },
+    storyLead: "Raconte aux autres familles une sortie que vous avez faite : comment ça s'est passé avec vos enfants, ce qui a marché ou pas ? Au moins 250 mots. Nous lisons chaque récit avant publication. Pour ton premier récit publié de l'année, tu reçois un bon de 30 % pour le Family Hostel.",
+    storyRules: "Seulement du vécu, pas de prénoms d'enfants, pas de publicité, pas de textes d'IA.", storyTitle: "Titre", storyBody: "Ton récit", words: "mots", storyAbout: "Quelle sortie ? (de ta liste, facultatif)", none: "–",
+    storySend: "Envoyer pour vérification", storySent: "Merci ! Nous lisons ton récit et te répondons par e-mail.", tooShort: "Au moins 250 mots, s'il te plaît.", myStories: "Tes récits",
+    st: { review: "en vérification", published: "publié", rejected: "non publié" }, voucher: "Bon envoyé par e-mail",
+    talkLead: "Des parents parlent avec des parents : propose un thème (p. ex. « Mon ado est ingérable en ce moment »), d'autres s'inscrivent. Le lien vidéo apparaît 15 minutes avant le début, seulement pour les inscrits. 12 familles au plus, pas d'enregistrement.",
+    newTalk: "Proposer une discussion", topic: "Thème", talkBody: "De quoi voulez-vous parler ?", joinTalk: "Je participe", leaveTalk: "Me désinscrire", full: "Complet", enter: "Rejoindre la discussion",
+    linkSoon: "Le lien apparaît 15 minutes avant le début.", seats: "familles", help: "L'échange entre parents ne remplace pas un conseil. Aide 24 h/24 : Elternnotruf 0848 35 45 55 · pour enfants et jeunes 147 (Pro Juventute) · urgence 144.",
     emptyList: "Rien gardé pour l'instant. Chaque page d'événement, de sortie et de randonnée a un bouton « Garder ».",
     events: "Dates", places: "Sorties", hikes: "Randonnées", remove: "Retirer",
     ical: "Abonnement calendrier", icalHint: "Abonne cette adresse dans Google, Apple ou Outlook – tes dates gardées y apparaissent automatiquement.", copy: "Copier", copied: "Copié",
@@ -60,7 +74,14 @@ const S = {
     soon: "Presto un account per genitori: salvare gite, promemoria, abbonamento al calendario e scambio con le famiglie della tua regione.",
     email: "Il tuo indirizzo e-mail", sendCode: "Invia codice", codeSent: "Ti abbiamo inviato un codice di 6 cifre. Vale 10 minuti.", code: "Codice", login: "Accedi", other: "Altro indirizzo",
     consent: "Accedendo crei un account. Salviamo la tua e-mail e ciò che inserisci tu; dettagli nella", privacy: "dichiarazione sulla protezione dei dati",
-    tabs: { list: "La mia lista", market: "Mercatino", meet: "Incontri", groups: "Gruppi", messages: "Messaggi", profile: "Profilo" },
+    tabs: { list: "La mia lista", market: "Mercatino", meet: "Incontri", groups: "Gruppi", messages: "Messaggi", profile: "Profilo", stories: "Racconti", talks: "Incontri online" },
+    storyLead: "Racconta alle altre famiglie una gita che avete fatto: com'è andata con i bambini, cosa ha funzionato e cosa no? Almeno 250 parole. Leggiamo ogni racconto prima della pubblicazione. Per il tuo primo racconto pubblicato dell'anno ricevi un buono del 30 % per il Family Hostel.",
+    storyRules: "Solo esperienze proprie, niente nomi di bambini, niente pubblicità, niente testi IA.", storyTitle: "Titolo", storyBody: "Il tuo racconto", words: "parole", storyAbout: "Quale gita? (dalla tua lista, facoltativo)", none: "–",
+    storySend: "Invia per il controllo", storySent: "Grazie! Leggiamo il tuo racconto e ti rispondiamo via e-mail.", tooShort: "Almeno 250 parole, per favore.", myStories: "I tuoi racconti",
+    st: { review: "in controllo", published: "pubblicato", rejected: "non pubblicato" }, voucher: "Buono in arrivo via e-mail",
+    talkLead: "Genitori parlano con genitori: proponi un tema (p. es. «Mio figlio adolescente è ingestibile»), altri si iscrivono. Il link video appare 15 minuti prima dell'inizio, solo per gli iscritti. Al massimo 12 famiglie, nessuna registrazione.",
+    newTalk: "Proponi un incontro", topic: "Tema", talkBody: "Di cosa volete parlare?", joinTalk: "Partecipo", leaveTalk: "Annulla", full: "Completo", enter: "Entra nell'incontro",
+    linkSoon: "Il link appare 15 minuti prima dell'inizio.", seats: "famiglie", help: "Lo scambio tra genitori non sostituisce una consulenza. Aiuto 24 ore su 24: Elternnotruf 0848 35 45 55 · per bambini e giovani 147 (Pro Juventute) · emergenza 144.",
     emptyList: "Ancora niente salvato. Ogni pagina di eventi, gite ed escursioni ha il pulsante «Salva».",
     events: "Date", places: "Gite", hikes: "Escursioni", remove: "Rimuovi",
     ical: "Abbonamento calendario", icalHint: "Abbona questo indirizzo in Google, Apple o Outlook – le date salvate appaiono automaticamente.", copy: "Copia", copied: "Copiato",
@@ -82,7 +103,14 @@ const S = {
     soon: "Coming soon: an account for parents to save outings, get reminders, subscribe to a calendar and connect with families in your region.",
     email: "Your email address", sendCode: "Send code", codeSent: "We sent you a 6-digit code. It is valid for 10 minutes.", code: "Code", login: "Sign in", other: "Different address",
     consent: "Signing in creates an account. We store your email address and what you enter yourself; details in the", privacy: "privacy policy",
-    tabs: { list: "Saved", market: "Swap market", meet: "Meetups", groups: "Groups", messages: "Messages", profile: "Profile" },
+    tabs: { list: "Saved", market: "Swap market", meet: "Meetups", groups: "Groups", messages: "Messages", profile: "Profile", stories: "Stories", talks: "Talk circles" },
+    storyLead: "Tell other families about an outing you did: how was it with your kids, what worked and what didn't? At least 250 words. We read every story before it goes live. For your first published story of the year you get a 30 % voucher for the Family Hostel.",
+    storyRules: "Only your own experience, no children's names, no advertising, no AI-written text.", storyTitle: "Title", storyBody: "Your story", words: "words", storyAbout: "Which outing? (from your saved list, optional)", none: "–",
+    storySend: "Send for review", storySent: "Thank you! We'll read your story and get back to you by email.", tooShort: "Please write at least 250 words.", myStories: "Your stories",
+    st: { review: "in review", published: "published", rejected: "not published" }, voucher: "Voucher coming by email",
+    talkLead: "Parents talking with parents: suggest a topic (e.g. “My teenager is driving me crazy”), others sign up. The video link appears 15 minutes before the start, only for those signed up. Up to 12 families, no recording.",
+    newTalk: "Suggest a talk circle", topic: "Topic", talkBody: "What would you like to talk about?", joinTalk: "Count me in", leaveTalk: "Leave", full: "Full", enter: "Join the talk",
+    linkSoon: "The link appears 15 minutes before the start.", seats: "families", help: "Talking with other parents is not a substitute for advice. 24 h help: Elternnotruf 0848 35 45 55 · for children and young people 147 (Pro Juventute) · emergency 144.",
     emptyList: "Nothing saved yet. Every event, outing and hike page has a “Save” button.",
     events: "Dates", places: "Outings", hikes: "Hikes", remove: "Remove",
     ical: "Calendar subscription", icalHint: "Subscribe to this address in Google, Apple or Outlook – your saved dates appear automatically.", copy: "Copy", copied: "Copied",
@@ -219,6 +247,8 @@ const alternates = Object.fromEntries((Object.keys(ACCOUNT_PATH) as Lang[]).map(
     if (flags.market) t.push(["market", S.tabs.market]);
     if (flags.family_events) t.push(["meet", S.tabs.meet]);
     if (flags.groups) t.push(["groups", S.tabs.groups]);
+    if (flags.talks) t.push(["talks", S.tabs.talks]);
+    if (flags.stories) t.push(["stories", S.tabs.stories]);
     if (flags.messages) t.push(["nachrichten", S.tabs.messages]);
     t.push(["profile", S.tabs.profile]);
     return t;
@@ -229,7 +259,7 @@ const alternates = Object.fromEntries((Object.keys(ACCOUNT_PATH) as Lang[]).map(
     html(`<nav class="tabs" role="tablist">${t.map(([k, l]) => `<button role="tab" data-tab="${k}" aria-selected="${k === tab}">${esc(l)}${k === "nachrichten" && me.unread ? `<span class="badge">${me.unread}</span>` : ""}</button>`).join("")}</nav><div id="pane"></div>`);
     root.querySelectorAll<HTMLButtonElement>("[data-tab]").forEach((b) => b.addEventListener("click", () => { history.replaceState(null, "", `#${b.dataset.tab}`); showApp(b.dataset.tab!); }));
     const pane = $("#pane");
-    ({ list: paneList, market: () => paneBoard(pane, "market"), meet: () => paneBoard(pane, "family_event"), groups: () => paneGroups(pane), nachrichten: () => paneMessages(pane), profile: () => paneProfile(pane) } as any)[tab](pane);
+    ({ list: paneList, market: () => paneBoard(pane, "market"), meet: () => paneBoard(pane, "family_event"), groups: () => paneGroups(pane), talks: () => paneBoard(pane, "talk"), stories: () => paneStories(pane), nachrichten: () => paneMessages(pane), profile: () => paneProfile(pane) } as any)[tab](pane);
   }
 
   // Merkliste
@@ -251,9 +281,9 @@ const alternates = Object.fromEntries((Object.keys(ACCOUNT_PATH) as Lang[]).map(
   }
 
   // Tauschbörse und Treffen
-  async function paneBoard(pane: HTMLElement, kind: "market" | "family_event" | "group", group?: { slug: string; name: string }) {
+  async function paneBoard(pane: HTMLElement, kind: "market" | "family_event" | "group" | "talk", group?: { slug: string; name: string }) {
     const mineCanton = me.account.cantons?.[0] ?? "";
-    const canton = kind === "group" ? "" : (pane.dataset.canton ?? mineCanton);
+    const canton = kind === "group" || kind === "talk" ? "" : (pane.dataset.canton ?? mineCanton);
     const r = await call("list_posts", { kind, canton, group: group?.slug, lang });
     const posts = (r.data as any).posts ?? [];
     const cantonSel = (name: string, val: string, withAll: boolean) => `<select name="${name}">${withAll ? `<option value="">${esc(S.all)}</option>` : ""}${CANTONS.map((c) => `<option ${c === val ? "selected" : ""}>${c}</option>`).join("")}</select>`;
@@ -270,16 +300,24 @@ const alternates = Object.fromEntries((Object.keys(ACCOUNT_PATH) as Lang[]).map(
           <label>${esc(S.postBody)}<textarea name="body" rows="4" maxlength="1500" required></textarea><span class="hint">${esc(S.contactRule)}</span></label>
           <div class="row"><label>${esc(S.when)}<input name="starts_at" type="datetime-local" required></label><label>${esc(S.where)}<input name="place" maxlength="120" required></label><label>${esc(S.canton)}${cantonSel("canton", mineCanton, false)}</label></div>
           <button class="btn primary" type="submit">${esc(S.publish)}</button><p class="status" role="status"></p></form></details>`
+      : kind === "talk"
+      ? `<p class="panel">${esc(S.talkLead)}</p><details><summary class="btn primary">${esc(S.newTalk)}</summary><form id="np" novalidate>
+          <label>${esc(S.topic)}<input name="title" maxlength="100" required></label>
+          <label>${esc(S.talkBody)}<textarea name="body" rows="3" maxlength="1500" required></textarea></label>
+          <label>${esc(S.when)}<input name="starts_at" type="datetime-local" required></label>
+          <button class="btn primary" type="submit">${esc(S.publish)}</button><p class="status" role="status"></p></form></details>`
       : `<details><summary class="btn primary">${esc(S.newGroupPost)}</summary><form id="np" novalidate>
           <label>${esc(S.postTitle)}<input name="title" maxlength="100" required></label>
           <label>${esc(S.postBody)}<textarea name="body" rows="4" maxlength="1500" required></textarea></label>
           <button class="btn primary" type="submit">${esc(S.publish)}</button><p class="status" role="status"></p></form></details>`;
-    pane.innerHTML = (group ? `<p><button class="linkbtn" id="back">← ${esc(S.back)}</button></p><h2>${esc(group.name)}</h2>` : `<div class="row" style="margin-bottom:12px"><label>${esc(S.canton)}${cantonSel("filter", canton, true)}</label></div>`)
+    pane.innerHTML = (group ? `<p><button class="linkbtn" id="back">← ${esc(S.back)}</button></p><h2>${esc(group.name)}</h2>` : kind === "talk" ? "" : `<div class="row" style="margin-bottom:12px"><label>${esc(S.canton)}${cantonSel("filter", canton, true)}</label></div>`)
       + form + `<p class="hint">${esc(S.rules)}</p>`
+      + (kind === "talk" ? `<p class="hint">${esc(S.help)}</p>` : "")
       + (posts.length ? posts.map((p: any) => `<article class="item" data-id="${p.id}">
           <div>${p.market_type ? `<span class="tag">${esc(S.types[p.market_type])}</span>` : ""}${p.price_chf != null ? `<span class="tag">CHF ${esc(p.price_chf)}</span>` : ""}${p.canton ? `<span class="tag">${esc(p.canton)}</span>` : ""}</div>
           <h3>${esc(p.title)}</h3>${p.starts_at ? `<div class="meta">${esc(fmt(p.starts_at))}${p.place ? ` · ${esc(p.place)}` : ""}</div>` : ""}
-          <p>${esc(p.body)}</p><div class="meta">${esc(p.mine ? S.mine : p.author)} · ${esc(fmt(p.created_at, false))}</div>
+          <p>${esc(p.body)}</p><div class="meta">${esc(p.mine ? S.mine : p.author)} · ${esc(fmt(p.created_at, false))}${kind === "talk" ? ` · ${p.participants}/${p.max_participants ?? 12} ${esc(S.seats)}` : ""}</div>
+          ${kind === "talk" ? `<div class="row">${p.room_url ? `<a class="btn primary" href="${esc(p.room_url)}" target="_blank" rel="noopener">${esc(S.enter)} ↗</a>` : p.joined ? `<span class="meta">${esc(S.linkSoon)}</span>` : ""}${!p.mine ? (p.joined ? `<button class="linkbtn" data-act="leave">${esc(S.leaveTalk)}</button>` : p.participants >= (p.max_participants ?? 12) ? `<span class="meta">${esc(S.full)}</span>` : `<button class="btn" data-act="join">${esc(S.joinTalk)}</button>`) : ""}</div>` : ""}
           <div class="row">${p.mine ? `<button class="linkbtn" data-act="remove">${esc(S.remove)}</button>` : `${flags.messages ? `<button class="linkbtn" data-act="write">${esc(S.write)}</button>` : ""}<button class="linkbtn" data-act="report">${esc(S.report)}</button>`}</div>
         </article>`).join("") : `<p class="panel">${esc(S.nothing)}</p>`);
     $("#back", pane)?.addEventListener("click", () => paneGroups(pane));
@@ -301,6 +339,11 @@ const alternates = Object.fromEntries((Object.keys(ACCOUNT_PATH) as Lang[]).map(
     pane.querySelectorAll<HTMLButtonElement>("[data-act]").forEach((b) => b.addEventListener("click", async () => {
       const art = b.closest<HTMLElement>("article")!, id = art.dataset.id!;
       if (b.dataset.act === "remove") { await call("remove_post", { id }); art.remove(); return; }
+      if (b.dataset.act === "join" || b.dataset.act === "leave") {
+        const r = await call("join_talk", { id, on: b.dataset.act === "join" });
+        if (!r.data.ok) { b.replaceWith(Object.assign(document.createElement("span"), { className: "meta", textContent: r.status === 409 ? S.full : S.err })); return; }
+        paneBoard(pane, kind, group); return;
+      }
       if (b.dataset.act === "report") { await call("report", { post_id: id }); b.replaceWith(Object.assign(document.createElement("span"), { className: "meta", textContent: S.reported })); return; }
       if (art.querySelector("form")) return;
       const mf = document.createElement("form");
@@ -314,6 +357,35 @@ const alternates = Object.fromEntries((Object.keys(ACCOUNT_PATH) as Lang[]).map(
         if (d.ok && d.status !== "rejected") mf.querySelector("textarea")!.value = "";
       });
     }));
+  }
+
+  async function paneStories(pane: HTMLElement) {
+    const r = await call("my_stories");
+    const mine = ((r.data as any).stories ?? []) as any[];
+    const items = (me.favorites as any[]).filter((x) => x.kind !== "event");
+    pane.innerHTML = `<p class="panel">${esc(S.storyLead)}</p>
+      <form id="sf" novalidate>
+        <label>${esc(S.storyTitle)}<input name="title" maxlength="120" required></label>
+        <label>${esc(S.storyAbout)}<select name="item"><option value="">${esc(S.none)}</option>${items.map((x) => `<option value="${esc(x.kind)}|${esc(x.url.split("/").pop())}">${esc(x.title)}</option>`).join("")}</select></label>
+        <label>${esc(S.storyBody)}<textarea name="body" rows="14" maxlength="12000" required></textarea><span class="hint"><span id="wc">0</span> ${esc(S.words)} · ${esc(S.storyRules)}</span></label>
+        <button class="btn primary" type="submit">${esc(S.storySend)}</button><p class="status" role="status"></p>
+      </form>
+      ${mine.length ? `<h2>${esc(S.myStories)}</h2>${mine.map((x) => `<div class="item"><b>${esc(x.title)}</b><div class="meta">${esc(S.st[x.status] ?? x.status)} · ${esc(fmt(x.created_at, false))}${x.reward_status === "due" ? ` · ${esc(S.voucher)}` : ""}</div></div>`).join("")}` : ""}`;
+    const f = $<HTMLFormElement>("#sf", pane);
+    const ta = f.querySelector("textarea")!;
+    const words = () => ta.value.split(/\s+/).filter(Boolean).length;
+    ta.addEventListener("input", () => { $("#wc", pane).textContent = String(words()); });
+    f.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const st = $(".status", f);
+      if (words() < 250) { st.textContent = S.tooShort; return; }
+      const [item_kind, item_slug] = String((f.item as HTMLSelectElement).value || "|").split("|");
+      const r = await call("create_story", { title: f.querySelector<HTMLInputElement>("input[name=title]")!.value, body: ta.value, lang, item_kind: item_kind || null, item_slug: item_slug || null, canton: me.account.cantons?.[0] });
+      const d: any = r.data;
+      if (!d.ok) { st.textContent = d.error === "too_short" ? S.tooShort : errText(r); return; }
+      if (d.status === "rejected") { st.textContent = `${S.rejected} ${d.reason === "contact_details" ? S.contactRule : d.reason ?? ""}`; return; }
+      st.textContent = S.storySent; f.reset(); setTimeout(() => paneStories(pane), 1500);
+    });
   }
 
   async function paneGroups(pane: HTMLElement) {

@@ -1,0 +1,57 @@
+---
+// Liste aller Berichte einer Sprache oder ein einzelner Bericht.
+import Base from "../layouts/Base.astro";
+import type { Lang } from "../lib/types";
+import { ST, storiesPath, storyPath, type Story } from "../lib/stories";
+import { loadAttractions, attractionPath } from "../lib/attractions";
+import { loadHikes, hikePath } from "../lib/hikes";
+import { formatDate } from "../lib/i18n";
+import { ACCOUNT_PATH } from "../lib/family";
+interface Props { lang: Lang; story?: Story; stories: Story[] }
+const { lang, story, stories } = Astro.props;
+const T = ST[lang];
+const attrs = await loadAttractions(), hikes = await loadHikes();
+const target = (s: Story) => {
+  const a = s.attraction_id && attrs.find((x) => x.id === s.attraction_id);
+  if (a) return { name: a.name, href: attractionPath(lang, a) };
+  const h = s.hike_id && hikes.find((x) => x.id === s.hike_id);
+  return h ? { name: h.name, href: hikePath(lang, h) } : null;
+};
+const excerpt = (b: string) => (b.length > 220 ? `${b.slice(0, 220).replace(/\s+\S*$/, "")} …` : b);
+const tg = story && target(story);
+const paras = story ? story.body.split(/\n\s*\n/) : [];
+const jsonLd = story ? { "@context": "https://schema.org", "@type": "BlogPosting", headline: story.title, inLanguage: `${lang}-CH`, datePublished: story.published_at,
+  author: { "@type": "Person", name: story.author_label }, publisher: { "@type": "Organization", name: "FamilyMap" } } : undefined;
+---
+<Base lang={lang} title={story ? `${story.title} | FamilyMap` : `${T.title} | FamilyMap`} description={story ? excerpt(story.body) : T.lead}
+  alternates={story ? { [lang]: storyPath(story) } : { [lang]: storiesPath(lang) }} jsonLd={jsonLd}>
+  <div class="wrap story">
+    {story ? (
+      <article>
+        <p><a href={storiesPath(lang)}>← {T.all}</a></p>
+        <h1>{story.title}</h1>
+        <p class="muted">{T.by} {story.author_label} · {formatDate(lang, story.published_at, false)}</p>
+        {tg && <p class="about">{T.about}: <a href={tg.href}>{tg.name}</a></p>}
+        <div class="body">{paras.map((p) => <p>{p}</p>)}</div>
+      </article>
+    ) : (
+      <>
+        <h1>{T.title}</h1>
+        <p class="muted">{T.lead}</p>
+        <div class="list">{stories.map((s) => <a class="card" href={storyPath(s)}><h2>{s.title}</h2><p>{excerpt(s.body)}</p><span class="muted">{T.by} {s.author_label} · {formatDate(lang, s.published_at, false)}</span></a>)}</div>
+      </>
+    )}
+    <p class="write" data-fm-flag="stories" hidden><a class="cta-link" href={`${ACCOUNT_PATH[lang]}#stories`}>{T.write} →</a></p>
+  </div>
+</Base>
+<style>
+  .story { padding-block: 24px 80px; max-width: 760px; }
+  .story h1 { font-size: clamp(1.8rem, 4vw, 2.5rem); margin: 8px 0; }
+  .body p { font-size: 1.08rem; line-height: 1.7; white-space: pre-line; }
+  .about { font-weight: 600; }
+  .list { display: grid; gap: 12px; margin-top: 20px; }
+  .card { display: block; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; text-decoration: none; color: var(--ink); box-shadow: var(--shadow); }
+  .card h2 { font-size: 1.25rem; margin-bottom: 6px; }
+  .card p { margin: 0 0 8px; }
+  .write { margin-top: 28px; font-weight: 700; }
+</style>

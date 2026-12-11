@@ -1,4 +1,5 @@
 ---
+import { loadStories, storyPath, ST } from "../lib/stories";
 import FamilyActions from "./FamilyActions.astro";
 import Base from "../layouts/Base.astro";
 import HikeCard from "./HikeCard.astro";
@@ -46,6 +47,7 @@ const jsonLd = {
 const faq = hikeFaq(h, lang);
 const ld = [jsonLd, faqLd(faq)].filter(Boolean);
 const title = `${h.name} – ${T.locH1(h.locality)}`;
+const myStories = (await loadStories()).filter((s) => s.hike_id === h.id && s.lang === lang);
 ---
 <Base lang={lang} title={`${title} – ${G.siteName}`} description={(text ?? title).slice(0, 160)} alternates={alternates} jsonLd={ld}>
   <div class="wrap page">
@@ -73,6 +75,7 @@ const title = `${h.name} – ${T.locH1(h.locality)}`;
     </article>
     <Faq lang={lang} items={faq} />
     <ParentChecks lang={lang} kind="hike" slug={h.slug} checks={myChecks} />
+    {myStories.length > 0 && <section class="rel"><h2>{ST[lang].from}</h2><ul>{myStories.map((s) => <li><a href={storyPath(s)}>{s.title}</a> <span class="muted">– {s.author_label}</span></li>)}</ul></section>}
 
     {!h.stay_url && <NearStay lang={lang} lat={h.lat} lon={h.lon} canton={h.canton} />}
     {h.stay_url && (

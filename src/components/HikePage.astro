@@ -5,6 +5,7 @@ import EventCard from "./EventCard.astro";
 import Motif from "./Motif.astro";
 import ParentChecks from "./ParentChecks.astro";
 import Faq from "./Faq.astro";
+import NearStay from "./NearStay.astro";
 import { hikeFaq, faqLd } from "../lib/faq";
 import { loadChecks } from "../lib/checks";
 import type { Lang, Hike } from "../lib/types";
@@ -71,6 +72,7 @@ const title = `${h.name} – ${T.locH1(h.locality)}`;
     <Faq lang={lang} items={faq} />
     <ParentChecks lang={lang} kind="hike" slug={h.slug} checks={myChecks} />
 
+    {!h.stay_url && <NearStay lang={lang} lat={h.lat} lon={h.lon} canton={h.canton} />}
     {h.stay_url && (
       <aside class="stay">
         <h2>{T.stayTitle}</h2>

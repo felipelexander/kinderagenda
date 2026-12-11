@@ -6,6 +6,7 @@ import { loadAttractions, attractionHasLang, attractionsPath, attractionPath } f
 import { mapPath } from "../lib/map";
 import { THEMES, themeItems, themePath } from "../lib/themes";
 import { loadHikes, hikeHasLang, hikesPath, hikesLocalityPath, hikePath } from "../lib/hikes";
+import { STAY_REGIONS, stayRegionPath, inRegion } from "../lib/stays";
 
 // Eine Sitemap mit Sprachvarianten (xhtml:link) pro URL.
 export const GET: APIRoute = async ({ site }) => {
@@ -42,6 +43,11 @@ export const GET: APIRoute = async ({ site }) => {
       return it.events.length + it.hikes.length + it.attractions.length >= 3;
     });
     if (ok.length) groups.push(Object.fromEntries(ok.map((l) => [l, themePath(l, k)])));
+  }
+  // Regionsseiten um unsere Häuser: nur mit mindestens 3 Einträgen (sonst noindex)
+  for (const r of STAY_REGIONS) {
+    const ok = LANGS.filter((l) => attrs.filter((a) => attractionHasLang(a, l) && inRegion(r, a)).length + hikes.filter((h) => hikeHasLang(h, l) && inRegion(r, h)).length >= 3);
+    if (ok.length) groups.push(Object.fromEntries(ok.map((l) => [l, stayRegionPath(l, r)])));
   }
   for (const e of events) groups.push(Object.fromEntries(LANGS.filter((l) => hasLang(e, l)).map((l) => [l, eventPath(l, e)])));
 

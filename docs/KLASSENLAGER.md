@@ -35,3 +35,16 @@ Camp Schwarzsee und Camp Estavayer sind bewusst nicht dabei (keine eigenen Unter
   `null` „steht nicht auf der Seite“ (seit 10.12.2026, vorher `false`); dazu `levels` und `levels_quote`.
 
 Ausflugsziele ohne Koordinaten erscheinen nicht; `kinderagenda-enrich` holt sie.
+
+## Regionsseiten „Familienferien in …“ (11.12.2026)
+
+`src/lib/stays.ts` (STAY_REGIONS) spiegelt `kinderagenda.camp_regions`: dieselben vier Regionen, Mittelpunkte, 30 km und Kantone.
+Pro Region gibt es eine Seite in vier Sprachen (`/familienferien/<key>`, `/fr/vacances-en-famille/…`, `/it/vacanze-in-famiglia/…`,
+`/en/family-holidays/…`) mit Ausflügen und Wanderungen nach Distanz, FAQ und dem eigenen Haus der Region.
+Unter 3 Einträgen ist eine Seite `noindex` und fehlt in der Sitemap.
+
+- Familienhäuser (Family Hostel Braunwald, St. Bernhard) verlinken auf family-hostel.ch, Gruppenhäuser (Campogrande, Les Louerettes)
+  auf die Schulreise-Seite von schoolweeks.frilingue.ch.
+- `NearStay.astro` zeigt auf Ausflugs-, Event- und Wanderseiten das nächste eigene Haus der Region (Kanton + Distanz),
+  sonst wie bisher den Kantonslink. Eigene Angebote und Wanderungen mit eigener `stay_url` bekommen keinen zweiten Kasten.
+- Region ändern: zuerst `camp_regions`, dann `STAY_REGIONS` nachführen.

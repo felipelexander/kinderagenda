@@ -1,0 +1,86 @@
+---
+// „Familienferien in …“: alle geprüften Ausflugsziele und Wanderungen rund um eines unserer Häuser,
+// nach Distanz sortiert, mit dem Haus offen als eigenes Angebot gekennzeichnet.
+import Base from "../layouts/Base.astro";
+import AttractionCard from "./AttractionCard.astro";
+import HikeCard from "./HikeCard.astro";
+import Faq from "./Faq.astro";
+import type { Lang } from "../lib/types";
+import { LANGS } from "../lib/types";
+import { t, homePath } from "../lib/i18n";
+import { loadAttractions, attractionHasLang, distKm } from "../lib/attractions";
+import { loadHikes, hikeHasLang } from "../lib/hikes";
+import { faqLd, type QA } from "../lib/faq";
+import { ST, STAY_REGIONS, stayRegionPath, inRegion, roundKm, type StayRegion } from "../lib/stays";
+interface Props { lang: Lang; region: StayRegion }
+const { lang, region } = Astro.props;
+const T = ST[lang], G = t[lang];
+const n = region.name[lang];
+const byDist = <X extends { lat: number | null; lon: number | null }>(xs: X[]) =>
+  xs.map((x) => ({ x, km: distKm(region, x) })).sort((a, b) => a.km - b.km);
+const attractions = byDist((await loadAttractions()).filter((a) => attractionHasLang(a, lang) && inRegion(region, a)));
+const hikes = byDist((await loadHikes()).filter((h) => hikeHasLang(h, lang) && inRegion(region, h)));
+const total = attractions.length + hikes.length;
+const h = region.house;
+
+const names = (xs: { x: { name: string } }[]) => xs.slice(0, 6).map(({ x }) => x.name);
+const faq: QA[] = [];
+if (total) faq.push({ q: T.qWhat(n), a: T.aList(names([...attractions.slice(0, 4), ...hikes.slice(0, 2)])) });
+const rain = attractions.filter(({ x }) => x.rain_ok === true);
+if (rain.length) faq.push({ q: T.qRain(n), a: T.aList(names(rain)) });
+const stroller = hikes.filter(({ x }) => x.stroller_ok === true);
+if (stroller.length) faq.push({ q: T.qStroller(n), a: T.aList(names(stroller)) });
+faq.push({ q: T.qStay(n), a: `${h.forFamilies ? T.ownFamily(h.name, h.place) : T.ownGroup(h.name, h.place)} ${T.disclose}` });
+
+const alternates = Object.fromEntries(LANGS.map((l) => [l, stayRegionPath(l, region)]));
+const url = new URL(stayRegionPath(lang, region), Astro.site).href;
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "CollectionPage", name: T.h1(n), description: T.desc(n, attractions.length, hikes.length), url },
+  faqLd(faq),
+].filter(Boolean);
+---
+<Base lang={lang} title={`${T.title(n)} – ${G.siteName}`} description={T.desc(n, attractions.length, hikes.length)} alternates={alternates} jsonLd={jsonLd} noindex={total < 3}>
+  <div class="wrap sreg">
+    <header class="thead">
+      <nav class="crumbs"><a href={homePath(lang)}>{G.siteName}</a></nav>
+      <h1>{T.h1(n)}</h1>
+      <p class="lead">{T.intro(n, region.centre)}</p>
+    </header>
+
+    <aside class="own">
+      <h2>{T.own}</h2>
+      <p>{h.forFamilies ? T.ownFamily(h.name, h.place) : T.ownGroup(h.name, h.place)}</p>
+      <p class="small">{T.disclose}</p>
+      <a class="btn primary" href={h.url} rel="noopener" target="_blank">{h.forFamilies ? T.ownLinkFamily : T.ownLinkGroup} ↗</a>
+    </aside>
+
+    {attractions.length > 0 && <section><h2>{T.attractions} ({attractions.length})</h2>
+      <div class="grid">{attractions.map(({ x, km }) => <div class="item"><AttractionCard lang={lang} a={x} /><span class="dist">{T.km(roundKm(km), region.centre)}</span></div>)}</div></section>}
+    {hikes.length > 0 && <section><h2>{T.hikes} ({hikes.length})</h2>
+      <div class="grid">{hikes.map(({ x, km }) => <div class="item"><HikeCard lang={lang} h={x} /><span class="dist">{T.km(roundKm(km), region.centre)}</span></div>)}</div></section>}
+
+    <Faq lang={lang} items={faq} />
+
+    <nav class="others"><h2>{T.others}</h2>
+      <div>{STAY_REGIONS.filter((r) => r.key !== region.key).map((r) => <a href={stayRegionPath(lang, r)}>{r.name[lang]}</a>)}</div>
+    </nav>
+  </div>
+  <style>
+    .sreg { display: grid; gap: 28px; padding-block: 24px 8px; }
+    .thead { display: grid; gap: 10px; max-width: 70ch; }
+    .thead h1 { font-size: clamp(1.7rem, 4.5vw, 2.6rem); line-height: 1.1; }
+    .lead { color: var(--muted); margin: 0; }
+    .own { background: var(--pine-soft); border-radius: 18px; padding: clamp(18px, 4vw, 28px); display: grid; gap: 10px; justify-items: start; max-width: 70ch; }
+    .own h2 { font-size: 1.3rem; font-weight: 800; }
+    .own p { margin: 0; }
+    .own .small { font-size: .9rem; color: var(--muted); }
+    section { display: grid; gap: 14px; }
+    section h2, .others h2 { font-size: 1.4rem; font-weight: 800; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    .item { display: grid; gap: 4px; }
+    .dist { font-size: .85rem; color: var(--muted); padding-left: 6px; }
+    .others { display: grid; gap: 10px; }
+    .others div { display: flex; flex-wrap: wrap; gap: 8px; }
+    .others a { padding: 8px 14px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow); font-weight: 700; font-size: .9rem; text-decoration: none; }
+  </style>
+</Base>

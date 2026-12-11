@@ -1,0 +1,32 @@
+---
+// „In der Nähe übernachten“: liegt der Eintrag in einer Region um eines unserer Häuser, nennt der Kasten das
+// Haus mit Distanz und verlinkt die Regionsseite. Sonst bleibt der bisherige Kasten pro Kanton (stayLink).
+import type { Lang } from "../lib/types";
+import { t } from "../lib/i18n";
+import { stayLink } from "../lib/site";
+import { ST, stayNear, stayRegionPath, roundKm } from "../lib/stays";
+interface Props { lang: Lang; lat: number | null; lon: number | null; canton: string | null }
+const { lang, lat, lon, canton } = Astro.props;
+const T = ST[lang], G = t[lang];
+const hit = stayNear({ lat, lon, canton });
+const fallback = hit ? null : stayLink(canton);
+---
+{hit && (
+  <aside class="stay">
+    <h2>{T.nearTitle}</h2>
+    <p>{hit.region.house.forFamilies ? T.nearFamily(hit.region.house.name, roundKm(hit.km)) : T.nearGroup(hit.region.house.name, roundKm(hit.km))}</p>
+    <p class="note">{T.disclose}</p>
+    <div class="acts">
+      <a class="btn primary" href={hit.region.house.url} rel="noopener" target="_blank">{hit.region.house.forFamilies ? T.ownLinkFamily : T.ownLinkGroup} ↗</a>
+      <a class="btn" href={stayRegionPath(lang, hit.region)}>{T.nearMore(hit.region.name[lang])}</a>
+    </div>
+  </aside>
+)}
+{fallback && <aside class="stay"><h2>{G.stayTitle}</h2><p>{G.stayText}</p><a class="btn primary" href={fallback} rel="noopener" target="_blank">{G.stayLink} ↗</a></aside>}
+<style>
+  .stay { background: var(--pine-soft); border-radius: 18px; padding: clamp(18px, 4vw, 28px); display: grid; gap: 10px; justify-items: start; }
+  .stay h2 { font-size: 1.3rem; font-weight: 800; }
+  .stay p { margin: 0; max-width: 62ch; }
+  .stay .note { font-size: .9rem; color: var(--muted); }
+  .acts { display: flex; flex-wrap: wrap; gap: 8px; }
+</style>

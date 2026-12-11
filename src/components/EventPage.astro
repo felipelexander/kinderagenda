@@ -4,7 +4,7 @@ import EventCard from "./EventCard.astro";
 import Motif from "./Motif.astro";
 import type { Lang, Place, EventItem } from "../lib/types";
 import { LANGS } from "../lib/types";
-import { stayLink } from "../lib/site";
+import NearStay from "./NearStay.astro";
 import { loadData, placeHasPage as hasPage, cantonsWithPage, localitiesWithPage } from "../lib/data";
 import { t, eventPath, homePath, placePath, placeName, formatDate, formatRange, formatAge, formatPrice, hasLang, summary, dateParts, cantonName, categoryName, cantonPath, localityPath } from "../lib/i18n";
 interface Props { lang: Lang; event: EventItem; places: Place[] }
@@ -53,7 +53,6 @@ const jsonLd: Record<string, unknown> = {
   ...(e.price_chf != null && { offers: { "@type": "Offer", price: e.price_chf, priceCurrency: "CHF", url: e.registration_url ?? e.source_url } }),
   ...((e.age_min != null || e.age_max != null) && { typicalAgeRange: `${e.age_min ?? 0}-${e.age_max ?? ""}` }),
 };
-const stay = e.own_offer ? null : stayLink(e.canton);
 const desc = (text ?? `${e.title} – ${formatDate(lang, e.starts_at, false)}${e.locality ? ", " + e.locality : ""}`).slice(0, 160);
 ---
 <Base lang={lang} title={`${e.title} – ${T.siteName}`} description={desc} alternates={alternates} jsonLd={jsonLd}>
@@ -91,7 +90,7 @@ const desc = (text ?? `${e.title} – ${formatDate(lang, e.starts_at, false)}${e
       </div>
     </article>
 
-    {stay && <aside class="stay"><h2>{T.stayTitle}</h2><p>{T.stayText}</p><a class="btn primary" href={stay} rel="noopener" target="_blank">{T.stayLink} ↗</a></aside>}
+    {!e.own_offer && <NearStay lang={lang} lat={e.lat} lon={e.lon} canton={e.canton} />}
 
     {placeHasPage && <p><a href={placePath(lang, place!)}>{T.allIn} {placeName(lang, place!)}</a></p>}
     {e.canton && e.locality && localitiesWithPage(events, e.canton, lang).includes(e.locality)

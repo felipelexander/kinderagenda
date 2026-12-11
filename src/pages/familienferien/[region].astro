@@ -1,0 +1,8 @@
+---
+import StayRegionPage from "../../components/StayRegionPage.astro";
+import { STAY_REGIONS } from "../../lib/stays";
+export function getStaticPaths() {
+  return STAY_REGIONS.map((region) => ({ params: { region: region.key }, props: { region } }));
+}
+---
+<StayRegionPage lang="de" region={Astro.props.region} />

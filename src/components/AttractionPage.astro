@@ -13,7 +13,7 @@ import { LANGS } from "../lib/types";
 import { t, cantonName, hasLang } from "../lib/i18n";
 import { loadData } from "../lib/data";
 import { loadHikes, hikeHasLang } from "../lib/hikes";
-import { stayLink } from "../lib/site";
+import NearStay from "./NearStay.astro";
 import { loadAttractions, AT, attractionsPath, attractionPath, attractionSummary, attractionHasLang, attractionHighlights, kindName, KIND_MOTIF, commonsThumb, distKm, PHOTO } from "../lib/attractions";
 interface Props { lang: Lang; a: Attraction }
 const { lang, a } = Astro.props;
@@ -28,7 +28,6 @@ const near = <X extends { lat: number | null; lon: number | null; canton: string
   xs.map((x) => ({ x, d: distKm(a, x) })).filter(({ x, d }) => d < 40 || (d === Infinity && x.canton === a.canton)).sort((p, q) => p.d - q.d).map(({ x }) => x);
 const hikes = near((await loadHikes()).filter((h) => hikeHasLang(h, lang))).slice(0, 3);
 const others = near((await loadAttractions()).filter((x) => x.id !== a.id && attractionHasLang(x, lang))).slice(0, 3);
-const stay = stayLink(a.canton);
 const age = a.age_min != null && a.age_max != null ? `${a.age_min}–${a.age_max} ${G.years}` : a.age_min != null ? G.ageFrom(a.age_min) : null;
 const facts: [string, string | null][] = [
   [T.kind, kindName(lang, a.kind)], [T.where, [a.address, a.address?.includes(a.locality) ? null : a.locality, cantonName(lang, a.canton)].filter(Boolean).join(", ")],
@@ -83,7 +82,7 @@ const ld = [jsonLd, faqLd(faq)].filter(Boolean);
     <ParentChecks lang={lang} kind="attraction" slug={a.slug} checks={myChecks} />
     {linked.length > 0 && <section class="rel"><h2>{T.events}</h2><div class="grid">{linked.map((e) => <EventCard lang={lang} e={e} categories={categories} />)}</div></section>}
     {hikes.length > 0 && <section class="rel"><h2>{T.hikes}</h2><div class="grid">{hikes.map((h) => <HikeCard lang={lang} h={h} />)}</div></section>}
-    {stay && <aside class="stay"><h2>{G.stayTitle}</h2><p>{G.stayText}</p><a class="btn primary" href={stay} rel="noopener" target="_blank">{G.stayLink} ↗</a></aside>}
+    <NearStay lang={lang} lat={a.lat} lon={a.lon} canton={a.canton} />
     {others.length > 0 && <section class="rel"><h2>{T.more}</h2><div class="grid">{others.map((x) => <AttractionCard lang={lang} a={x} />)}</div></section>}
   </div>
   <style>

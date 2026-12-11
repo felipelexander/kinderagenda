@@ -1,4 +1,5 @@
 ---
+import FamilyActions from "./FamilyActions.astro";
 import Base from "../layouts/Base.astro";
 import AttractionCard from "./AttractionCard.astro";
 import EventCard from "./EventCard.astro";
@@ -72,6 +73,7 @@ const ld = [jsonLd, faqLd(faq)].filter(Boolean);
             {a.website && <a class="btn primary" href={a.website} rel="noopener" target="_blank">{T.website} ↗</a>}
             <a class="btn" href={transit} rel="noopener" target="_blank">{G.map} ↗</a>
           </p>
+          <FamilyActions lang={lang} kind="attraction" slug={a.slug} path={attractionPath(lang, a)} />
           <p class="muted small">{T.sourceNote}</p>
           {a.source_urls.length > 0 && <p class="small">{T.sources}: {[...new Map(a.source_urls.map((u) => [new URL(u).hostname.replace(/^www\./, ""), u])).entries()].map(([host, u], i) => <>{i > 0 && " · "}<a href={u} rel="nofollow noopener" target="_blank">{host}</a></>)}</p>}
         </div>

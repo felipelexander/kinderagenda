@@ -8,6 +8,9 @@ import { SITE, OPERATOR, LEGAL_PATH } from "../lib/site";
 import { HT, hikesPath } from "../lib/hikes";
 import { MT, mapPath } from "../lib/map";
 import { AT, attractionsPath } from "../lib/attractions";
+import { ACCOUNT_PATH } from "../lib/family";
+const MINE = { de: "Mein FamilyMap", fr: "Mon FamilyMap", it: "Il mio FamilyMap", en: "My FamilyMap" } as const;
+const MINE_SHORT = { de: "Konto", fr: "Compte", it: "Account", en: "Account" } as const;
 
 interface Props {
   lang: Lang;
@@ -136,7 +139,7 @@ const T = t[lang];
           </svg>
           {SITE.wordmark}
         </a>
-        <nav class="main-nav"><a class="navlink" href={attractionsPath(lang)}>{AT[lang].nav}</a><a class="navlink" href={hikesPath(lang)}>{HT[lang].nav}</a><a class="navlink" href={mapPath(lang)}>{MT[lang].nav}</a></nav>
+        <nav class="main-nav"><a class="navlink" href={attractionsPath(lang)}>{AT[lang].nav}</a><a class="navlink" href={hikesPath(lang)}>{HT[lang].nav}</a><a class="navlink" href={mapPath(lang)}>{MT[lang].nav}</a><a class="navlink" data-fm-flag="login" hidden href={ACCOUNT_PATH[lang]}>{MINE[lang]}</a></nav>
         <a class="cta" href={T.submitPath}>+ <span>{T.submitCta}</span></a>
         <nav class="langs" aria-label="Sprache">
           {(["de", "fr", "it", "en"] as Lang[]).map((l) =>
@@ -146,12 +149,17 @@ const T = t[lang];
       </div>
     </header>
     <main><slot /></main>
-    <nav class="bottom-nav" aria-label="Navigation"><a class="navlink" href={attractionsPath(lang)}>{AT[lang].nav}</a><a class="navlink" href={hikesPath(lang)}>{HT[lang].nav}</a><a class="navlink" href={mapPath(lang)}>{MT[lang].nav}</a></nav>
+    <nav class="bottom-nav" aria-label="Navigation"><a class="navlink" href={attractionsPath(lang)}>{AT[lang].nav}</a><a class="navlink" href={hikesPath(lang)}>{HT[lang].nav}</a><a class="navlink" href={mapPath(lang)}>{MT[lang].nav}</a><a class="navlink" data-fm-flag="login" hidden href={ACCOUNT_PATH[lang]}>{MINE_SHORT[lang]}</a></nav>
     <footer class="foot">
       <div class="wrap">
         <span>{T.footer}</span>
         <span><a href={T.submitPath}>{T.submitCta}</a> · <a href={LEGAL_PATH[lang].imprint}>{LEGAL_PATH[lang].imprintLabel}</a> · <a href={LEGAL_PATH[lang].privacy}>{LEGAL_PATH[lang].privacyLabel}</a> · {SITE.domain}</span>
       </div>
     </footer>
+    <script>
+      // Eltern-Funktionen erst zeigen, wenn sie freigeschaltet sind (kinderagenda.feature_flags)
+      import { revealFlagged } from "../lib/family";
+      revealFlagged();
+    </script>
   </body>
 </html>

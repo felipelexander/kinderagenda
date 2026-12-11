@@ -1,0 +1,73 @@
+---
+// Merken und „Wer kommt mit?“ auf Detailseiten. Unsichtbar, bis die Schalter in kinderagenda.feature_flags an sind.
+import type { Lang } from "../lib/types";
+import { ACCOUNT_PATH } from "../lib/family";
+interface Props { lang: Lang; kind: "event" | "attraction" | "hike"; slug: string; path: string }
+const { lang, kind, slug, path } = Astro.props;
+const T = {
+  de: { save: "Merken", saved: "Gemerkt", going: "Wir kommen", notGoing: "Wir kommen doch nicht", count: (n: number) => n === 1 ? "1 Familie kommt" : `${n} Familien kommen`, showName: "Unseren Anzeigenamen zeigen", login: "Anmelden, um zu merken" },
+  fr: { save: "Garder", saved: "Gardé", going: "Nous venons", notGoing: "Finalement non", count: (n: number) => n === 1 ? "1 famille vient" : `${n} familles viennent`, showName: "Afficher notre nom", login: "Se connecter pour garder" },
+  it: { save: "Salva", saved: "Salvato", going: "Veniamo", notGoing: "Alla fine no", count: (n: number) => n === 1 ? "1 famiglia viene" : `${n} famiglie vengono`, showName: "Mostra il nostro nome", login: "Accedi per salvare" },
+  en: { save: "Save", saved: "Saved", going: "We're coming", notGoing: "Not coming after all", count: (n: number) => n === 1 ? "1 family is coming" : `${n} families are coming`, showName: "Show our display name", login: "Sign in to save" },
+}[lang];
+const labels = { save: T.save, saved: T.saved, going: T.going, notGoing: T.notGoing, one: T.count(1), many: T.count(2).replace("2", "{n}") };
+---
+<div class="fm-actions" data-fm-flag="watchlist" hidden data-kind={kind} data-slug={slug} data-path={path} data-lang={lang} data-account={ACCOUNT_PATH[lang]} data-labels={JSON.stringify(labels)}>
+  <button type="button" class="btn fm-fav" aria-pressed="false">♡ <span>{T.save}</span></button>
+  {kind === "event" && (
+    <span class="fm-going" data-fm-flag="going" hidden>
+      <button type="button" class="btn fm-go" aria-pressed="false">{T.going}</button>
+      <span class="muted fm-count"></span>
+    </span>
+  )}
+</div>
+<style>
+  .fm-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--line); font: 700 .95rem var(--font-body); text-decoration: none; color: var(--ink); background: var(--card); cursor: pointer; }
+  .btn.primary { background: var(--pine); border-color: var(--pine); color: var(--card); }
+  .btn:disabled { opacity: .6; }
+  .fm-going { display: inline-flex; align-items: center; gap: 10px; }
+  .fm-actions [aria-pressed="true"] { background: var(--pine-soft); border-color: var(--pine); }
+</style>
+<script>
+  import { revealFlagged, call, session } from "../lib/family";
+  const box = document.querySelector<HTMLElement>(".fm-actions");
+  if (box) (async () => {
+    const f = await revealFlagged();
+    if (!f.watchlist) return;
+    const L = JSON.parse(box.dataset.labels!);
+    const { kind, slug, path, lang, account } = box.dataset;
+    const fav = box.querySelector<HTMLButtonElement>(".fm-fav")!;
+    const go = box.querySelector<HTMLButtonElement>(".fm-go");
+    const cnt = box.querySelector<HTMLElement>(".fm-count");
+    const toLogin = () => { location.href = `${account}?next=${encodeURIComponent(location.pathname)}`; };
+    const paintFav = (on: boolean) => { fav.setAttribute("aria-pressed", String(on)); fav.querySelector("span")!.textContent = on ? L.saved : L.save; fav.firstChild!.textContent = on ? "♥ " : "♡ "; };
+    const paintGo = (on: boolean, n: number) => {
+      if (!go || !cnt) return;
+      go.setAttribute("aria-pressed", String(on)); go.textContent = on ? L.notGoing : L.going;
+      cnt.textContent = n ? (n === 1 ? L.one : L.many.replace("{n}", String(n))) : "";
+    };
+    let going = 0, meGoing = false;
+    if (kind === "event" && (f.going || session.get())) {
+      const r = await call("event_social", { slug, lang });
+      if (r.data.ok) { const d: any = r.data; paintFav(!!d.me_fav); going = d.going ?? 0; meGoing = !!d.me_going; paintGo(meGoing, going); }
+    } else if (session.get()) {
+      const r = await call("me");
+      if (r.data.ok) paintFav(((r.data as any).favorites ?? []).some((x: any) => x.url === path));
+    }
+    fav.addEventListener("click", async () => {
+      if (!session.get()) return toLogin();
+      const on = fav.getAttribute("aria-pressed") !== "true";
+      const r = await call("favorite", { kind, slug, url: path, on });
+      if (r.status === 401) return toLogin();
+      if (r.data.ok) paintFav(on);
+    });
+    go?.addEventListener("click", async () => {
+      if (!session.get()) return toLogin();
+      const on = !meGoing;
+      const r = await call("going", { slug, on });
+      if (r.status === 401) return toLogin();
+      if (r.data.ok) { meGoing = on; going += on ? 1 : -1; paintGo(meGoing, Math.max(0, going)); }
+    });
+  })();
+</script>

@@ -8,6 +8,9 @@ import { mapPath } from "../lib/map";
 import { THEMES, themeItems, themePath } from "../lib/themes";
 import { loadHikes, hikeHasLang, hikesPath, hikesLocalityPath, hikePath } from "../lib/hikes";
 import { STAY_REGIONS, stayRegionPath, inRegion } from "../lib/stays";
+import { loadOsm, OUT_KINDS, TEEN_KINDS, outPath, type OutKey } from "../lib/outdoor";
+import { SPECIALS, specialPath, isCamp, isTeenEvent, isTeenAttraction, hasBirthday } from "../lib/special";
+import { ALL_CANTONS } from "../lib/i18n";
 
 // Eine Sitemap mit Sprachvarianten (xhtml:link) pro URL.
 export const GET: APIRoute = async ({ site }) => {
@@ -44,6 +47,26 @@ export const GET: APIRoute = async ({ site }) => {
       return it.events.length + it.hikes.length + it.attractions.length >= 3;
     });
     if (ok.length) groups.push(Object.fromEntries(ok.map((l) => [l, themePath(l, k)])));
+  }
+  // Draussen spielen (OSM): Übersicht und Kantone mit mindestens 3 Orten (gleiche Regel wie OutdoorPage)
+  const osm = await loadOsm();
+  for (const k of ["play", "swim"] as OutKey[]) {
+    const mine = osm.filter((p) => OUT_KINDS[k].includes(p.kind));
+    if (mine.length < 3) continue;
+    groups.push(Object.fromEntries(LANGS.map((l) => [l, outPath(l, k)])));
+    for (const c of ALL_CANTONS) if (mine.filter((p) => p.canton === c).length >= 3) groups.push(Object.fromEntries(LANGS.map((l) => [l, outPath(l, k, c)])));
+  }
+  // Kindergeburtstag, Ferienlager, Teenager: nur mit mindestens 3 Einträgen (sonst noindex)
+  const teenSpots = osm.filter((p) => TEEN_KINDS.includes(p.kind)).length;
+  for (const k of SPECIALS) {
+    const ok = LANGS.filter((l) => {
+      const ev = events.filter((e) => hasLang(e, l)), at = attrs.filter((a) => attractionHasLang(a, l));
+      const n = k === "birthday" ? at.filter(hasBirthday).length
+        : k === "camps" ? ev.filter((e) => isCamp(e, l) && !e.own_offer).length
+        : ev.filter(isTeenEvent).length + at.filter((a) => isTeenAttraction(a, l)).length + teenSpots;
+      return n >= 3;
+    });
+    if (ok.length) groups.push(Object.fromEntries(ok.map((l) => [l, specialPath(l, k)])));
   }
   // Regionsseiten um unsere Häuser: nur mit mindestens 3 Einträgen (sonst noindex)
   for (const r of STAY_REGIONS) {

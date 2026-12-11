@@ -1,0 +1,8 @@
+---
+import OutdoorPage from "../../../components/OutdoorPage.astro";
+import { cantonSlug, ALL_CANTONS } from "../../../lib/i18n";
+export function getStaticPaths() {
+  return ALL_CANTONS.map((code) => ({ params: { canton: cantonSlug("it", code) }, props: { code } }));
+}
+---
+<OutdoorPage lang="it" topic="play" canton={Astro.props.code} />

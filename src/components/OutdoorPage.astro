@@ -1,0 +1,101 @@
+---
+// Spielplätze/Feuerstellen bzw. Badis: Übersicht (alle Kantone) oder ein Kanton nach Gemeinde. Daten aus OpenStreetMap.
+import Base from "../layouts/Base.astro";
+import type { Lang } from "../lib/types";
+import { LANGS } from "../lib/types";
+import { t, cantonName, cantonPath, ALL_CANTONS } from "../lib/i18n";
+import { loadOsm, OUT_KINDS, OUT_T, OSM_CREDIT, outPath, osmKindName, osmTitle, osmMapUrl, osmWebsite, osmFacts, type OutKey, type OsmPlace } from "../lib/outdoor";
+import { mapPath, MT } from "../lib/map";
+interface Props { lang: Lang; topic: OutKey; canton?: string }
+const { lang, topic, canton } = Astro.props;
+const T = OUT_T[topic][lang], G = t[lang];
+const kinds = OUT_KINDS[topic];
+const all = (await loadOsm()).filter((p) => kinds.includes(p.kind));
+const cPhrase = canton ? cantonName(lang, canton) : undefined;
+const here = canton ? all.filter((p) => p.canton === canton) : all;
+const counts = ALL_CANTONS.map((c) => ({ c, n: all.filter((p) => p.canton === c).length })).filter((x) => x.n > 0)
+  .sort((a, b) => cantonName(lang, a.c).localeCompare(cantonName(lang, b.c), lang));
+// Gemeinden: alphabetisch, ohne Gemeinde ganz unten
+const towns = new Map<string, OsmPlace[]>();
+for (const p of here) { const k = p.municipality ?? ""; towns.set(k, [...(towns.get(k) ?? []), p]); }
+const townList = [...towns.entries()].sort((a, b) => (a[0] === "") !== (b[0] === "") ? (a[0] === "" ? 1 : -1) : a[0].localeCompare(b[0], lang));
+const order = (p: OsmPlace) => kinds.indexOf(p.kind);
+// Hervorgehoben: Abenteuerspielplätze bzw. Erlebnisbäder – die suchen Familien gezielt
+const star = topic === "play" ? here.filter((p) => p.kind === "adventure_playground") : here.filter((p) => p.kind === "water_park" && p.name);
+const kindCounts = kinds.map((k) => ({ k, n: here.filter((p) => p.kind === k).length })).filter((x) => x.n > 0);
+const alternates = Object.fromEntries(LANGS.map((l) => [l, outPath(l, topic, canton)]));
+const jsonLd = { "@context": "https://schema.org", "@type": "CollectionPage", name: T.h1(cPhrase), description: T.desc(cPhrase), url: new URL(outPath(lang, topic, canton), Astro.site).href };
+const other: OutKey = topic === "play" ? "swim" : "play";
+---
+<Base lang={lang} title={`${T.title(cPhrase)} – ${G.siteName}`} description={T.desc(cPhrase)} alternates={alternates} jsonLd={jsonLd} noindex={here.length < 3}>
+  <div class="wrap out">
+    <header class="ohead">
+      {canton && <p class="crumb"><a href={outPath(lang, topic)}>{T.nav}</a> › {cantonName(lang, canton)}</p>}
+      <h1>{T.h1(cPhrase)}</h1>
+      <p class="lead">{T.intro}</p>
+      <p class="stats">{T.total(here.length)}{kindCounts.length > 1 && <> · {kindCounts.map((x) => `${x.n} ${osmKindName(lang, x.k, true)}`).join(" · ")}</>}</p>
+      <nav class="others">
+        <a href={outPath(lang, other, canton)}>{OUT_T[other][lang].nav}</a>
+        {canton && <a href={cantonPath(lang, canton)}>{cantonName(lang, canton)}: {G.siteName}</a>}
+        <a href={mapPath(lang)}>◎ {MT[lang].nav}</a>
+      </nav>
+    </header>
+    {here.length === 0 && <p class="empty">{T.none}</p>}
+    {!canton && counts.length > 0 && (
+      <section><h2>{T.byCanton}</h2>
+        <ul class="cantons">{counts.map((x) => <li><a href={outPath(lang, topic, x.c)}>{cantonName(lang, x.c)}</a> <span>{x.n}</span></li>)}</ul>
+      </section>)}
+    {star.length > 0 && (
+      <section><h2>{osmKindName(lang, star[0].kind, true)}</h2>
+        <ul class="star">{star.sort((a, b) => osmTitle(lang, a).localeCompare(osmTitle(lang, b), lang)).slice(0, canton ? 200 : 60).map((p) => (
+          <li><b>{osmTitle(lang, p)}</b>{p.municipality && <span class="muted"> · {p.municipality}{!canton && ` (${p.canton})`}</span>}
+            {" "}<a href={osmMapUrl(p)} rel="nofollow noopener" target="_blank">{T.map}</a>
+            {osmWebsite(p) && <> · <a href={osmWebsite(p)!} rel="nofollow noopener" target="_blank">{T.site}</a></>}</li>))}</ul>
+      </section>)}
+    {canton && townList.length > 0 && (
+      <section><h2>{T.byTown}</h2>
+        <div class="towns">{townList.map(([town, list]) => {
+          const named = list.filter((p) => p.name).sort((a, b) => order(a) - order(b) || a.name!.localeCompare(b.name!, lang));
+          const unnamed = kinds.map((k) => ({ k, ps: list.filter((p) => !p.name && p.kind === k) })).filter((x) => x.ps.length);
+          return (
+            <div class="town"><h3>{town || T.unknownTown}</h3>
+              <ul>
+                {named.map((p) => { const f = osmFacts(lang, p); return (
+                  <li><span class="k">{osmKindName(lang, p.kind)}</span> {p.name}
+                    {f.length > 0 && <span class="muted"> · {f.join(" · ")}</span>}
+                    {" "}<a href={osmMapUrl(p)} rel="nofollow noopener" target="_blank">{T.map}</a>
+                    {osmWebsite(p) && <> · <a href={osmWebsite(p)!} rel="nofollow noopener" target="_blank">{T.site}</a></>}</li>); })}
+                {unnamed.map((x) => (
+                  <li><span class="k">{x.ps.length === 1 ? osmKindName(lang, x.k) : `${x.ps.length} ${osmKindName(lang, x.k, true)}`}</span>{" "}
+                    {x.ps.map((p, i) => <a class="pin" href={osmMapUrl(p)} rel="nofollow noopener" target="_blank" aria-label={`${osmKindName(lang, x.k)} ${i + 1}: ${T.map}`}>{x.ps.length === 1 ? T.map : i + 1}</a>)}</li>))}
+              </ul>
+            </div>);
+        })}</div>
+      </section>)}
+    <p class="credit">{OSM_CREDIT[lang]} <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">openstreetmap.org/copyright</a></p>
+  </div>
+  <style>
+    .out { display: grid; gap: 26px; padding-block: 24px 8px; min-width: 0; }
+    .ohead { display: grid; gap: 10px; max-width: 72ch; }
+    .ohead h1 { font-size: clamp(1.6rem, 4.5vw, 2.5rem); line-height: 1.1; }
+    .crumb, .stats { margin: 0; color: var(--muted); font-size: .92rem; }
+    .lead { color: var(--muted); margin: 0; }
+    .others { display: flex; flex-wrap: wrap; gap: 8px; }
+    .others a { padding: 8px 14px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow); font-weight: 700; font-size: .9rem; text-decoration: none; }
+    section { display: grid; gap: 12px; min-width: 0; }
+    section h2 { font-size: 1.35rem; font-weight: 800; }
+    .cantons { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+    .cantons li { background: var(--card); border-radius: 12px; padding: 10px 14px; box-shadow: var(--shadow); display: flex; justify-content: space-between; gap: 8px; }
+    .cantons a { font-weight: 700; text-decoration: none; }
+    .cantons span, .muted { color: var(--muted); }
+    .star { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+    .towns { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+    .town { background: var(--card); border-radius: 14px; padding: 12px 14px; box-shadow: var(--shadow); min-width: 0; overflow-wrap: anywhere; }
+    .town h3 { font-size: 1.02rem; margin: 0 0 6px; }
+    .town ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; font-size: .93rem; }
+    .k { font-weight: 700; }
+    .pin { display: inline-block; min-width: 1.6em; text-align: center; margin: 1px 2px; padding: 0 4px; border-radius: 6px; background: var(--bg, #f4f1ea); text-decoration: none; font-size: .85rem; }
+    .credit { font-size: .82rem; color: var(--muted); }
+    .empty { padding: 18px; background: var(--card); border-radius: 16px; }
+  </style>
+</Base>

@@ -94,4 +94,8 @@ export type Attraction = {
   image_author: string | null;
   image_license: string | null;
   image_license_url: string | null;
+  // Kindergeburtstag (kinderagenda-birthdaycheck): nur Angaben mit wörtlichem Zitat der offiziellen Seite
+  birthday_info?: BirthdayInfo | null;
 } & PerLang<"summary", string | null>;
+export type BirthdayInfo = { result: string; offer?: boolean; offer_quote?: string; source?: string | null; price?: string; price_quote?: string;
+  booking_required?: boolean; program_de?: string; program_fr?: string; program_quote?: string };

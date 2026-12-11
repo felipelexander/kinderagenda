@@ -38,7 +38,7 @@ for (const e of events) {
 }
 const usedCats = new Set(events.flatMap((e) => e.categories));
 const topics = categories.filter((c) => usedCats.has(c.key) && c.key !== "ferienpass");
-const ages = Array.from({ length: 17 }, (_, i) => i);
+const ages = Array.from({ length: 18 }, (_, i) => i); // 0–17 (Teenager, 11.12.2026)
 const placesWithPage = places.filter((p) => placeHasPage(all, p.id, lang));
 const alternates = Object.fromEntries(LANGS.map((l) => [l, homePath(l)]));
 const next = events[0];

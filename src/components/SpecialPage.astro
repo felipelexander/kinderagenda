@@ -1,0 +1,110 @@
+---
+// Kindergeburtstag, Ferienlager & Camps, Mit Teenagern (11.12.2026). Gefiltert aus Terminen, Ausflugszielen und OSM-Orten.
+import Base from "../layouts/Base.astro";
+import EventCard from "./EventCard.astro";
+import AttractionCard from "./AttractionCard.astro";
+import type { Lang } from "../lib/types";
+import { LANGS } from "../lib/types";
+import { t, hasLang, cantonName, ALL_CANTONS } from "../lib/i18n";
+import { loadData } from "../lib/data";
+import { loadAttractions, attractionHasLang, attractionPath } from "../lib/attractions";
+import { SPT, SPECIALS, BT, OWN_CAMPS, specialPath, isCamp, isTeenEvent, isTeenAttraction, hasBirthday, type SpecialKey } from "../lib/special";
+import { loadOsm, TEEN_KINDS, OSM_CREDIT, osmKindName, osmMapUrl, type OsmPlace } from "../lib/outdoor";
+import { THT, themePath } from "../lib/themes";
+import { OUT_T, outPath } from "../lib/outdoor";
+interface Props { lang: Lang; page: SpecialKey }
+const { lang, page } = Astro.props;
+const T = SPT[page][lang], G = t[lang];
+const { events: allEvents, categories } = await loadData();
+const evs = allEvents.filter((e) => hasLang(e, lang));
+const attrs = (await loadAttractions()).filter((a) => attractionHasLang(a, lang));
+
+const events = page === "camps" ? evs.filter((e) => isCamp(e, lang)) : page === "teens" ? evs.filter(isTeenEvent) : [];
+const attractions = page === "teens" ? attrs.filter((a) => isTeenAttraction(a, lang)) : page === "birthday" ? attrs.filter(hasBirthday) : [];
+const teenSpots: OsmPlace[] = page === "teens" ? (await loadOsm()).filter((p) => TEEN_KINDS.includes(p.kind)) : [];
+const spotsByCanton = ALL_CANTONS.map((c) => ({ c, ps: teenSpots.filter((p) => p.canton === c).sort((a, b) => (a.municipality ?? "~").localeCompare(b.municipality ?? "~", lang)) })).filter((x) => x.ps.length);
+// Geburtstage nach Kanton
+const groups = new Map<string, typeof attractions>();
+for (const a of attractions) groups.set(a.canton, [...(groups.get(a.canton) ?? []), a]);
+const byCanton = [...groups.entries()].sort((a, b) => cantonName(lang, a[0]).localeCompare(cantonName(lang, b[0]), lang));
+// Ferienlager: eigene Angebote zählen nicht für die Indexierung – die Seite soll nicht nur aus unseren Lagern bestehen
+const total = (page === "camps" ? events.filter((e) => !e.own_offer).length : events.length) + attractions.length + teenSpots.length;
+events.sort((a, b) => Number(a.own_offer) - Number(b.own_offer));
+const alternates = Object.fromEntries(LANGS.map((l) => [l, specialPath(l, page)]));
+const jsonLd = { "@context": "https://schema.org", "@type": "CollectionPage", name: T.h1, description: T.desc, url: new URL(specialPath(lang, page), Astro.site).href };
+const prog = (a: (typeof attractions)[number]) => (lang === "fr" || lang === "it" ? a.birthday_info?.program_fr : a.birthday_info?.program_de);
+// Italienisch/Englisch: Programm nur zeigen, wenn es eine passende Sprache gibt (de/fr liegen vor) – sonst nur Preis und Link
+const showProg = lang === "de" || lang === "fr";
+---
+<Base lang={lang} title={`${T.title} – ${G.siteName}`} description={T.desc} alternates={alternates} jsonLd={jsonLd} noindex={total < 3}>
+  <div class="wrap sp">
+    <header class="shead">
+      <h1>{T.h1}</h1>
+      {T.intro.map((p) => <p class="lead">{p}</p>)}
+      <nav class="others">
+        {SPECIALS.filter((k) => k !== page).map((k) => <a href={specialPath(lang, k)}>{SPT[k][lang].nav}</a>)}
+        {page === "teens" && <a href={outPath(lang, "swim")}>{OUT_T.swim[lang].nav}</a>}
+        {page === "birthday" && <a href={themePath(lang, "rain")}>{THT.rain[lang].nav}</a>}
+        {page !== "teens" && <a href={outPath(lang, "play")}>{OUT_T.play[lang].nav}</a>}
+      </nav>
+    </header>
+    {page === "camps" && (
+      <section class="own"><h2>{T.extra}</h2>
+        <ul>{OWN_CAMPS[lang].map((o) => <li><a href={o.url} target="_blank" rel="noopener"><b>{o.name}</b></a> – {o.text}</li>)}</ul>
+      </section>)}
+    {total === 0 && <p class="empty">{T.empty}</p>}
+    {events.length > 0 && <section><h2>{T.events}</h2><div class="grid">{events.slice(0, 60).map((e) => <EventCard lang={lang} e={e} categories={categories} />)}</div></section>}
+    {page === "birthday" && byCanton.length > 0 && (
+      <section><h2>{T.attractions}</h2>
+        {byCanton.map(([c, list]) => (
+          <div class="cgroup"><h3>{cantonName(lang, c)}</h3>
+            <div class="bgrid">{list.map((a) => { const b = a.birthday_info!; return (
+              <article class="bcard">
+                <h4><a href={attractionPath(lang, a)}>{a.name}</a></h4>
+                <p class="muted">{a.locality}</p>
+                {showProg && prog(a) && <p>{prog(a)}</p>}
+                {b.price && <p><b>{BT[lang].price}:</b> {b.price}</p>}
+                {b.booking_required && <p class="muted">{BT[lang].booking}</p>}
+                {(b.source ?? a.website) && <p class="src"><a href={b.source ?? a.website!} target="_blank" rel="noopener">{T.extra} ↗</a> <span class="muted">· {BT[lang].source}</span></p>}
+              </article>); })}</div>
+          </div>))}
+      </section>)}
+    {page === "teens" && attractions.length > 0 && <section><h2>{T.attractions}</h2><div class="grid">{attractions.slice(0, 36).map((a) => <AttractionCard lang={lang} a={a} />)}</div></section>}
+    {spotsByCanton.length > 0 && (
+      <section><h2>{T.extra}</h2>
+        <div class="spots">{spotsByCanton.map(({ c, ps }) => (
+          <details><summary>{cantonName(lang, c)} <span class="muted">({ps.length})</span></summary>
+            <ul>{ps.map((p) => <li><span class="k">{osmKindName(lang, p.kind)}</span> {p.name ?? ""}{p.municipality && <span class="muted"> · {p.municipality}</span>} <a href={osmMapUrl(p)} target="_blank" rel="nofollow noopener">↗</a></li>)}</ul>
+          </details>))}</div>
+        <p class="credit">{OSM_CREDIT[lang]} <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">openstreetmap.org/copyright</a></p>
+      </section>)}
+  </div>
+  <style>
+    .sp { display: grid; gap: 28px; padding-block: 24px 8px; min-width: 0; }
+    .shead { display: grid; gap: 10px; max-width: 70ch; }
+    .shead h1 { font-size: clamp(1.7rem, 4.5vw, 2.6rem); line-height: 1.1; }
+    .lead { color: var(--muted); margin: 0; }
+    .others { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .others a { padding: 8px 14px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow); font-weight: 700; font-size: .9rem; text-decoration: none; }
+    section { display: grid; gap: 14px; min-width: 0; }
+    section h2 { font-size: 1.4rem; font-weight: 800; }
+    .cgroup { display: grid; gap: 10px; margin-bottom: 10px; }
+    .cgroup h3 { font-size: 1.05rem; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 14px; }
+    .bgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 12px; }
+    .bcard { background: var(--card); border-radius: 16px; padding: 14px 16px; box-shadow: var(--shadow); display: grid; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+    .bcard h4 { margin: 0; font-size: 1.05rem; }
+    .bcard p { margin: 0; font-size: .93rem; }
+    .muted { color: var(--muted); }
+    .src { font-size: .85rem; }
+    .own { background: var(--card); border-radius: 16px; padding: 14px 18px; box-shadow: var(--shadow); }
+    .own ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+    .spots { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 8px; align-items: start; }
+    details { background: var(--card); border-radius: 12px; padding: 10px 14px; box-shadow: var(--shadow); min-width: 0; overflow-wrap: anywhere; }
+    summary { cursor: pointer; font-weight: 700; }
+    details ul { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: .92rem; }
+    .k { font-weight: 700; }
+    .credit { font-size: .82rem; color: var(--muted); }
+    .empty { padding: 18px; background: var(--card); border-radius: 16px; }
+  </style>
+</Base>

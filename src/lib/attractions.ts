@@ -11,7 +11,7 @@ export function loadAttractions(): Promise<Attraction[]> {
     if (IS_DEMO || !url || !key) return [];
     const sb = createClient(url, key, { db: { schema: "kinderagenda" } });
     const { data, error } = await sb.from("attractions")
-      .select("id,slug,name,kind,canton,locality,address,website,age_min,age_max,rain_ok,stroller_ok,duration_hint,highlights,highlights_fr,highlights_it,highlights_en,source_urls,summary_de,summary_fr,summary_it,summary_en,lat,lon,image_url,image_page,image_author,image_license,image_license_url")
+      .select("id,slug,name,kind,canton,locality,address,website,age_min,age_max,rain_ok,stroller_ok,duration_hint,highlights,highlights_fr,highlights_it,highlights_en,source_urls,summary_de,summary_fr,summary_it,summary_en,lat,lon,image_url,image_page,image_author,image_license,image_license_url,birthday_info")
       .eq("status", "published").order("name");
     if (error) throw new Error(`Supabase attractions: ${error.message}`);
     return (data ?? []) as Attraction[];

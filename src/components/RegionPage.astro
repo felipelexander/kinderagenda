@@ -34,7 +34,7 @@ const attractions = (await loadAttractions()).filter((a) => a.canton === canton 
 const thin = events.length < MIN_EVENTS_PER_PAGE && attractions.length + hikes.length < 3;
 const subPlaces = locality ? [] : localitiesWithPage(all, canton, lang);
 ---
-<Base lang={lang} title={`${h1} – ${T.siteName}`} description={desc} alternates={alternates} noindex={thin}>
+<Base lang={lang} title={`${locality ? h1 : T.cantonTitle(cPhrase)} – ${T.siteName}`} description={desc} alternates={alternates} noindex={thin}>
   <section class="band"><div class="wrap">
     <nav class="crumbs"><a href={homePath(lang)}>{T.siteName}</a>{locality && <> / <a href={cantonPath(lang, canton)}>{cName}</a></>}</nav>
     <h1>{h1}</h1>
@@ -48,7 +48,7 @@ const subPlaces = locality ? [] : localitiesWithPage(all, canton, lang);
     {thin && <p class="few">{events.length ? T.fewHere : T.noneHere} <a class="btn" href={T.submitPath}>{T.submitCta}</a></p>}
     <div class="grid">{events.map((e) => <EventCard lang={lang} e={e} categories={categories} />)}</div>
     {attractions.length > 0 && <section class="hikes"><h2>{AT[lang].inPlace(name)}</h2><div class="grid">{attractions.slice(0, 9).map((a) => <AttractionCard lang={lang} a={a} />)}</div>{attractions.length > 9 && <a href={attractionsPath(lang)}>{AT[lang].nav} →</a>}</section>}
-    {hikes.length > 0 && <section class="hikes"><h2>{HT[lang].locH1(name)}</h2><div class="grid">{hikes.slice(0, 6).map((h) => <HikeCard lang={lang} h={h} />)}</div>{locality && <a href={hikesLocalityPath(lang, locality)}>{HT[lang].all} →</a>}</section>}
+    {hikes.length > 0 && <section class="hikes"><h2>{!locality && lang === "it" ? `Escursioni con bambini in ${name}` : HT[lang].locH1(name)}</h2><div class="grid">{hikes.slice(0, 6).map((h) => <HikeCard lang={lang} h={h} />)}</div>{locality && <a href={hikesLocalityPath(lang, locality)}>{HT[lang].all} →</a>}</section>}
     {stay && <aside class="stay"><h2>{T.stayTitle}</h2><p>{T.stayText}</p><a class="btn" href={stay} rel="noopener" target="_blank">{T.stayLink} ↗</a></aside>}
     {ours.length > 0 && <nav class="ours">{ours.map((r) => <a href={stayRegionPath(lang, r)}>{ST[lang].h1(r.name[lang])} →</a>)}</nav>}
   </div>

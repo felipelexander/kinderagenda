@@ -31,6 +31,9 @@ const ours = locality ? [] : regionsInCanton(canton);
 const hikes = (await loadHikes()).filter((h) => h.canton === canton && (!locality || h.locality === locality) && hikeHasLang(h, lang));
 const attractions = (await loadAttractions()).filter((a) => a.canton === canton && (!locality || a.locality === locality) && attractionHasLang(a, lang));
 // dünn = weder genug Termine noch Ausflugsziele oder Wanderungen
+// Zahl oben: alles auf der Seite, nicht nur Termine (Luzern hat 0 Termine, aber 9 Ausflugsziele und Wanderungen)
+const stats = [attractions.length && AT[lang].count(attractions.length), hikes.length && HT[lang].count(hikes.length), events.length && T.results(events.length)]
+  .filter(Boolean).join(" · ") || T.results(0);
 const thin = events.length < MIN_EVENTS_PER_PAGE && attractions.length + hikes.length < 3;
 const subPlaces = locality ? [] : localitiesWithPage(all, canton, lang);
 ---
@@ -39,7 +42,7 @@ const subPlaces = locality ? [] : localitiesWithPage(all, canton, lang);
     <nav class="crumbs"><a href={homePath(lang)}>{T.siteName}</a>{locality && <> / <a href={cantonPath(lang, canton)}>{cName}</a></>}</nav>
     <h1>{h1}</h1>
     <p>{desc}</p>
-    <p class="stats">{T.results(events.length)}</p>
+    <p class="stats">{stats}</p>
   </div></section>
   <div class="wrap body">
     {subPlaces.length > 0 && (

@@ -21,6 +21,8 @@ export const themePath = (lang: Lang, k: ThemeKey) => (k === "rain" ? `${attract
 
 const XMAS = /weihnacht|advent|samichlaus|nikolaus|christkind|krippe|grittib|lebkuchen|guetzli|noël|noel|saint-nicolas|st-nicolas|biscôme|natale|avvento|babbo|presepe|christmas|santa/i;
 const WINTER = /schlitt|\bski|snowboard|schnee|eislauf|schlittschuh|eisbahn|iglu|luge|patin|neige|raquette|slitt|pattin|\bneve\b|ciaspol|snow|skating|sledg|\bwinter(?!thur)|hiver|inverno/i; // nicht: Winterthur, Genève
+const SNOW = /schlitt|eisbahn|eislauf|schlittschuh|patinoire|pattinaggio|ice rink|luge|slitt|sledg|snowtubing|snow tubing|skilift|t[ée]l[ée]ski|jardin des neiges|snowpark|funslope|eishalle|eisfeld/i;
+const SNOW_TEXT = /eisbahn|schlittschuh|patinoire|pista di pattinaggio|ice rink|snowtubing|snow tubing|skilift|t[ée]l[ée]ski|übungslift|skifahren|skischule|école de ski|scuola di sci|ski school|schlittelweg|schlittelbahn|eishalle|eisfeld|eislauf|patinage/i; // nicht «piste de luge»: Sommerrodelbahnen
 // von Natur aus drinnen; ausdrücklich "eher bei schönem Wetter" (rain_ok = false) bleibt draussen
 const INDOOR = new Set(["museum", "science", "indoor"]);
 // Gratis: Preis 0 oder ausdrücklich "gratis/Eintritt frei" in der Preisangabe (nicht "frei" allein: freiwillig, Freitag …)
@@ -36,14 +38,18 @@ export function themeItems(k: ThemeKey, lang: Lang, d: { events: EventItem[]; hi
   if (k === "stroller") return { events: [], hikes: d.hikes.filter((h) => h.stroller_ok === true), attractions: d.attractions.filter((a) => a.stroller_ok === true) };
   if (k === "toddler") return { events: d.events.filter((e) => small(e.age_min)), hikes: d.hikes.filter((h) => small(h.min_age)), attractions: d.attractions.filter((a) => small(a.age_min)) };
   if (k === "christmas") return { events: d.events.filter((e) => XMAS.test(evText(e, lang))), hikes: [], attractions: [] };
+  // Schnee und Eis zuerst (Eisbahnen, Snowtubing, Skilifte, Schlittelangebote), danach warme Ziele.
+  // Nur eindeutige Schnee-/Eis-Wörter: «Winter» allein trifft auch «im Winter geschlossen».
+  const snow = d.attractions.filter((a) => SNOW.test(a.name) || SNOW_TEXT.test(a[`summary_${lang}`] ?? ""));
   return {
     events: d.events.filter((e) => WINTER.test(evText(e, lang)) && !XMAS.test(evText(e, lang))),
     hikes: d.hikes.filter((h) => WINTER.test(`${h.name} ${h.season ?? ""}`)),
-    attractions: d.attractions.filter((a) => a.kind === "bath" || a.kind === "indoor" || (a.rain_ok && a.kind === "science")),
+    snow,
+    attractions: d.attractions.filter((a) => !snow.includes(a) && (a.kind === "bath" || a.kind === "indoor" || (a.rain_ok && a.kind === "science"))),
   };
 }
 
-type Txt = { nav: string; title: string; h1: string; desc: string; intro: string[]; events: string; hikes: string; attractions: string; empty: string };
+type Txt = { nav: string; title: string; h1: string; desc: string; intro: string[]; events: string; hikes: string; attractions: string; empty: string; snow?: string };
 export const THT: Record<ThemeKey, Record<Lang, Txt>> = {
   rain: {
     de: { nav: "Bei Regen", title: "Ausflüge mit Kindern bei Regen", h1: "Regenwetter-Ausflüge mit Kindern",
@@ -82,22 +88,22 @@ export const THT: Record<ThemeKey, Record<Lang, Txt>> = {
       events: "Advent dates", hikes: "", attractions: "", empty: "No Christmas events right now. The page fills up from November." },
   },
   winter: {
-    de: { nav: "Winter", title: "Winter mit Kindern: Schlitteln, Eis & Ausflüge", h1: "Winterausflüge mit Kindern",
-      desc: "Schlitteln, Eislaufen, Winterwanderungen und warme Ausflugsziele für Familien in der Schweiz.",
-      intro: ["Schnee, Eis und kurze Tage: Hier findest du Winter-Termine für Kinder, Winterwanderungen und Ausflugsziele, die auch bei Kälte Spass machen – Bäder, Indoor-Spielwelten und Science Center.", "Bei Schnee- und Eisangeboten vorher die aktuellen Verhältnisse auf der offiziellen Seite prüfen."],
-      events: "Winter-Termine", hikes: "Winterwanderungen", attractions: "Warm bleiben: Bäder & Indoor", empty: "Noch keine Wintereinträge." },
-    fr: { nav: "Hiver", title: "L'hiver avec des enfants : luge, glace et sorties", h1: "Sorties d'hiver avec des enfants",
-      desc: "Luge, patinage, randonnées d'hiver et sorties au chaud pour les familles en Suisse.",
+    de: { nav: "Winter", title: "Ausflüge im Winter mit Kindern: Schlitteln, Eisbahn & Indoor", h1: "Ausflüge im Winter mit Kindern",
+      desc: "Winterausflüge mit Kindern in der Schweiz: Schlittelwege, Eisbahnen, Schneeschuh- und Winterwanderungen, dazu Hallenbäder und Indoor-Ziele für kalte Tage.",
+      intro: ["Schnee, Eis und kurze Tage: Hier findest du Schlittelwege, Eisbahnen, Schneeschuh- und Winterwanderungen und Winter-Termine für Kinder – und für ganz kalte Tage Hallenbäder, Indoor-Spielwelten und Science Center.", "Bei Schnee- und Eisangeboten vorher die aktuellen Verhältnisse auf der offiziellen Seite prüfen."],
+      events: "Winter-Termine", hikes: "Schlittelwege & Winterwanderungen", attractions: "Warm bleiben: Bäder & Indoor", empty: "Noch keine Wintereinträge.", snow: "Schnee & Eis: Eisbahnen, Pisten, Snowtubing" },
+    fr: { nav: "Hiver", title: "Activités en famille en hiver : luge, patinoire et sorties", h1: "Activités en famille en hiver",
+      desc: "Que faire en hiver avec des enfants en Suisse ? Pistes de luge, patinoires, raquettes et randonnées d'hiver, piscines et jeux couverts pour les jours froids.",
       intro: ["Neige, glace et journées courtes : voici des activités d'hiver pour enfants, des randonnées hivernales et des excursions agréables même par le froid – piscines, espaces de jeux couverts et centres scientifiques.", "Pour la neige et la glace, vérifie les conditions actuelles sur le site officiel."],
-      events: "Activités d'hiver", hikes: "Randonnées d'hiver", attractions: "Au chaud : piscines et jeux couverts", empty: "Pas encore d'entrées d'hiver." },
+      events: "Activités d'hiver", hikes: "Luge, raquettes et randonnées d'hiver", attractions: "Au chaud : piscines et jeux couverts", empty: "Pas encore d'entrées d'hiver.", snow: "Neige et glace : patinoires, pistes, snowtubing" },
     it: { nav: "Inverno", title: "Inverno con i bambini: slitta, ghiaccio e gite", h1: "Gite invernali con i bambini",
       desc: "Slitta, pattinaggio, escursioni invernali e mete al caldo per famiglie in Svizzera.",
       intro: ["Neve, ghiaccio e giornate corte: ecco attività invernali per bambini, escursioni invernali e mete piacevoli anche col freddo – piscine, giochi al coperto e centri scientifici.", "Per neve e ghiaccio, controlla le condizioni attuali sul sito ufficiale."],
-      events: "Attività invernali", hikes: "Escursioni invernali", attractions: "Al caldo: piscine e giochi al coperto", empty: "Ancora nessuna voce invernale." },
+      events: "Attività invernali", hikes: "Slitta, ciaspole ed escursioni invernali", attractions: "Al caldo: piscine e giochi al coperto", empty: "Ancora nessuna voce invernale.", snow: "Neve e ghiaccio: piste di pattinaggio, skilift, snowtubing" },
     en: { nav: "Winter", title: "Winter with kids: sledging, ice & days out", h1: "Winter days out with kids",
       desc: "Sledging, ice skating, winter walks and warm days out for families in Switzerland.",
       intro: ["Snow, ice and short days: here are winter events for kids, winter walks and places that are fun even in the cold – pools, indoor play and science centres.", "For snow and ice activities, check current conditions on the official website first."],
-      events: "Winter events", hikes: "Winter walks", attractions: "Stay warm: pools & indoor play", empty: "No winter entries yet." },
+      events: "Winter events", hikes: "Sledging runs & winter walks", attractions: "Stay warm: pools & indoor play", empty: "No winter entries yet.", snow: "Snow & ice: rinks, slopes, snow tubing" },
   },
   free: {
     de: { nav: "Gratis", title: "Gratis-Ausflüge und Angebote für Kinder", h1: "Gratis mit Kindern: kostenlose Angebote",

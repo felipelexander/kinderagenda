@@ -35,7 +35,7 @@ const relatedFill = related.length < 3
   : [];
 
 // Event-Schema nur mit belegten Feldern.
-const jsonLd: Record<string, unknown> = {
+const single: Record<string, unknown> = {
   "@context": "https://schema.org",
   "@type": "Event",
   name: e.title,
@@ -53,6 +53,14 @@ const jsonLd: Record<string, unknown> = {
   ...(e.price_chf != null && { offers: { "@type": "Offer", price: e.price_chf, priceCurrency: "CHF", url: e.registration_url ?? e.source_url } }),
   ...((e.age_min != null || e.age_max != null) && { typicalAgeRange: `${e.age_min ?? 0}-${e.age_max ?? ""}` }),
 };
+// Serie: ein Event-Eintrag pro Termin, sonst wirkt erster bis letzter Termin wie ein durchgehendes Event.
+const jsonLd = e.dates
+  ? { "@context": "https://schema.org", "@graph": e.dates.map((d) => {
+      const { "@context": _c, startDate: _s, endDate: _e, ...rest } = single;
+      return { ...rest, startDate: d.starts_at, ...(d.ends_at && { endDate: d.ends_at }) };
+    }) }
+  : single;
+const ownLinks = !!e.dates && new Set(e.dates.map((d) => d.source_url)).size > 1;
 const desc = (text ?? `${e.title} – ${formatDate(lang, e.starts_at, false)}${e.locality ? ", " + e.locality : ""}`).slice(0, 160);
 ---
 <Base lang={lang} title={`${e.title} – ${T.siteName}`} description={desc} alternates={alternates} jsonLd={jsonLd}>
@@ -81,7 +89,11 @@ const desc = (text ?? `${e.title} – ${formatDate(lang, e.starts_at, false)}${e
           {e.source_label && <p class="muted credit">{e.source_label.includes(":") ? e.source_label : `${T.source}: ${e.source_label}`}</p>}
         </div>
         <dl class="facts">
-          <div><dt>{T.when}</dt><dd>{formatRange(lang, e.starts_at, e.ends_at, e.all_day)}</dd></div>
+          {e.dates
+            ? <div><dt>{T.dates}</dt><dd><ul class="dates">{e.dates.map((d) => <li>{ownLinks
+                ? <a href={d.registration_url ?? d.source_url} rel="nofollow noopener" target="_blank">{formatRange(lang, d.starts_at, d.ends_at, d.all_day)}</a>
+                : formatRange(lang, d.starts_at, d.ends_at, d.all_day)}</li>)}</ul></dd></div>
+            : <div><dt>{T.when}</dt><dd>{formatRange(lang, e.starts_at, e.ends_at, e.all_day)}</dd></div>}
           {whereLines.length > 0 && <div><dt>{T.where}</dt><dd>{whereLines.map((l) => <span class="line">{l}</span>)}
             {mapQuery && <a class="maplink" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`} rel="noopener" target="_blank">{T.map} ↗</a>}</dd></div>}
           {age && <div><dt>{T.age}</dt><dd>{age}</dd></div>}
@@ -106,6 +118,8 @@ const desc = (text ?? `${e.title} – ${formatDate(lang, e.starts_at, false)}${e
   </div>
 
   <style>
+    .dates { list-style: none; margin: 0; padding: 0; }
+    .dates li + li { margin-top: .2rem; }
     .page { display: grid; gap: 28px; padding-block: 20px 0; }
     .back { font-weight: 600; text-decoration: none; width: fit-content; }
     .event { background: var(--card); border-radius: 20px; box-shadow: var(--shadow); overflow: hidden; }

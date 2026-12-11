@@ -2,6 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import type { Lang, Place, Category, EventItem } from "./types";
 import { hasLang } from "./i18n";
 import { demoPlaces, demoCategories, demoEvents } from "./demo";
+import { groupSeries } from "./series";
 
 // Eine Themenseite erscheint erst ab so vielen echten Einträgen (leere Seiten schaden).
 export const MIN_EVENTS_PER_PAGE = Number(import.meta.env.MIN_EVENTS_PER_PAGE ?? 3);
@@ -40,7 +41,7 @@ async function fromSupabase(): Promise<Data> {
     price_chf: row.price_chf == null ? null : Number(row.price_chf),
     categories: (row.event_categories ?? []).map((x: any) => x.categories?.key).filter(Boolean),
   })) as EventItem[];
-  return { places: p.data as Place[], categories: c.data as Category[], events };
+  return { places: p.data as Place[], categories: c.data as Category[], events: groupSeries(events) };
 }
 
 

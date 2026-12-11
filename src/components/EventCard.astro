@@ -21,7 +21,7 @@ const topics = categories.filter((c) => e.categories.includes(c.key) && c.key !=
   <div class="ticket-body">
     <Motif categories={e.categories} size={44} class="card-motif" />
     <h3>{e.title}</h3>
-    <div class="where">{[time, where].filter(Boolean).join(" · ")}</div>
+    <div class="where">{[time, where, e.dates && T.moreDates(e.dates.length - 1)].filter(Boolean).join(" · ")}</div>
     <div class="badges">
       {e.own_offer && <span class="badge own">{T.ownBadge}</span>}
       {age && <span class="badge">{age}</span>}

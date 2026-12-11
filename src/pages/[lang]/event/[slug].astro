@@ -1,15 +1,20 @@
 ---
 import EventPage from "../../../components/EventPage.astro";
 import { loadData } from "../../../lib/data";
-import { hasLang } from "../../../lib/i18n";
+import { hasLang, eventPath } from "../../../lib/i18n";
 import { PREFIXED_LANGS, type Lang } from "../../../lib/types";
 export async function getStaticPaths() {
   const { places, events } = await loadData();
   return PREFIXED_LANGS.flatMap((lang) =>
-    events.filter((e) => hasLang(e, lang)).map((event) => ({ params: { lang, slug: event.slug }, props: { event, places } })),
+    events.filter((e) => hasLang(e, lang)).flatMap((event) => [
+      { params: { lang, slug: event.slug }, props: { event, places } },
+      // Alte Termin-Adressen einer Serie leiten auf die Serienseite weiter.
+      ...(event.aliases ?? []).map((slug) => ({ params: { lang, slug }, props: { event, places, alias: true } })),
+    ]),
   );
 }
 const lang = Astro.params.lang as Lang;
-const { event, places } = Astro.props;
+const { event, places, alias } = Astro.props as any;
+if (alias) return Astro.redirect(eventPath(lang, event), 301);
 ---
 <EventPage lang={lang} event={event} places={places} />

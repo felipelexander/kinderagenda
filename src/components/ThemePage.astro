@@ -20,7 +20,7 @@ const items = themeItems(theme, lang, {
   hikes: (await loadHikes()).filter((h) => hikeHasLang(h, lang)),
   attractions: (await loadAttractions()).filter((a) => attractionHasLang(a, lang)),
 });
-const total = items.events.length + items.hikes.length + items.attractions.length;
+const total = items.events.length + items.hikes.length + items.attractions.length + ("snow" in items ? items.snow.length : 0);
 // Ausflugsziele nach Kanton gruppieren (Regenseite), sonst flache Liste
 const groups = new Map<string, typeof items.attractions>();
 for (const a of items.attractions) groups.set(a.canton, [...(groups.get(a.canton) ?? []), a]);
@@ -39,6 +39,7 @@ const jsonLd = {
     </header>
     {total === 0 && <p class="empty">{T.empty}</p>}
     {items.events.length > 0 && <section><h2>{T.events}</h2><div class="grid">{items.events.slice(0, 48).map((e) => <EventCard lang={lang} e={e} categories={categories} />)}</div></section>}
+    {"snow" in items && items.snow.length > 0 && <section><h2>{T.snow}</h2><div class="grid">{items.snow.map((a) => <AttractionCard lang={lang} a={a} />)}</div></section>}
     {items.hikes.length > 0 && <section><h2>{T.hikes}</h2><div class="grid">{items.hikes.map((h) => <HikeCard lang={lang} h={h} />)}</div></section>}
     {items.attractions.length > 0 && (theme === "rain" || theme === "stroller"
       ? <section><h2>{T.attractions}</h2>{byCanton.map(([c, list]) => <div class="cgroup"><h3>{cantonName(lang, c)}</h3><div class="grid">{list.map((a) => <AttractionCard lang={lang} a={a} />)}</div></div>)}</section>

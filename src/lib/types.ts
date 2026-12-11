@@ -34,6 +34,9 @@ export type EventItem = {
   lat: number | null;
   lon: number | null;
   categories: string[];
+  // Nur bei Serien (mehrere Termine, eine Seite): alle Termine und die alten Termin-Slugs.
+  dates?: { starts_at: string; ends_at: string | null; all_day: boolean; source_url: string; registration_url: string | null }[];
+  aliases?: string[];
 } & PerLang<"summary", string | null>;
 
 export type Hike = {

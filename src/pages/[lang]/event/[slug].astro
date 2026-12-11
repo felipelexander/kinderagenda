@@ -4,9 +4,9 @@ import { loadData } from "../../../lib/data";
 import { hasLang, eventPath } from "../../../lib/i18n";
 import { PREFIXED_LANGS, type Lang } from "../../../lib/types";
 export async function getStaticPaths() {
-  const { places, events } = await loadData();
+  const { places, events, pastEvents } = await loadData();
   return PREFIXED_LANGS.flatMap((lang) =>
-    events.filter((e) => hasLang(e, lang)).flatMap((event) => [
+    [...events, ...pastEvents].filter((e) => hasLang(e, lang)).flatMap((event) => [
       { params: { lang, slug: event.slug }, props: { event, places } },
       // Alte Termin-Adressen einer Serie leiten auf die Serienseite weiter.
       ...(event.aliases ?? []).map((slug) => ({ params: { lang, slug }, props: { event, places, alias: true } })),

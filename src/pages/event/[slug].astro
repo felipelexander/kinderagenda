@@ -3,8 +3,8 @@ import EventPage from "../../components/EventPage.astro";
 import { loadData } from "../../lib/data";
 import { hasLang, eventPath } from "../../lib/i18n";
 export async function getStaticPaths() {
-  const { places, events } = await loadData();
-  const de = events.filter((e) => hasLang(e, "de"));
+  const { places, events, pastEvents } = await loadData();
+  const de = [...events, ...pastEvents].filter((e) => hasLang(e, "de"));
   return [
     ...de.map((event) => ({ params: { slug: event.slug }, props: { event, places } })),
     // Alte Termin-Adressen einer Serie leiten auf die Serienseite weiter.

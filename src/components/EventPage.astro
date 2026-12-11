@@ -5,6 +5,8 @@ import Motif from "./Motif.astro";
 import type { Lang, Place, EventItem } from "../lib/types";
 import { LANGS } from "../lib/types";
 import NearStay from "./NearStay.astro";
+import AttractionCard from "./AttractionCard.astro";
+import { loadAttractions, attractionHasLang, distKm } from "../lib/attractions";
 import { loadData, placeHasPage as hasPage, cantonsWithPage, localitiesWithPage } from "../lib/data";
 import { t, eventPath, homePath, placePath, placeName, formatDate, formatRange, formatAge, formatPrice, hasLang, summary, dateParts, cantonName, categoryName, cantonPath, localityPath } from "../lib/i18n";
 interface Props { lang: Lang; event: EventItem; places: Place[] }
@@ -28,6 +30,11 @@ const isPass = e.categories.includes("ferienpass");
 const topics = categories.filter((c) => e.categories.includes(c.key));
 const alternates = Object.fromEntries(LANGS.filter((l) => hasLang(e, l)).map((l) => [l, eventPath(l, e)]));
 const url = new URL(eventPath(lang, e), Astro.site).href;
+// Ausflugsziel des Events (attraction_id) oder belegte Ziele im Umkreis von 15 km
+const attractions = (await loadAttractions()).filter((a) => attractionHasLang(a, lang));
+const venue = e.attraction_id ? attractions.find((a) => a.id === e.attraction_id) : undefined;
+const nearby = e.lat == null ? [] : attractions.filter((a) => a !== venue && a.lat != null && distKm(e, a) <= 15)
+  .sort((a, b) => distKm(e, a) - distKm(e, b)).slice(0, 3);
 const related = events.filter((x) => x.id !== e.id && hasLang(x, lang) && x.title !== e.title
   && (e.locality ? x.locality === e.locality : x.canton === e.canton)).slice(0, 3);
 const relatedFill = related.length < 3
@@ -61,9 +68,16 @@ const jsonLd = e.dates
     }) }
   : single;
 const ownLinks = !!e.dates && new Set(e.dates.map((d) => d.source_url)).size > 1;
+// Suchtitel mit Ort und Datum: gesucht wird «knie lugano», «mercatino brione», nicht nur der Eventname.
+const day = (iso: string) => new Intl.DateTimeFormat(`${lang}-CH`, { timeZone: "Europe/Zurich", day: "numeric", month: "long", year: "numeric" }).format(new Date(iso));
+const placeCore = e.locality?.replace(/\s*\(.*\)\s*$/, "").trim();
+const titlePlace = e.locality && placeCore && !e.title.toLowerCase().includes(placeCore.toLowerCase()) ? ` ${T.evIn(e.locality)}` : "";
+const lastIso = e.dates ? e.dates[e.dates.length - 1].starts_at : e.starts_at;
+const titleWhen = e.past ? T.evLast(day(lastIso)) : e.dates ? `${T.evFrom(day(e.starts_at))}, ${T.evDates(e.dates.length)}` : day(e.starts_at);
+const pageTitle = `${e.title}${titlePlace} – ${titleWhen} | ${T.siteName}`;
 const desc = (text ?? `${e.title} – ${formatDate(lang, e.starts_at, false)}${e.locality ? ", " + e.locality : ""}`).slice(0, 160);
 ---
-<Base lang={lang} title={`${e.title} – ${T.siteName}`} description={desc} alternates={alternates} jsonLd={jsonLd}>
+<Base lang={lang} title={pageTitle} description={desc} alternates={alternates} jsonLd={e.past ? undefined : jsonLd}>
   <div class="wrap page">
     <a class="back" href={homePath(lang)}>← {T.back}</a>
     <article class="event">
@@ -79,11 +93,12 @@ const desc = (text ?? `${e.title} – ${formatDate(lang, e.starts_at, false)}${e
 
       <div class="cols">
         <div class="text">
+          {e.past && <p class="note past">{T.evPast(day(lastIso))}</p>}
           {text && <p class="summary">{text}</p>}
           {isPass && <p class="note">{T.ferienpassNote}</p>}
           {e.own_offer && <p class="note own">{T.ownNote}</p>}
           <p class="actions">
-            {e.registration_url && <a class="btn primary" href={e.registration_url} rel="nofollow noopener" target="_blank">{T.register} ↗</a>}
+            {e.registration_url && !e.past && <a class="btn primary" href={e.registration_url} rel="nofollow noopener" target="_blank">{T.register} ↗</a>}
             <a class="btn" href={e.source_url} rel="nofollow noopener" target="_blank">{T.source} ↗</a>
           </p>
           {e.source_label && <p class="muted credit">{e.source_label.includes(":") ? e.source_label : `${T.source}: ${e.source_label}`}</p>}
@@ -102,6 +117,8 @@ const desc = (text ?? `${e.title} – ${formatDate(lang, e.starts_at, false)}${e
       </div>
     </article>
 
+    {venue && <section class="nearby"><h2>{T.evPlace}</h2><div class="grid"><AttractionCard lang={lang} a={venue} /></div></section>}
+    {nearby.length > 0 && <section class="nearby"><h2>{T.evNearby}</h2><div class="grid">{nearby.map((a) => <AttractionCard lang={lang} a={a} />)}</div></section>}
     {!e.own_offer && <NearStay lang={lang} lat={e.lat} lon={e.lon} canton={e.canton} />}
 
     {placeHasPage && <p><a href={placePath(lang, place!)}>{T.allIn} {placeName(lang, place!)}</a></p>}
@@ -118,6 +135,7 @@ const desc = (text ?? `${e.title} – ${formatDate(lang, e.starts_at, false)}${e
   </div>
 
   <style>
+    .note.past { border-left: 4px solid var(--sun); padding-left: 10px; }
     .dates { list-style: none; margin: 0; padding: 0; }
     .dates li + li { margin-top: .2rem; }
     .page { display: grid; gap: 28px; padding-block: 20px 0; }
@@ -155,7 +173,8 @@ const desc = (text ?? `${e.title} – ${formatDate(lang, e.starts_at, false)}${e
     .stay h2 { font-size: 1.3rem; font-weight: 800; }
     .stay p { margin: 0; max-width: 62ch; }
     .note.own { background: var(--pine-soft); }
-    .related { display: grid; gap: 14px; }
+    .related, .nearby { display: grid; gap: 14px; }
+    .nearby h2 { font-size: 1.4rem; font-weight: 800; }
     .related h2 { font-size: 1.4rem; font-weight: 800; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 14px; }
   </style>

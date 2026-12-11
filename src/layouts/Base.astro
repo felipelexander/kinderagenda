@@ -9,6 +9,7 @@ import { HT, hikesPath } from "../lib/hikes";
 import { MT, mapPath } from "../lib/map";
 import { AT, attractionsPath } from "../lib/attractions";
 import { ACCOUNT_PATH } from "../lib/family";
+import ChatBot from "../components/ChatBot.astro";
 const MINE = { de: "Mein FamilyMap", fr: "Mon FamilyMap", it: "Il mio FamilyMap", en: "My FamilyMap" } as const;
 const MINE_SHORT = { de: "Konto", fr: "Compte", it: "Account", en: "Account" } as const;
 
@@ -156,6 +157,7 @@ const T = t[lang];
         <span><a href={T.submitPath}>{T.submitCta}</a> · <a href={LEGAL_PATH[lang].imprint}>{LEGAL_PATH[lang].imprintLabel}</a> · <a href={LEGAL_PATH[lang].privacy}>{LEGAL_PATH[lang].privacyLabel}</a> · {SITE.domain}</span>
       </div>
     </footer>
+    <ChatBot lang={lang} />
     <script>
       // Eltern-Funktionen erst zeigen, wenn sie freigeschaltet sind (kinderagenda.feature_flags)
       import { revealFlagged } from "../lib/family";

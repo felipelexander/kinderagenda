@@ -2,7 +2,8 @@
 //
 // Wie kinderagenda-attractions: robots.txt respektieren, Seite + bis zu 2 Unterseiten laden, Claude liest Fakten
 // mit wörtlichem Zitat; ohne Claude geprüft: Zitat steht auf der Seite, Zahl steht im Zitat. Veröffentlicht nur,
-// wenn Länge oder Gehzeit belegt ist, der Weg für Kinder/Familien gedacht ist und mind. 2 Höhepunkte belegt sind.
+// wenn Länge oder Gehzeit belegt ist, der Weg für Kinder, Jugendliche oder Familien machbar ist (auch längere Tageswanderungen,
+// nicht alpin; Philipp 11.12.2026) und mind. 2 Höhepunkte belegt sind.
 //
 // Aufruf: POST mit Header x-cron-secret, Body { limit?: number, slug?: string, canton?: string, tier?: "light"|"write", dryRun?: boolean }
 // dryRun: prüft die genannten slugs (auch schon veröffentlichte), schreibt nichts und gibt das Ergebnis ins Log – zum Modellvergleich.
@@ -83,13 +84,13 @@ Return up to 2 URLs on the same website that describe THIS trail in more detail 
 
 const EXTRACT_SYSTEM = `You check a hike or themed trail for familymap.ch, a website for families with children in Switzerland, using only the official pages provided.
 Rules:
-- is_this_trail: true only if the pages clearly describe the named trail. for_families: true if it is meant for or suitable for children/families. open: false only if the pages say the trail was permanently closed, removed or discontinued. A seasonal closure (e.g. closed in winter, open June to October) is NOT closed: set open true and put the season into "season".
+- is_this_trail: true only if the pages clearly describe the named trail. for_families: true if children, teenagers or families can do it: any ordinary marked hiking or winter trail counts, also long day hikes (yellow hiking trails and white-red-white mountain trails, T1–T3). false only for alpine or technical routes (blue-white, T4 or harder, via ferrata, glacier, climbing) or if the pages say it is for experienced hikers only. open: false only if the pages say the trail was permanently closed, removed or discontinued. A seasonal closure (e.g. closed in winter, open June to October) is NOT closed: set open true and put the season into "season".
 - Every fact needs "quote": a short passage (max 160 characters) copied EXACTLY from the pages that proves it. If not stated, set quote to "" (empty) and value to 0, "" or false. Never estimate or convert from a map.
   - distance_km: route length in km. ascent_m / descent_m: metres of ascent/descent. duration_min: walking time in minutes (e.g. "1 h 30" = 90).
   - min_age only if an age is stated. stroller_ok only if prams/pushchairs (Kinderwagen, poussette, passeggino) are mentioned.
   - season: short German text, e.g. "Juni bis Oktober", only if stated. transport_stop: nearest public transport stop if stated.
   - start_point / end_point: as named on the page. is_loop: true if the page says it is a loop (Rundweg, boucle, giro ad anello).
-- highlights: 2 to 6 things children enjoy (stations, animals, playground, fire pit, water …), short phrases (max 8 words) in German (Swiss spelling, "ss"), French, Italian and English, each with an exact quote.
+- highlights: 2 to 6 things children or teenagers enjoy (stations, animals, playground, fire pit, water …), short phrases (max 8 words) in German (Swiss spelling, "ss"), French, Italian and English, each with an exact quote.
 - summary_*: two to three sentences for families in your own words, German (Swiss spelling), French, Italian, English. Only facts from the pages. No numbers at all (length, time, metres, ages are shown separately as verified facts), no prices, no judgements like easy/short/doable, no superlatives, no exclamation marks.`;
 
 Deno.serve(async (req) => {

@@ -15,6 +15,8 @@ Gebaut 11.12.2026 (Philipp: Phase 1–3, Funktionen versteckt bis zur Freischalt
 | `family_events` | 2 | Familien schlagen Treffen vor |
 | `messages` | 2 | Nachrichten zwischen Eltern über FamilyMap (E-Mail-Adresse bleibt verborgen) |
 | `groups` | 3 | Gruppen nach Region und Thema (Tabelle `groups`, 11 Startgruppen) |
+| `stories` | 2 | Eltern-Berichte über eigene Ausflüge (≥ 250 Wörter), Seiten unter /berichte, /fr/recits, /it/racconti, /en/stories |
+| `talks` | 3 | Online-Gesprächsrunden: ein Elternteil schlägt ein Thema vor, max. 12 Familien, Video über Jitsi |
 
 Ohne `login` ist alles aus, egal wie die anderen Schalter stehen. Ein Schalter wirkt sofort, ohne Neubau
 (Browser merken sich die Schalter höchstens 30 Minuten).
@@ -48,6 +50,22 @@ Ohne `login` ist alles aus, egal wie die anderen Schalter stehen. Ein Schalter w
   sperren: `update kinderagenda.accounts set status = 'blocked' where id = '…'`.
 - Nachrichten: erste Nachricht nur zu einem Beitrag, danach nur Antworten – keine kalten Nachrichten an Fremde.
 
+## Eltern-Berichte
+
+- KI prüft vor (blockt Kontaktdaten, Werbung, Kindernamen …), **veröffentlicht wird nie automatisch**: jede Einreichung
+  kommt mit „Freigeben / Ablehnen“ in die Inbox. Freigegebene Berichte erscheinen beim nächsten Neubau.
+- Öffentlich lesbar (anon, nur für den Build) sind nur freigegebene Berichte, ohne Konto-ID (RLS-Regel `stories_public_published`).
+- Ein Bericht kann an ein Ausflugsziel oder eine Wanderung aus der Merkliste gehängt werden; dort steht er dann als Link.
+- **Gutschein:** erster freigegebener Bericht eines Kontos im Kalenderjahr → `reward_status = 'due'`, Mail an die Familie
+  („Gutschein folgt“) und Meldung „Gutschein fällig“ in die Inbox. Ausgestellt wird er **von Hand**, bis Philipp das
+  Rabattprogramm (30 % Family Hostel) im Hub bestätigt; danach `reward_status = 'sent'`.
+
+## Gesprächsrunden
+
+- Thema, Beschreibung, Datum (frühestens in 1 Stunde). Raum `https://meet.jit.si/FamilyMap-<zufällig>`; den Link sehen nur
+  Teilnehmende und erst 15 Minuten vor Beginn. Höchstens 12 Familien, keine Aufnahme.
+- Unter jeder Runde steht der Hinweis auf Elternnotruf 0848 35 45 55, 147 und 144.
+
 ## Technik
 
 - Eigene Konten (`kinderagenda.accounts`), **nicht** `auth.users`: dort hängen sechs Trigger anderer Projekte.
@@ -56,7 +74,7 @@ Ohne `login` ist alles aus, egal wie die anderen Schalter stehen. Ein Schalter w
 - Gemeinschaftsinhalte sehen nur angemeldete Eltern; sie sind nicht in Sitemap oder Suchmaschinen.
 - Konto löschen im Profil löscht alles (ON DELETE CASCADE).
 - Zeitplan: pg_cron `kinderagenda-account` täglich 07:13 UTC.
-- Migrationen: `0020_family_accounts.sql`, `0021_account_cron.sql`.
+- Migrationen: `0020_family_accounts.sql`, `0021_account_cron.sql`, `0023_stories_talks.sql`.
 
 ## Später
 

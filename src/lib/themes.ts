@@ -19,7 +19,7 @@ export const SEGS = SEG;
 // Regenwetter hängt unter den Ausflugszielen, die saisonalen Seiten liegen oben
 export const themePath = (lang: Lang, k: ThemeKey) => (k === "rain" ? `${attractionsPath(lang)}/${SEG.rain[lang]}` : `${prefix(lang)}/${SEG[k][lang]}`);
 
-const XMAS = /weihnacht|advent|samichlaus|nikolaus|christkind|krippe|grittib|lebkuchen|guetzli|noël|noel|saint-nicolas|st-nicolas|biscôme|natale|avvento|babbo|presepe|christmas|santa/i;
+const XMAS = /weihnacht|kerzenzieh|christkind|chlaus|coulage de bougies|bougies|candele|candle[- ]dipping|advent|samichlaus|nikolaus|christkind|krippe|grittib|lebkuchen|guetzli|noël|noel|saint-nicolas|st-nicolas|biscôme|natale|avvento|babbo|presepe|christmas|santa/i;
 const WINTER = /schlitt|\bski|snowboard|schnee|eislauf|schlittschuh|eisbahn|iglu|luge|patin|neige|raquette|slitt|pattin|\bneve\b|ciaspol|snow|skating|sledg|\bwinter(?!thur)|hiver|inverno/i; // nicht: Winterthur, Genève
 const SNOW = /schlitt|eisbahn|eislauf|schlittschuh|patinoire|pattinaggio|ice rink|luge|slitt|sledg|snowtubing|snow tubing|skilift|t[ée]l[ée]ski|jardin des neiges|snowpark|funslope|eishalle|eisfeld/i;
 const SNOW_TEXT = /eisbahn|schlittschuh|patinoire|pista di pattinaggio|ice rink|snowtubing|snow tubing|skilift|t[ée]l[ée]ski|übungslift|skifahren|skischule|école de ski|scuola di sci|ski school|schlittelweg|schlittelbahn|eishalle|eisfeld|eislauf|patinage/i; // nicht «piste de luge»: Sommerrodelbahnen

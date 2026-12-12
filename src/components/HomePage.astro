@@ -11,6 +11,7 @@ import { ACCOUNT_PATH } from "../lib/family";
 import { loadOsm, OUT_KINDS, outPath, OUT_T } from "../lib/outdoor";
 import { specialPath, SPT, isCamp, hasBirthday } from "../lib/special";
 import { STAY_REGIONS, stayRegionPath } from "../lib/stays";
+import OwnOfferCard from "./OwnOfferCard.astro";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const T = t[lang];
@@ -123,6 +124,7 @@ const siteLd = {
       <h2>⛺ {AR.holidays}</h2>
       <a href={specialPath(lang, "camps")}><span>{SPT.camps[lang].nav}</span>{nCamps > 0 && <b>{nCamps}</b>}</a>
       {familyRegions.map((r) => <a href={stayRegionPath(lang, r)}><span>{r.name[lang]}</span></a>)}
+      <OwnOfferCard lang={lang} />
     </div>
     <div class="area">
       <h2>🎈 {AR.occasions}</h2>

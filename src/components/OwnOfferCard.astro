@@ -1,0 +1,40 @@
+---
+// Angebotskarte für unsere Familienwochen. Offen als eigenes Angebot gekennzeichnet, nur an Stellen, wo Familien
+// Ferien suchen. Ohne kommende Wochen (180 Tage) erscheint nichts.
+import type { Lang } from "../lib/types";
+import { loadOwnOffers, OO_T, type OwnOffer } from "../lib/ownOffers";
+interface Props { lang: Lang; canton?: "GL" | "VS"; max?: number }
+const { lang, canton, max = 2 } = Astro.props;
+const T = OO_T[lang];
+const all = await loadOwnOffers();
+const offers: OwnOffer[] = all.filter((o) => !canton || o.canton === canton).slice(0, max);
+const fmt = (d: string) => new Intl.DateTimeFormat(`${lang}-CH`, { day: "numeric", month: "short", timeZone: "Europe/Zurich" }).format(new Date(`${d}T12:00:00Z`));
+const image = offers.find((o) => o.image)?.image ?? null;
+---
+{offers.length > 0 && (
+  <aside class="oo" aria-label={T.label}>
+    {image && <img src={image} alt="" loading="lazy" decoding="async" />}
+    <div class="oo-body">
+      <p class="oo-label">{T.label}</p>
+      <h2>{T.title}</h2>
+      <ul>
+        {offers.map((o) => (
+          <li><b>{o.title}</b><span>{T.range(fmt(o.start), fmt(o.end))}{o.mixedGroup && ` · ${T.mixed}`}</span></li>
+        ))}
+      </ul>
+      <a class="btn" href={offers[0].link} target="_blank" rel="noopener">{T.cta} ↗</a>
+    </div>
+  </aside>
+)}
+<style>
+  .oo { display: grid; grid-template-columns: 1fr; background: var(--card, #fff); border: 2px solid var(--sun); border-radius: var(--radius); overflow: hidden; margin-block: 16px; }
+  .oo img { width: 100%; aspect-ratio: 16 / 7; object-fit: cover; display: block; }
+  .oo-body { padding: 14px 16px 16px; display: grid; gap: 8px; }
+  .oo-label { font-size: .78rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0; }
+  .oo h2 { margin: 0; font-size: 1.2rem; }
+  .oo ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .oo li { display: grid; gap: 1px; }
+  .oo li span { color: var(--muted); font-size: .92rem; }
+  .oo .btn { justify-self: start; }
+  @media (min-width: 720px) { .oo { grid-template-columns: 2fr 3fr; } .oo img { height: 100%; aspect-ratio: auto; } }
+</style>

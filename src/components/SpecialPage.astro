@@ -12,6 +12,7 @@ import { SPT, SPECIALS, BT, OWN_CAMPS, specialPath, isCamp, campTypes, CAMP_TYPE
 import { loadOsm, TEEN_KINDS, OSM_CREDIT, osmKindName, osmMapUrl, type OsmPlace } from "../lib/outdoor";
 import { THT, themePath } from "../lib/themes";
 import { STAY_REGIONS, stayRegionPath } from "../lib/stays";
+import OwnOfferCard from "./OwnOfferCard.astro";
 import { OUT_T, outPath } from "../lib/outdoor";
 interface Props { lang: Lang; page: SpecialKey }
 const { lang, page } = Astro.props;
@@ -54,6 +55,7 @@ const showProg = lang === "de" || lang === "fr";
         {page !== "teens" && <a href={outPath(lang, "play")}>{OUT_T.play[lang].nav}</a>}
       </nav>
     </header>
+    {page === "camps" && <OwnOfferCard lang={lang} />}
     {page === "camps" && (
       <section class="own"><h2>{T.extra}</h2>
         <ul>{OWN_CAMPS[lang].map((o) => <li><a href={o.url} target="_blank" rel="noopener"><b>{o.name}</b></a> – {o.text}</li>)}</ul>

@@ -11,18 +11,27 @@ const cantonLabel = e.canton ? cantonName(lang, e.canton) : null;
 const where = [e.locality, cantonLabel && cantonLabel !== e.locality ? cantonLabel : null].filter(Boolean).join(", ") || e.venue_name;
 const age = formatAge(lang, e.age_min, e.age_max);
 const price = formatPrice(lang, e.price_chf, e.price_note);
+// Tag in Zürcher Zeit (JJJJ-MM-TT) – für «heute», die nächsten 14 Tage und «läuft gerade» im Browser
+const zday = (iso: string) => new Date(iso).toLocaleDateString("sv-SE", { timeZone: "Europe/Zurich" });
+const startDay = zday(e.starts_at);
+const endDay = e.ends_at ? zday(e.ends_at) : startDay;
+// Mehrtägig (Ausstellung, Lager): Badge «läuft bis …», sichtbar erst, wenn der Start vorbei ist (Skript in Base)
+const RUN = { de: "läuft bis", fr: "jusqu'au", it: "fino al", en: "on until" } as const;
+const NOW = { de: "läuft", fr: "en cours", it: "in corso", en: "on now" } as const;
+const runLabel = endDay > startDay ? `${RUN[lang]} ${new Intl.DateTimeFormat(`${lang}-CH`, { day: "numeric", month: "short", timeZone: "Europe/Zurich" }).format(new Date(e.ends_at!))}` : null;
 const topics = categories.filter((c) => e.categories.includes(c.key) && c.key !== "ferienpass").slice(0, 2);
 ---
 <a class="ticket" href={eventPath(lang, e)}
   data-canton={e.canton ?? ""} data-loc={e.locality ?? ""} data-month={dp.monthKey}
   data-amin={e.age_min ?? ""} data-amax={e.age_max ?? ""} data-price={e.price_chf ?? ""}
-  data-cats={e.categories.join(" ")}>
-  <div class="stub" aria-hidden="true"><span class="wd">{dp.weekday}</span><span class="d">{dp.day}</span><span class="m">{dp.month}</span></div>
+  data-cats={e.categories.join(" ")} data-start={startDay} data-end={endDay}>
+  <div class="stub" aria-hidden="true"><span class="wd">{dp.weekday}</span><span class="d">{dp.day}</span><span class="m">{dp.month}</span>{runLabel && <span class="now">{NOW[lang]}</span>}</div>
   <div class="ticket-body">
     <Motif categories={e.categories} size={44} class="card-motif" />
     <h3>{e.title}</h3>
     <div class="where">{[time, where, e.dates && T.moreDates(e.dates.length - 1)].filter(Boolean).join(" · ")}</div>
     <div class="badges">
+      {runLabel && <span class="badge running" data-running hidden>{runLabel}</span>}
       {e.own_offer && <span class="badge own">{T.ownBadge}</span>}
       {age && <span class="badge">{age}</span>}
       {price && <span class={`badge${e.price_chf === 0 ? " free" : ""}`} title={price}>{price}</span>}

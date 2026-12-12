@@ -8,6 +8,9 @@ import { loadData, placeHasPage, cantonsWithPage } from "../lib/data";
 import { loadAttractions, attractionHasLang, attractionsPath, AT } from "../lib/attractions";
 import { loadHikes, hikeHasLang, hikesPath, HT } from "../lib/hikes";
 import { ACCOUNT_PATH } from "../lib/family";
+import { loadOsm, OUT_KINDS, outPath, OUT_T } from "../lib/outdoor";
+import { specialPath, SPT, isCamp, hasBirthday } from "../lib/special";
+import { STAY_REGIONS, stayRegionPath } from "../lib/stays";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const T = t[lang];
@@ -41,7 +44,9 @@ const topics = categories.filter((c) => usedCats.has(c.key) && c.key !== "ferien
 const ages = Array.from({ length: 18 }, (_, i) => i); // 0–17 (Teenager, 11.12.2026)
 const placesWithPage = places.filter((p) => placeHasPage(all, p.id, lang));
 const alternates = Object.fromEntries(LANGS.map((l) => [l, homePath(l)]));
-const next = events[0];
+const buildDay = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Zurich" });
+// Nächster Termin, der noch nicht begonnen hat (laufende Ausstellungen stehen sonst wochenlang oben)
+const next = events.find((e) => new Date(e.starts_at).toLocaleDateString("sv-SE", { timeZone: "Europe/Zurich" }) >= buildDay);
 const attrsL = (await loadAttractions()).filter((a) => attractionHasLang(a, lang));
 const hikesL = (await loadHikes()).filter((h) => hikeHasLang(h, lang));
 const nAttr = attrsL.length;
@@ -59,6 +64,23 @@ const PH = {
 import { MT, mapPath } from "../lib/map";
 import { THT, themePath } from "../lib/themes";
 const month = new Date().getMonth(); // Weihnachten nur Nov./Dez. hervorheben
+// Drei Bereiche statt einer langen Liste (Philipp, 11.12.2026): Heute & Wochenende · Ferien · Anlässe
+const osm = await loadOsm();
+const nPlay = osm.filter((p) => OUT_KINDS.play.includes(p.kind)).length;
+const nSwim = osm.filter((p) => OUT_KINDS.swim.includes(p.kind)).length;
+const nCamps = events.filter((e) => isCamp(e, lang)).length;
+const nBirthday = attrsL.filter(hasBirthday).length;
+const AR = {
+  de: { now: "Heute & am Wochenende", holidays: "Ferien", occasions: "Anlässe", who: "Für wen", agenda: "Agenda: was läuft", soon: "Was läuft in den nächsten 14 Tagen",
+    running: "Läuft gerade", all: (n: number) => `Alle ${n} Termine zeigen`, fewer: "Nur die nächsten 14 Tage", nothingSoon: "In den nächsten 14 Tagen steht für diese Auswahl nichts an.", moreFilters: "Mehr Filter", forUs: "Für uns" },
+  fr: { now: "Aujourd'hui et ce week-end", holidays: "Vacances", occasions: "Occasions", who: "Pour qui", agenda: "Agenda", soon: "Ce qui se passe ces 14 prochains jours",
+    running: "En ce moment", all: (n: number) => `Voir les ${n} activités`, fewer: "Seulement les 14 prochains jours", nothingSoon: "Rien dans les 14 prochains jours pour cette sélection.", moreFilters: "Plus de filtres", forUs: "Pour nous" },
+  it: { now: "Oggi e nel weekend", holidays: "Vacanze", occasions: "Occasioni", who: "Per chi", agenda: "Agenda", soon: "Cosa succede nei prossimi 14 giorni",
+    running: "In corso", all: (n: number) => `Mostra tutte le ${n} attività`, fewer: "Solo i prossimi 14 giorni", nothingSoon: "Niente nei prossimi 14 giorni per questa selezione.", moreFilters: "Altri filtri", forUs: "Per noi" },
+  en: { now: "Today & this weekend", holidays: "Holidays", occasions: "Occasions", who: "For whom", agenda: "What's on", soon: "What's on in the next 14 days",
+    running: "On now", all: (n: number) => `Show all ${n} events`, fewer: "Only the next 14 days", nothingSoon: "Nothing in the next 14 days for this selection.", moreFilters: "More filters", forUs: "For us" },
+}[lang];
+const familyRegions = STAY_REGIONS.filter((r) => r.house.forFamilies);
 import { SITE, OPERATOR } from "../lib/site";
 // Wer steckt dahinter: hilft Suchmaschinen und KI-Suchen, die Seite einzuordnen
 const siteLd = {
@@ -78,20 +100,6 @@ const siteLd = {
         <p class="eyebrow">{T.tagline}</p>
         <h1>{T.heroTitle}</h1>
         <p class="lead">{T.heroLead}</p>
-        <nav class="quick" aria-label={PH.explore}>
-          <a href="#agenda">{PH.agenda} <span>{events.length}</span></a>
-          <a href={attractionsPath(lang)}>{AT[lang].nav} <span>{nAttr}</span></a>
-          <a href={hikesPath(lang)}>{HT[lang].nav} <span>{nHikes}</span></a>
-          <a href={mapPath(lang)}>◎ {MT[lang].nav}</a>
-        </nav>
-        <nav class="themes" aria-label="Themen">
-          {month >= 10 && <a href={themePath(lang, "christmas")}>🎄 {THT.christmas[lang].nav}</a>}
-          {(month >= 10 || month <= 2) && <a href={themePath(lang, "winter")}>❄ {THT.winter[lang].nav}</a>}
-          <a href={themePath(lang, "rain")}>☂ {THT.rain[lang].nav}</a>
-          <a href={themePath(lang, "free")}>{THT.free[lang].nav}</a>
-          <a href={themePath(lang, "stroller")}>{THT.stroller[lang].nav}</a>
-          <a href={themePath(lang, "toddler")}>{THT.toddler[lang].nav}</a>
-        </nav>
       </div>
       <div class="collage">
         <img class="ph ph-main" src="/img/winter-schlitteln.webp" width="1200" height="900" alt={PH.winter} fetchpriority="high" />
@@ -101,15 +109,34 @@ const siteLd = {
     </div>
   </section>
 
-  <section class="wrap tiles" aria-label={PH.explore}>
-    <a class="tile" href={attractionsPath(lang)}>
-      <img src="/img/ski.webp" width="900" height="600" alt={PH.ski} loading="lazy" />
-      <span class="tile-txt"><strong>{AT[lang].nav}</strong><span>{AT[lang].count(nAttr)}</span></span>
-    </a>
-    <a class="tile" href={hikesPath(lang)}>
-      <img src="/img/wandern.webp" width="900" height="600" alt={PH.hike} loading="lazy" />
-      <span class="tile-txt"><strong>{HT[lang].nav}</strong><span>{HT[lang].count(nHikes)}</span></span>
-    </a>
+  <section class="wrap areas" aria-label={PH.explore}>
+    <div class="area">
+      <h2>☀ {AR.now}</h2>
+      <a href="#agenda"><span>{AR.agenda}</span><b>{events.length}</b></a>
+      <a href={attractionsPath(lang)}><span>{AT[lang].nav}</span><b>{nAttr}</b></a>
+      {nPlay > 0 && <a href={outPath(lang, "play")}><span>{OUT_T.play[lang].nav}</span><b>{nPlay}</b></a>}
+      {nSwim > 0 && <a href={outPath(lang, "swim")}><span>{OUT_T.swim[lang].nav}</span><b>{nSwim}</b></a>}
+      <a href={hikesPath(lang)}><span>{HT[lang].nav}</span><b>{nHikes}</b></a>
+      <a href={mapPath(lang)}><span>◎ {MT[lang].nav}</span></a>
+    </div>
+    <div class="area">
+      <h2>⛺ {AR.holidays}</h2>
+      <a href={specialPath(lang, "camps")}><span>{SPT.camps[lang].nav}</span>{nCamps > 0 && <b>{nCamps}</b>}</a>
+      {familyRegions.map((r) => <a href={stayRegionPath(lang, r)}><span>{r.name[lang]}</span></a>)}
+    </div>
+    <div class="area">
+      <h2>🎈 {AR.occasions}</h2>
+      <a href={specialPath(lang, "birthday")}><span>{SPT.birthday[lang].nav}</span>{nBirthday > 0 && <b>{nBirthday}</b>}</a>
+      {month >= 10 && <a href={themePath(lang, "christmas")}><span>🎄 {THT.christmas[lang].nav}</span></a>}
+      {(month >= 10 || month <= 2) && <a href={themePath(lang, "winter")}><span>❄ {THT.winter[lang].nav}</span></a>}
+    </div>
+    <nav class="who" aria-label={AR.who}>
+      <a href={themePath(lang, "toddler")}>{THT.toddler[lang].nav}</a>
+      <a href={themePath(lang, "stroller")}>{THT.stroller[lang].nav}</a>
+      <a href={specialPath(lang, "teens")}>{SPT.teens[lang].nav}</a>
+      <a href={themePath(lang, "rain")}>☂ {THT.rain[lang].nav}</a>
+      <a href={themePath(lang, "free")}>{THT.free[lang].nav}</a>
+    </nav>
   </section>
 
   <section class="wrap accteaser" data-fm-flag="login" hidden aria-labelledby="acc-teaser-h">
@@ -126,24 +153,12 @@ const siteLd = {
 
   <div class="wrap layout" id="agenda">
     <details class="filters" open>
-      <summary><span>{T.filters}</span><span class="active-count" data-active hidden></span></summary>
+      <summary><span>{AR.moreFilters}</span><span class="active-count" data-active hidden></span></summary>
       <form id="f" class="filter-form" autocomplete="off">
-        <label class="field"><span>{T.fCanton}</span>
-          <select id="f-canton" name="canton">
-            <option value="">{T.allCantons}</option>
-            {cantons.map((c) => <option value={c}>{cantonName(lang, c)}</option>)}
-          </select>
-        </label>
         <label class="field"><span>{T.fPlace}</span>
           <select id="f-loc" name="loc">
             <option value="">{T.allPlaces}</option>
             {localities.map((l) => <option value={l.name} data-canton={l.canton}>{l.name}</option>)}
-          </select>
-        </label>
-        <label class="field"><span>{T.fAge}</span>
-          <select id="f-age" name="age">
-            <option value="">{T.anyAge}</option>
-            {ages.map((a) => <option value={a}>{T.ageN(a)}</option>)}
           </select>
         </label>
         <fieldset class="field"><legend>{T.fWhen}</legend>
@@ -172,6 +187,23 @@ const siteLd = {
     </details>
 
     <div class="results">
+      <div class="prefs">
+        <h2>{AR.soon}</h2>
+        <div class="prefs-row" role="group" aria-label={AR.forUs}>
+          <label class="field"><span>{T.fCanton}</span>
+            <select id="f-canton" name="canton" form="f">
+              <option value="">{T.allCantons}</option>
+              {cantons.map((c) => <option value={c}>{cantonName(lang, c)}</option>)}
+            </select>
+          </label>
+          <label class="field"><span>{T.fAge}</span>
+            <select id="f-age" name="age" form="f">
+              <option value="">{T.anyAge}</option>
+              {ages.map((a) => <option value={a}>{T.ageN(a)}</option>)}
+            </select>
+          </label>
+        </div>
+      </div>
       <p class="count" aria-live="polite"><strong data-count>{T.results(events.length)}</strong></p>
       {events.length === 0 && <p class="empty">{T.none}</p>}
       <p class="empty" data-empty hidden>{T.noResults}</p>
@@ -183,6 +215,12 @@ const siteLd = {
           </div>
         </section>
       ))}
+      <p class="empty" data-nothing-soon hidden>{AR.nothingSoon}</p>
+      <button type="button" class="showall" data-showall data-all={AR.all(0)} data-fewer={AR.fewer}>{AR.all(events.length)}</button>
+      <section class="month running-sec" data-running-section hidden>
+        <h2>{AR.running}</h2>
+        <div class="grid" data-running-grid></div>
+      </section>
       <nav class="cantons" aria-label={T.allCantonsTitle}>
         <h2>{T.allCantonsTitle}</h2>
         <ul>{cantonCounts.map(({ c, n }) => <li><a href={cantonPath(lang, c)} class={n ? "" : "empty"}><span>{cantonName(lang, c)}</span><b>{n}</b></a></li>)}</ul>
@@ -204,11 +242,25 @@ const siteLd = {
       const sections = [...document.querySelectorAll("[data-month-section]")];
       const countEl = document.querySelector("[data-count]");
       const emptyEl = document.querySelector("[data-empty]");
+      const soonEl = document.querySelector("[data-nothing-soon]");
       const activeEl = document.querySelector("[data-active]");
+      const runSec = document.querySelector("[data-running-section]");
+      const runGrid = document.querySelector("[data-running-grid]");
+      const allBtn = document.querySelector("[data-showall]");
       const loc = document.getElementById("f-loc");
       const fmt = (n) => (n === 1 ? one : many.replace(/\d+/, String(n)));
       const details = document.querySelector("details.filters");
       if (details && window.matchMedia("(max-width: 899px)").matches) details.open = false;
+
+      // «Heute» in Zürcher Zeit; die Seite wird nur einmal täglich gebaut, darum hier im Browser
+      const day = (d) => d.toLocaleDateString("sv-SE", { timeZone: "Europe/Zurich" });
+      const now = new Date(), today = day(now), horizon = day(new Date(now.getTime() + 14 * 86400000));
+      for (const c of cards) {
+        const d = c.dataset;
+        if ((d.end || d.start) < today) d.past = "1";                         // vorbei → nie zeigen
+        else if (d.start < today && runGrid) runGrid.appendChild(c);           // läuft schon → «Läuft gerade»
+      }
+      let showAll = false;
 
       function apply() {
         const fd = new FormData(form);
@@ -217,39 +269,56 @@ const siteLd = {
         for (const o of loc.options) if (o.value) o.hidden = !!canton && o.dataset.canton !== canton;
         if (loc.value && loc.selectedOptions[0] && loc.selectedOptions[0].hidden) loc.value = "";
         const a = age === "" ? null : Number(age);
-        let n = 0;
+        const wide = showAll || !!month;
+        let n = 0, total = 0, shown = 0;
         for (const c of cards) {
           const d = c.dataset;
-          const ok = (!canton || d.canton === canton) && (!loc.value || d.loc === loc.value)
+          const ok = !d.past && (!canton || d.canton === canton) && (!loc.value || d.loc === loc.value)
             && (!month || d.month === month)
             && (a == null || ((d.amin === "" || Number(d.amin) <= a) && (d.amax === "" || Number(d.amax) >= a)))
             && (price === "" || (d.price !== "" && Number(d.price) <= Number(price)))
             && (!cats.length || cats.some((k) => d.cats.split(" ").includes(k)));
-          c.hidden = !ok; if (ok) n++;
+          if (ok) total++;
+          const running = d.start < today;
+          // Erste Ansicht: die nächsten 14 Tage, höchstens 30 Karten (im Dezember sind es sonst über 70); Laufendes separat
+          const show = ok && (wide || running || (d.start <= horizon && shown < 30));
+          if (show && !running) shown++;
+          c.hidden = !show; if (show) n++;
         }
         for (const s of sections) s.hidden = !s.querySelector(".ticket:not([hidden])");
+        if (runSec) runSec.hidden = !runGrid.querySelector(".ticket:not([hidden])");
         countEl.textContent = fmt(n);
-        emptyEl.hidden = n !== 0 || !cards.length;
-        const active = [canton, loc.value, age, month, price].filter((v) => v !== "").length + cats.length;
+        emptyEl.hidden = total !== 0 || !cards.length;
+        soonEl.hidden = !(n === 0 && total > 0);
+        if (allBtn) {
+          allBtn.hidden = !month && !showAll && total === n || !!month;
+          allBtn.textContent = showAll ? allBtn.dataset.fewer : allBtn.dataset.all.replace(/\d+/, String(total));
+        }
+        const active = [loc.value, month, price].filter((v) => v !== "").length + cats.length;
         activeEl.hidden = !active; activeEl.textContent = String(active);
         try {
           const q = new URLSearchParams();
           for (const [k, v] of [["kanton", canton], ["ort", loc.value], ["alter", age], ["monat", month], ["preis", price]]) if (v !== "") q.set(k, v);
           cats.forEach((c) => q.append("thema", c));
-          history.replaceState(null, "", q.toString() ? "?" + q : location.pathname);
+          history.replaceState(null, "", (q.toString() ? "?" + q : location.pathname) + location.hash);
+          localStorage.setItem("fm_prefs", JSON.stringify({ canton, age }));   // Kanton und Alter merken (nur in diesem Browser)
         } catch (e) {}
       }
-      // Zustand aus der Adresse übernehmen (teilbare Links)
+      // Zustand aus der Adresse übernehmen (teilbare Links), sonst Kanton/Alter vom letzten Besuch
       try {
         const q = new URLSearchParams(location.search);
         const set = (name, v) => { const el = form.elements[name]; if (el && v != null) el.value = v; };
-        set("canton", q.get("kanton")); set("loc", q.get("ort")); set("age", q.get("alter"));
+        if (q.has("kanton") || q.has("alter")) { set("canton", q.get("kanton")); set("age", q.get("alter")); }
+        else { const p = JSON.parse(localStorage.getItem("fm_prefs") || "{}"); set("canton", p.canton || ""); set("age", p.age ?? ""); }
+        set("loc", q.get("ort"));
         if (q.get("monat")) set("month", q.get("monat"));
         if (q.get("preis")) set("price", q.get("preis"));
         for (const c of q.getAll("thema")) { const el = form.querySelector('input[name=cat][value="' + c + '"]'); if (el) el.checked = true; }
       } catch (e) {}
+      document.querySelectorAll('select[form="f"]').forEach((el) => el.addEventListener("change", apply));
       form.addEventListener("change", apply);
       form.addEventListener("reset", () => setTimeout(apply));
+      allBtn?.addEventListener("click", () => { showAll = !showAll; apply(); if (!showAll) document.getElementById("agenda")?.scrollIntoView(); });
       apply();
     })();
   </script>
@@ -269,7 +338,7 @@ const siteLd = {
     .quick a:hover { transform: translateY(-1px); }
     .collage { position: relative; min-width: 0; }
     .ph { display: block; width: 100%; height: auto; object-fit: cover; border-radius: 22px; box-shadow: 0 24px 50px -24px rgba(58,42,0,.6); }
-    .ph-main { aspect-ratio: 2 / 1; }
+    .ph-main { aspect-ratio: 5 / 2; }
     .ph-side, .hero-ticket { display: none; }
     @media (min-width: 900px) {
       .hero-inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); column-gap: 48px; align-items: center; }
@@ -292,6 +361,22 @@ const siteLd = {
     .tile-txt span { font-weight: 600; opacity: .9; }
     @media (prefers-reduced-motion: reduce) { .tile img, .tile:hover img { transition: none; transform: none; } }
 
+    .areas { display: grid; gap: 12px; padding-top: 20px; grid-template-columns: minmax(0, 1fr); }
+    @media (min-width: 760px) { .areas { grid-template-columns: repeat(3, minmax(0, 1fr)); } .who { grid-column: 1 / -1; } }
+    .area { display: grid; align-content: start; gap: 2px; padding: 14px 16px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); min-width: 0; }
+    .area h2 { font-size: 1.15rem; font-weight: 800; margin: 0 0 6px; }
+    .area a { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 4px; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; font-weight: 600; min-width: 0; }
+    .area a span { overflow-wrap: anywhere; }
+    .area a b { flex: none; font: 700 .8rem/1 var(--font-body); padding: 5px 8px; border-radius: 999px; background: var(--sun); color: var(--sun-ink); font-variant-numeric: tabular-nums; }
+    .area a:hover span { text-decoration: underline; }
+    .who { display: flex; flex-wrap: wrap; gap: 8px; }
+    .who a { padding: 8px 14px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow); color: var(--ink); font: 700 .9rem/1 var(--font-body); text-decoration: none; }
+    .prefs { display: grid; gap: 10px; }
+    .prefs h2 { font-size: 1.5rem; font-weight: 800; }
+    .prefs-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 10px; }
+    .prefs select { background: var(--card); box-shadow: var(--shadow); border-color: transparent; }
+    .showall { justify-self: center; padding: 12px 20px; border-radius: 999px; border: 0; background: var(--ink); color: var(--paper); font: 700 .95rem/1 var(--font-body); cursor: pointer; }
+    .showall[hidden] { display: none; }
     .layout { display: grid; grid-template-columns: 1fr; gap: 24px; padding-block: 24px; }
     @media (min-width: 900px) { .layout { grid-template-columns: 290px 1fr; align-items: start; } .filters { position: sticky; top: 76px; } }
 

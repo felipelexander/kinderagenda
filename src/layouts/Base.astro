@@ -10,8 +10,17 @@ import { MT, mapPath } from "../lib/map";
 import { AT, attractionsPath } from "../lib/attractions";
 import { ACCOUNT_PATH } from "../lib/family";
 import ChatBot from "../components/ChatBot.astro";
+import { specialPath } from "../lib/special";
 const MINE = { de: "Mein FamilyMap", fr: "Mon FamilyMap", it: "Il mio FamilyMap", en: "My FamilyMap" } as const;
 const MINE_SHORT = { de: "Konto", fr: "Compte", it: "Account", en: "Account" } as const;
+// Navigation unten (Handy): kurze Wörter, damit fünf Punkte auf 360 px passen
+const NAV = {
+  de: { today: "Heute", days: "Ausflüge", holidays: "Ferien" },
+  fr: { today: "Agenda", days: "Sorties", holidays: "Vacances" },
+  it: { today: "Agenda", days: "Gite", holidays: "Vacanze" },
+  en: { today: "What's on", days: "Days out", holidays: "Holidays" },
+}[Astro.props.lang as Lang];
+const HOLIDAYS_LONG = { de: "Ferien & Camps", fr: "Vacances & camps", it: "Vacanze e campi", en: "Holidays & camps" } as const;
 
 interface Props {
   lang: Lang;
@@ -92,6 +101,8 @@ const T = t[lang];
       @media (max-width: 720px) {
         .top .main-nav { display: none; }
         .bottom-nav { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; justify-content: center; gap: 8px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); background: color-mix(in srgb, var(--paper) 94%, transparent); backdrop-filter: blur(10px); border-top: 1px solid var(--line); }
+        .bottom-nav { gap: 0; justify-content: space-around; }
+        .bottom-nav .navlink { padding: 8px 6px; font-size: .84rem; white-space: nowrap; }
         body { padding-bottom: 60px; }
       }
       .langs a, .langs span { font: 600 .8rem/1 var(--font-body); letter-spacing: .06em; padding: 8px 9px; border-radius: 999px; text-decoration: none; color: var(--muted); }
@@ -106,6 +117,7 @@ const T = t[lang];
       .badge { display: inline-block; vertical-align: middle; font: 600 .78rem/1 var(--font-body); padding: 6px 9px; border-radius: 999px; background: var(--pine-soft); color: var(--ink); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
       .badge.free { background: var(--sun); color: var(--sun-ink); }
       .badge.own { background: var(--ink); color: var(--paper); }
+      .badge.running { background: var(--sun); color: var(--sun-ink); }
       .badge.pass { background: transparent; border: 1px dashed var(--muted); color: var(--muted); }
 
       /* Ticket-Karte */
@@ -117,6 +129,9 @@ const T = t[lang];
       .stub .wd { font: 600 .72rem/1 var(--font-body); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
       .stub .d { font: 800 2.1rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
       .stub .m { font: 600 .8rem/1 var(--font-body); text-transform: uppercase; letter-spacing: .08em; }
+      .stub .now { display: none; font: 800 1rem/1.1 var(--font-display); }
+      .ticket.is-running .stub .wd, .ticket.is-running .stub .d, .ticket.is-running .stub .m { display: none; }
+      .ticket.is-running .stub .now { display: block; }
       .ticket-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
       .ticket h3 { font-size: 1.12rem; font-weight: 600; overflow-wrap: break-word; hyphens: auto; }
       .ticket .where { font-size: .9rem; color: var(--muted); }
@@ -140,7 +155,7 @@ const T = t[lang];
           </svg>
           {SITE.wordmark}
         </a>
-        <nav class="main-nav"><a class="navlink" href={attractionsPath(lang)}>{AT[lang].nav}</a><a class="navlink" href={hikesPath(lang)}>{HT[lang].nav}</a><a class="navlink" href={mapPath(lang)}>{MT[lang].nav}</a><a class="navlink" data-fm-flag="login" hidden href={ACCOUNT_PATH[lang]}>{MINE[lang]}</a></nav>
+        <nav class="main-nav"><a class="navlink" href={attractionsPath(lang)}>{AT[lang].nav}</a><a class="navlink" href={hikesPath(lang)}>{HT[lang].nav}</a><a class="navlink" href={mapPath(lang)}>{MT[lang].nav}</a><a class="navlink" href={specialPath(lang, "camps")}>{HOLIDAYS_LONG[lang]}</a><a class="navlink" data-fm-flag="login" hidden href={ACCOUNT_PATH[lang]}>{MINE[lang]}</a></nav>
         <a class="cta" href={T.submitPath}>+ <span>{T.submitCta}</span></a>
         <nav class="langs" aria-label="Sprache">
           {(["de", "fr", "it", "en"] as Lang[]).map((l) =>
@@ -150,7 +165,7 @@ const T = t[lang];
       </div>
     </header>
     <main><slot /></main>
-    <nav class="bottom-nav" aria-label="Navigation"><a class="navlink" href={attractionsPath(lang)}>{AT[lang].nav}</a><a class="navlink" href={hikesPath(lang)}>{HT[lang].nav}</a><a class="navlink" href={mapPath(lang)}>{MT[lang].nav}</a><a class="navlink" data-fm-flag="login" hidden href={ACCOUNT_PATH[lang]}>{MINE_SHORT[lang]}</a></nav>
+    <nav class="bottom-nav" aria-label="Navigation"><a class="navlink" href={`${homePath(lang)}#agenda`}>{NAV.today}</a><a class="navlink" href={attractionsPath(lang)}>{NAV.days}</a><a class="navlink" href={mapPath(lang)}>{MT[lang].nav}</a><a class="navlink" href={specialPath(lang, "camps")}>{NAV.holidays}</a><a class="navlink" data-fm-flag="login" hidden href={ACCOUNT_PATH[lang]}>{MINE_SHORT[lang]}</a></nav>
     <footer class="foot">
       <div class="wrap">
         <span>{T.footer}</span>
@@ -162,6 +177,11 @@ const T = t[lang];
       // Eltern-Funktionen erst zeigen, wenn sie freigeschaltet sind (kinderagenda.feature_flags)
       import { revealFlagged } from "../lib/family";
       revealFlagged();
+      // Mehrtägige Angebote, die schon begonnen haben: «läuft bis …» statt nur das Startdatum (die Seite wird nur täglich gebaut)
+      const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Zurich" });
+      document.querySelectorAll<HTMLElement>(".ticket[data-start]").forEach((c) => {
+        if ((c.dataset.start ?? "") < today && (c.dataset.end ?? "") >= today) { c.classList.add("is-running"); c.querySelector<HTMLElement>("[data-running]")?.removeAttribute("hidden"); }
+      });
     </script>
   </body>
 </html>

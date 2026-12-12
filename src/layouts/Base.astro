@@ -177,6 +177,29 @@ const T = t[lang];
       // Eltern-Funktionen erst zeigen, wenn sie freigeschaltet sind (kinderagenda.feature_flags)
       import { revealFlagged } from "../lib/family";
       revealFlagged();
+      // Links zu unseren eigenen Angeboten (Family Hostel, Jugendsprachferien): Herkunft «familymap» anhängen und den
+      // Klick zählen (kinderagenda.count_click, nur Tageszähler pro Ziel und Seite, keine Personendaten).
+      const OWN = /^(www\.)?(family-hostel\.ch|jugendsprachferien\.ch)$/i;
+      document.querySelectorAll<HTMLAnchorElement>("a[href^='https://']").forEach((a) => {
+        let u: URL;
+        try { u = new URL(a.href); } catch { return; }
+        if (!OWN.test(u.hostname)) return;
+        if (!u.searchParams.has("utm_source")) {
+          u.searchParams.set("utm_source", "familymap");
+          u.searchParams.set("utm_medium", "referral");
+          u.searchParams.set("utm_campaign", location.pathname.split("/").filter(Boolean).slice(0, 2).join("-") || "home");
+          a.href = u.toString();
+        }
+        a.addEventListener("click", () => {
+          const url = import.meta.env.PUBLIC_SUPABASE_URL, key = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
+          if (!url || !key) return;
+          fetch(`${url}/rest/v1/rpc/count_click`, {
+            method: "POST", keepalive: true,
+            headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Profile": "kinderagenda", "Content-Type": "application/json" },
+            body: JSON.stringify({ p_target: `${u.hostname}${u.pathname}`.replace(/\/$/, ""), p_from: location.pathname }),
+          }).catch(() => {});
+        });
+      });
       // Mehrtägige Angebote, die schon begonnen haben: «läuft bis …» statt nur das Startdatum (die Seite wird nur täglich gebaut)
       const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Zurich" });
       document.querySelectorAll<HTMLElement>(".ticket[data-start]").forEach((c) => {

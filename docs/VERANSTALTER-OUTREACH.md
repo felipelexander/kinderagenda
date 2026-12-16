@@ -8,8 +8,20 @@ Reihenfolge:
 2. **Veranstalter mit vielen Terminen**: Ferienpässe (Pro Juventute Feriennet), Bibliotheken/Mediatheken, Museen, Kindertheater.
 3. **Gemeinden, Familienvereine, Elternräte, Tourismusbüros** pro Kanton → Link auf die Kantonsseite.
 
-Versand über das Outreach-Tool. Pro Empfänger den Link auf **seine eigene** FamilyMap-Seite einsetzen
+Pro Empfänger den Link auf **seine eigene** FamilyMap-Seite einsetzen
 (Ausflugsziel- oder Terminseite), nicht nur auf die Startseite.
+
+## Wo die Liste steht: Studio → People (Marke FamilyMap)
+
+Alle Veranstalter stehen im Hub unter **Studio → People**, gefiltert auf die Marke **FamilyMap**
+(`social_studio_contacts`, Kategorie `tourism_partner`, Kanal `email`, Konto `linkedin:philipp`, also nur für
+Philipp sichtbar). Es gibt keine eigene FamilyMap-Liste. Die Mails selbst liegen als Entwürfe in Gmail, die
+Entwurf-Id steht in den Notizen des Kontakts. Gesendet wird von Hand.
+
+Nach dem Senden: im Verlauf «message» eintragen und den Status auf «contacted» setzen; antwortet jemand, «interested»,
+hat jemand das Badge eingebaut, «joined». Neue Veranstalter legt man dort an (Marke FamilyMap), nicht hier.
+Erste Welle (16.12.2026): 14 Ausflugsziele, Migration `20261216140000_familymap_outreach_people.sql` im Repo
+accommodations-hub. Die E-Mail-Adressen fehlen noch.
 
 ## Badge
 

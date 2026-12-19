@@ -69,3 +69,48 @@ export function cantonsWithPage(xs: DayCamp[], lang: DcLang) {
   const codes = [...new Set(inLang(xs, lang).map((e) => e.canton).filter(Boolean) as string[])];
   return codes.filter((c) => inCanton(xs, c, lang).length >= MIN_PER_PAGE).sort();
 }
+
+// ---- Filter (19.12.2026): Art des Camps und Ferienzeit, nur aus belegten Angaben abgeleitet ----
+
+export type CampTheme = "sport" | "tech" | "creative" | "nature" | "language";
+export const CAMP_THEMES: CampTheme[] = ["sport", "tech", "creative", "nature", "language"];
+const THEME_CATS: Record<CampTheme, string[]> = {
+  sport: ["sport"], tech: ["technik"], creative: ["workshop", "musik", "theater", "kochen"], nature: ["natur"], language: ["sprachcamp"],
+};
+const THEME_RE: Record<CampTheme, RegExp> = {
+  sport: /sport|fussball|football|calcio|tennis|unihockey|basket|hand ?ball|volley|tchouk|schwimm|natation|klettern|escalade|tanz|danse|judo|karate|reit|équitation|ski|polysport|multisport|bike|velo|vtt|leichtathletik|athlétisme|zirkus|cirque|circus/i,
+  tech: /robot|program|coding|code|informati|minecraft|lego|stem|steam|science|wissenschaft|forsch|techni|ingenieur|engineer|game design|ki\b|\bai\b|labor|lab\b|chemie|chimie|physi|inventor/i,
+  creative: /kreativ|créati|kunst|\bart\b|arts|mal(en|kurs)|dessin|peinture|theater|théâtre|musik|musique|music|tanz|film|foto|photo|basteln|bricolage|zirkus|cirque|kochen|cuisine|backen|nähen|couture|design/i,
+  nature: /natur|nature|wald|forêt|bauernhof|ferme|tier|animaux|animal|zoo|garten|jardin|outdoor|abenteuer|aventure|pfadi|scout/i,
+  language: /sprach|language|langue|english|englisch|anglais|französisch|français|deutsch|allemand|italien|bilingu/i,
+};
+export function campThemes(e: DayCamp): CampTheme[] {
+  const cats = new Set(e.categories ?? []);
+  // Nur Kategorie und Titel: Zusammenfassungen enthalten zu viele Zufallstreffer («inventé», «Spiel» …)
+  return CAMP_THEMES.filter((k) => THEME_CATS[k].some((c) => cats.has(c)) || THEME_RE[k].test(e.title));
+}
+
+// Ferienzeit aus dem Startdatum (Zeitzone Zürich). Die Schulferien sind je Kanton verschieden, darum grobe Zeiträume.
+export type Period = "christmas" | "winter" | "spring" | "summer" | "autumn";
+export const PERIODS: Period[] = ["winter", "spring", "summer", "autumn", "christmas"];
+export function periodOf(iso: string): Period {
+  const [m, d] = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Zurich", month: "numeric", day: "numeric" })
+    .formatToParts(new Date(iso)).filter((p) => p.type === "month" || p.type === "day").map((p) => Number(p.value));
+  if (m === 12 || (m === 1 && d <= 10)) return "christmas";
+  if (m <= 2 || (m === 3 && d <= 15)) return "winter";
+  if (m <= 5) return "spring";
+  if (m <= 8) return "summer";
+  return "autumn";
+}
+export const monthKey = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Zurich", year: "numeric", month: "2-digit" }).format(new Date(iso)).slice(0, 7);
+export const monthLabel = (lang: DcLang, key: string) =>
+  new Intl.DateTimeFormat(`${lang}-CH`, { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${key}-15T12:00:00Z`));
+
+// Eine kurze Zahl für die Startseite: wie viele Anbieter und Kantone
+export function stats(xs: DayCamp[]) {
+  return {
+    camps: xs.length,
+    providers: new Set(xs.map((e) => (e.organizer_name ?? "").toLowerCase().replace(/[^a-z]/g, "") || e.source_url)).size,
+    cantons: new Set(xs.map((e) => e.canton).filter(Boolean)).size,
+  };
+}

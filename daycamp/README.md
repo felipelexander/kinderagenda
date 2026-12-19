@@ -32,6 +32,15 @@ Fehlen die Spalten noch, baut die Seite ohne sie.
 
 ## Vor dem Start
 
-Stand 19.12.2026 gibt es nur 6 Tagescamp-Termine, alle eigene Angebote (friLingue Daycamp Braunwald/Liddes).
+Stand 19.12.2026 (Abend): 34 Tagescamp-Termine von 6 Anbietern, davon 6 eigene (friLingue Daycamp Braunwald/Liddes).
 So darf die Seite nicht online gehen: erst Angebote anderer Anbieter sammeln (Futurekids, Ferienpass/Ferienhort
 der grossen Städte, Sportvereine, Museen), Ziel 150–200.
+
+## Filter, Karte, Ratgeber (19.12.2026)
+
+- Startseite und Kantonsseiten: Filter Kanton, Alter, Ferien (grobe Zeiträume aus dem Startdatum), Art (aus Kategorie
+  und Titel), mit Mittagessen, halbtags. Gefiltert wird im Browser, die Filter stehen in der Adresse (teilbar).
+- Liste nach Monat. Pro Monat höchstens 3 Camps je Anbieter, der Rest hinter «weitere Camps von …» – gleiche Regel
+  für alle, damit kein grosser Anbieter die Liste füllt.
+- Karte (Leaflet, swisstopo) mit denselben Filtern; nur Camps mit Koordinaten (kinderagenda-enrich).
+- Ratgeber: `daycamp/src/lib/guides.ts`, Seiten `/ratgeber/…` und `/fr/conseils/…`, in der Sitemap.

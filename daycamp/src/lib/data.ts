@@ -59,6 +59,10 @@ async function fromSupabase(): Promise<DayCamp[]> {
   return upcoming as DayCamp[];
 }
 
+// Angebote des Betreibers und seiner Beteiligungen (friLingue, Family Hostel, Futurekids) – sichtbar markiert, sonst gleich behandelt.
+const OWN = /futurekids|frilingue|family hostel/i;
+export const isOwn = (e: DayCamp) => e.own_offer || OWN.test(`${e.organizer_name ?? ""} ${e.title}`);
+
 export const inLang = (xs: DayCamp[], lang: DcLang) => xs.filter((e) => hasLang(e, lang));
 export const inCanton = (xs: DayCamp[], code: string, lang: DcLang) => inLang(xs, lang).filter((e) => e.canton === code);
 export function cantonsWithPage(xs: DayCamp[], lang: DcLang) {

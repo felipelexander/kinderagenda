@@ -53,12 +53,16 @@ const P = PATHS[lang];
       header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 60px; }
       .brand { font: 700 1.25rem var(--display); color: var(--ink); text-decoration: none; }
       .brand span { color: var(--sun); }
+      nav.main { display: flex; gap: 18px; margin-right: auto; margin-left: 24px; }
+      nav.main a { font-weight: 600; text-decoration: none; color: var(--ink); }
+      nav.main a:hover { color: var(--sun); }
+      @media (max-width: 520px) { header.top .wrap { gap: 8px; } nav.main { margin-left: 4px; gap: 12px; font-size: .92rem; } nav.main a:first-child { display: none; } nav.lang a { margin-left: 6px; } }
       nav.lang a { margin-left: 10px; font-weight: 600; text-decoration: none; color: var(--muted); }
       nav.lang a[aria-current] { color: var(--ink); }
       .demo { background: #fff3b0; text-align: center; padding: 6px; font-size: .9rem; }
       footer { margin-top: 64px; border-top: 1px solid var(--line); padding: 24px 0 40px; color: var(--muted); font-size: .92rem; }
       footer a { margin-right: 16px; }
-      .btn { display: inline-block; background: var(--sun); color: #2b1300; font-weight: 700; padding: 10px 16px; border-radius: 999px; text-decoration: none; }
+      .btn { display: inline-block; white-space: nowrap; background: var(--sun); color: #2b1300; font-weight: 700; padding: 10px 16px; border-radius: 999px; text-decoration: none; }
     </style>
   </head>
   <body>
@@ -66,6 +70,10 @@ const P = PATHS[lang];
     <header class="top">
       <div class="wrap">
         <a class="brand" href={P.home}>daycamp<span>.ch</span></a>
+        <nav class="main">
+          <a href={P.home}>{L.navCamps}</a>
+          <a href={P.guides}>{L.navGuides}</a>
+        </nav>
         <nav class="lang">
           {langs.length > 1 && langs.map(([l, p]) => <a href={p} hreflang={l} aria-current={l === lang ? "true" : undefined}>{l.toUpperCase()}</a>)}
         </nav>
@@ -74,6 +82,7 @@ const P = PATHS[lang];
     <main class="wrap"><slot /></main>
     <footer>
       <div class="wrap">
+        <a href={P.guides}>{L.navGuides}</a>
         <a href={P.about}>{L.about}</a>
         <a href={P.legal}>{L.legal}</a>
         <a href={SITE.submitUrl}>{L.submit}</a>

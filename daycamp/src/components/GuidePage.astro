@@ -1,0 +1,62 @@
+---
+// Ratgeber-Artikel und Übersicht (19.12.2026). Texte in src/lib/guides.ts.
+import Layout from "../layouts/Layout.astro";
+import { GUIDES, guidePath, type Guide } from "../lib/guides";
+import { T, PATHS, DC_LANGS, type DcLang } from "../lib/site";
+
+interface Props { lang: DcLang; guide?: Guide }
+const { lang, guide: g } = Astro.props;
+const L = T[lang];
+const alternates = Object.fromEntries(DC_LANGS.map((l) => [l, g ? guidePath(l, g) : PATHS[l].guides])) as Record<DcLang, string>;
+const others = GUIDES.filter((x) => x.key !== g?.key);
+const jsonLd = g ? {
+  "@context": "https://schema.org", "@type": "Article", headline: g.title[lang], description: g.desc[lang], inLanguage: `${lang}-CH`,
+  datePublished: g.date, publisher: { "@type": "Organization", name: "daycamp.ch" },
+  mainEntityOfPage: new URL(guidePath(lang, g), Astro.site!).href,
+} : undefined;
+---
+<Layout lang={lang} title={g ? `${g.title[lang]} – daycamp.ch` : `${L.guidesTitle} – daycamp.ch`} description={g ? g.desc[lang] : L.guidesLead} alternates={alternates} jsonLd={jsonLd}>
+  {g ? (
+    <article class="guide">
+      <p class="crumb"><a href={PATHS[lang].guides}>{L.navGuides}</a></p>
+      <h1>{g.title[lang]}</h1>
+      <p class="lead">{g.desc[lang]}</p>
+      {g.body[lang].map((b) => (
+        <>
+          {b.h && <h2>{b.h}</h2>}
+          {b.p && <p>{b.p}</p>}
+          {b.ul && <ul>{b.ul.map((x) => <li>{x}</li>)}</ul>}
+        </>
+      ))}
+      <p class="cta"><a class="btn" href={PATHS[lang].home}>{L.toCamps}</a></p>
+    </article>
+  ) : (
+    <section class="guide">
+      <h1>{L.guidesTitle}</h1>
+      <p class="lead">{L.guidesLead}</p>
+    </section>
+  )}
+  <section class="more">
+    {g && <h2>{L.guidesMore}</h2>}
+    <div class="ggrid">
+      {others.map((x) => <a class="gcard" href={guidePath(lang, x)}><strong>{x.title[lang]}</strong><span>{x.desc[lang]}</span></a>)}
+    </div>
+  </section>
+</Layout>
+<style>
+  .guide { max-width: 720px; padding-top: 28px; }
+  .guide h1 { font-size: clamp(1.8rem, 4.5vw, 2.6rem); margin: 0 0 10px; }
+  .guide h2 { font-size: 1.3rem; margin: 28px 0 8px; }
+  .guide p, .guide li { font-size: 1.05rem; }
+  .guide li { margin-bottom: 6px; }
+  .lead { color: var(--muted); font-size: 1.15rem; }
+  .crumb { margin: 0 0 8px; font-weight: 600; }
+  .cta { margin-top: 28px; }
+  .more { margin-top: 40px; }
+  .more h2 { font-size: 1.2rem; }
+  .ggrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+  .gcard { display: grid; gap: 6px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; text-decoration: none; color: var(--ink); }
+  .gcard strong { font-family: var(--display); font-size: 1.05rem; }
+  .gcard span { color: var(--muted); font-size: .92rem; }
+  .gcard:hover { border-color: var(--sun); }
+</style>

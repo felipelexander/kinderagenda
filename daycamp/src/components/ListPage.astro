@@ -1,14 +1,20 @@
 ---
 // Startseite und Kantonsseiten: gleiche Liste, unterschiedlicher Ausschnitt.
+// 19.12.2026: Filter (Kanton, Alter, Ferien, Art, Mittagessen, halbtags), Liste nach Monat, Karte, Ratgeber.
+// Gefiltert wird im Browser; die Daten stecken schon in der Seite (keine Datenbankabfrage beim Besuch).
+// Neutral: Sortierung nur nach Datum. Damit kein Anbieter die Liste füllt, zeigt jeder Monat höchstens
+// CAP Camps pro Anbieter, der Rest ist einen Klick entfernt – gleiche Regel für alle.
 import Layout from "../layouts/Layout.astro";
 import CampCard from "./CampCard.astro";
-import { loadDayCamps, inLang, inCanton, cantonsWithPage, MIN_PER_PAGE } from "../lib/data";
+import { loadDayCamps, inLang, inCanton, cantonsWithPage, MIN_PER_PAGE, campThemes, periodOf, monthKey, monthLabel, stats, PERIODS, CAMP_THEMES, type DayCamp } from "../lib/data";
 import { T, SITE, DC_LANGS, PATHS, type DcLang } from "../lib/site";
-import { cantonName, cantonPath } from "../../../src/lib/i18n";
+import { GUIDES, guidePath } from "../lib/guides";
+import { cantonName, cantonPath, formatRange } from "../../../src/lib/i18n";
 
 interface Props { lang: DcLang; canton?: string }
 const { lang, canton } = Astro.props;
 const L = T[lang];
+const CAP = 3;
 const all = await loadDayCamps();
 const camps = canton ? inCanton(all, canton, lang) : inLang(all, lang);
 const cantons = cantonsWithPage(all, lang);
@@ -23,30 +29,273 @@ const jsonLd = camps.length ? {
   "@context": "https://schema.org", "@type": "ItemList",
   itemListElement: camps.slice(0, 50).map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.title, url: c.registration_url ?? c.source_url })),
 } : undefined;
+
+const orgKey = (c: DayCamp) => (c.organizer_name ?? "").toLowerCase().replace(/[^a-z0-9]/g, "") || c.source_url;
+const info = new Map(camps.map((c) => [c.id, { themes: campThemes(c), period: periodOf(c.starts_at) }]));
+const months = [...new Set(camps.map((c) => monthKey(c.starts_at)))].map((k) => ({ k, label: monthLabel(lang, k), camps: camps.filter((c) => monthKey(c.starts_at) === k) }));
+const count = <K extends string>(keys: readonly K[], has: (c: DayCamp, k: K) => boolean) =>
+  keys.map((k) => ({ k, n: camps.filter((c) => has(c, k)).length })).filter((x) => x.n > 0);
+const periods = count(PERIODS, (c, k) => info.get(c.id)!.period === k);
+const themes = count(CAMP_THEMES, (c, k) => info.get(c.id)!.themes.includes(k));
+const campCantons = [...new Set(camps.map((c) => c.canton).filter(Boolean) as string[])].sort((a, b) => cantonName(lang, a).localeCompare(cantonName(lang, b), lang));
+const hasLunch = camps.some((c) => c.lunch_included === true);
+const hasHalf = camps.some((c) => c.half_day === true);
+const s = stats(camps);
+const r4 = (x: number) => Math.round(x * 1e4) / 1e4;
+const points = camps.filter((c) => c.lat != null && c.lon != null).map((c) => ({
+  id: c.id, la: r4(c.lat!), lo: r4(c.lon!), n: c.title, u: c.registration_url ?? c.source_url,
+  s: `${formatRange(lang, c.starts_at, c.ends_at, true)}${c.locality ? ` · ${c.locality}` : ""}`,
+}));
+const labels = { shown: L.shown(0), shown1: L.shown(1), noGeo: L.noGeo(0), noGeo1: L.noGeo(1), more: L.moreFrom(0, "{org}"), more1: L.moreFrom(1, "{org}"), register: L.register };
 ---
 <Layout lang={lang} title={title} description={description} alternates={alternates} noindex={camps.length < MIN_PER_PAGE} jsonLd={jsonLd}>
   <section class="hero">
     <h1>{name ? L.cantonTitle(name) : L.h1}</h1>
     <p class="lead">{L.lead}</p>
-    <a class="btn" href={SITE.submitUrl}>{L.submit}</a>
+    {s.camps > 0 && <p class="stats">{L.stats(s.camps, s.providers, s.cantons)}</p>}
+  </section>
+
+  {camps.length > 0 ? (
+    <>
+      <form class="filters" id="dcf" onsubmit="return false" aria-label={L.filters}>
+        <div class="row">
+          {!canton && campCantons.length > 1 && (
+            <label class="sel">{L.canton}
+              <select name="kanton"><option value="">{L.allSwitzerland}</option>{campCantons.map((c) => <option value={c}>{cantonName(lang, c)}</option>)}</select>
+            </label>
+          )}
+          <label class="sel">{L.age}
+            <select name="alter"><option value="">{L.anyAge}</option>{Array.from({ length: 15 }, (_, i) => i + 3).map((n) => <option value={n}>{n} {L.years}</option>)}</select>
+          </label>
+          {hasLunch && <label class="chk"><input type="checkbox" name="essen" value="1" /> {L.lunch}</label>}
+          {hasHalf && <label class="chk"><input type="checkbox" name="halbtags" value="1" /> {L.half}</label>}
+        </div>
+        {periods.length > 1 && (
+          <div class="chips" role="radiogroup" aria-label={L.period}>
+            <label class="chip"><input type="radio" name="ferien" value="" checked /><span>{L.all}</span></label>
+            {periods.map((x) => <label class="chip"><input type="radio" name="ferien" value={x.k} /><span>{L.periods[x.k]} <small>{x.n}</small></span></label>)}
+          </div>
+        )}
+        {themes.length > 1 && (
+          <div class="chips" role="radiogroup" aria-label={L.theme}>
+            <label class="chip"><input type="radio" name="art" value="" checked /><span>{L.all}</span></label>
+            {themes.map((x) => <label class="chip"><input type="radio" name="art" value={x.k} /><span>{L.themes[x.k]} <small>{x.n}</small></span></label>)}
+          </div>
+        )}
+        <div class="row bar">
+          <span class="count" id="dccount" aria-live="polite">{L.shown(camps.length)}</span>
+          <button type="reset" class="link" id="dcreset">{L.reset}</button>
+          <span class="views" role="tablist">
+            <button type="button" class="view on" data-view="list" aria-pressed="true">{L.list}</button>
+            <button type="button" class="view" data-view="map" aria-pressed="false">{L.map}</button>
+          </span>
+        </div>
+      </form>
+
+      <div id="dclist">
+        {months.map((m) => (
+          <section class="month" data-month={m.k}>
+            <h2>{m.label}</h2>
+            <div class="grid">
+              {m.camps.map((c) => {
+                const i = info.get(c.id)!;
+                return (
+                  <div class="cell" data-id={c.id} data-c={c.canton ?? ""} data-a0={c.age_min ?? ""} data-a1={c.age_max ?? ""} data-p={i.period}
+                    data-t={i.themes.join(" ")} data-l={c.lunch_included ? "1" : ""} data-h={c.half_day ? "1" : ""} data-o={orgKey(c)} data-on={c.organizer_name ?? ""}>
+                    <CampCard camp={c} lang={lang} />
+                  </div>
+                );
+              })}
+            </div>
+            <div class="mores"></div>
+          </section>
+        ))}
+        <p class="empty" id="dcempty" hidden>{L.noMatch}</p>
+      </div>
+      <div id="dcmapwrap" hidden>
+        <div id="dcmap" class="map"></div>
+        <p class="muted small" id="dcnogeo"></p>
+      </div>
+    </>
+  ) : <p>{L.none}</p>}
+
+  <p class="submit"><a class="btn" href={SITE.submitUrl}>{L.submit}</a></p>
+
+  <section class="guides">
+    <h2>{L.guidesTitle}</h2>
+    <div class="ggrid">
+      {GUIDES.map((g) => (
+        <a class="gcard" href={guidePath(lang, g)}><strong>{g.title[lang]}</strong><span>{g.desc[lang]}</span></a>
+      ))}
+    </div>
   </section>
 
   {cantons.length > 0 && (
     <nav class="cantons" aria-label={L.byCanton}>
+      <h2>{L.byCanton}</h2>
       <a href={PATHS[lang].home} aria-current={!canton ? "page" : undefined}>{L.allSwitzerland}</a>
       {cantons.map((c) => <a href={cantonPath(lang, c)} aria-current={c === canton ? "page" : undefined}>{cantonName(lang, c)}</a>)}
     </nav>
   )}
 
-  <h2>{L.upcoming}</h2>
-  {camps.length ? <div class="grid">{camps.map((c) => <CampCard camp={c} lang={lang} />)}</div> : <p>{L.none}</p>}
+  <script id="dcdata" type="application/json" set:html={JSON.stringify({ points, labels, cap: CAP })}></script>
+  <script>
+    import "leaflet/dist/leaflet.css";
+    type P = { id: string; la: number; lo: number; n: string; u: string; s: string };
+    const data = document.getElementById("dcdata");
+    const form = document.getElementById("dcf") as HTMLFormElement | null;
+    if (data && form) {
+      const { points, labels, cap } = JSON.parse(data.textContent!) as { points: P[]; labels: Record<string, string>; cap: number };
+      const cells = [...document.querySelectorAll<HTMLElement>("#dclist .cell")];
+      const months = [...document.querySelectorAll<HTMLElement>("#dclist .month")];
+      const count = document.getElementById("dccount")!;
+      const empty = document.getElementById("dcempty")!;
+      const expanded = new Set<string>(); // "Monat|Anbieter", vom Besucher aufgeklappt
+      const FIELDS = ["kanton", "alter", "ferien", "art", "essen", "halbtags"];
+      const esc = (x: string) => x.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
+
+      // Filter aus der Adresse übernehmen (teilbare Links)
+      const q = new URLSearchParams(location.search);
+      for (const f of FIELDS) {
+        const v = q.get(f); if (!v) continue;
+        const els = form.elements.namedItem(f);
+        if (els instanceof RadioNodeList) { for (const el of els) if ((el as HTMLInputElement).value === v) (el as HTMLInputElement).checked = true; }
+        else if (els instanceof HTMLInputElement && els.type === "checkbox") els.checked = v === "1";
+        else if (els instanceof HTMLSelectElement) els.value = v;
+      }
+
+      const match = (el: HTMLElement, fd: FormData) => {
+        const d = el.dataset, age = Number(fd.get("alter") || 0);
+        const kanton = String(fd.get("kanton") || ""), ferien = String(fd.get("ferien") || ""), art = String(fd.get("art") || "");
+        return (!kanton || d.c === kanton) && (!ferien || d.p === ferien) && (!art || (d.t ?? "").split(" ").includes(art))
+          && (!age || ((d.a0 === "" || Number(d.a0) <= age) && (d.a1 === "" || Number(d.a1) >= age)))
+          && (fd.get("essen") !== "1" || d.l === "1") && (fd.get("halbtags") !== "1" || d.h === "1");
+      };
+
+      let visibleIds = new Set<string>();
+      function apply() {
+        const fd = new FormData(form!);
+        visibleIds = new Set();
+        for (const m of months) {
+          const perOrg = new Map<string, HTMLElement[]>();
+          for (const el of m.querySelectorAll<HTMLElement>(".cell")) {
+            const ok = match(el, fd);
+            el.hidden = !ok;
+            if (ok) { visibleIds.add(el.dataset.id!); (perOrg.get(el.dataset.o!) ?? perOrg.set(el.dataset.o!, []).get(el.dataset.o!)!).push(el); }
+          }
+          const mores = m.querySelector(".mores")!;
+          mores.innerHTML = "";
+          for (const [org, els] of perOrg) {
+            const key = `${m.dataset.month}|${org}`;
+            if (els.length <= cap || expanded.has(key)) continue;
+            els.slice(cap).forEach((el) => (el.hidden = true));
+            const b = document.createElement("button");
+            b.type = "button"; b.className = "more";
+            const rest = els.length - cap;
+            b.textContent = (rest === 1 ? labels.more1 : labels.more.replace("0", String(rest))).replace("{org}", els[0].dataset.on || "…");
+            b.addEventListener("click", () => { expanded.add(key); apply(); });
+            mores.appendChild(b);
+          }
+          m.hidden = perOrg.size === 0;
+        }
+        const n = visibleIds.size;
+        count.textContent = n === 1 ? labels.shown1 : labels.shown.replace("0", String(n));
+        empty.hidden = n > 0;
+        const p = new URLSearchParams();
+        for (const f of FIELDS) { const v = fd.get(f); if (v) p.set(f, String(v)); }
+        history.replaceState(null, "", p.toString() ? `?${p}` : location.pathname);
+        if (map) drawMap();
+      }
+
+      // Karte: erst laden, wenn sie geöffnet wird
+      let map: any = null, layer: any = null, Lf: any = null;
+      async function drawMap() {
+        if (!map) return;
+        layer.clearLayers();
+        const shown = points.filter((p) => visibleIds.has(p.id));
+        const groups = new Map<string, P[]>();
+        for (const p of shown) { const k = `${p.la},${p.lo}`; (groups.get(k) ?? groups.set(k, []).get(k)!).push(p); }
+        for (const g of groups.values()) {
+          const m = Lf.circleMarker([g[0].la, g[0].lo], { radius: g.length > 1 ? 9 : 7, color: "#fff", weight: 2, fillColor: "#ff8a3d", fillOpacity: 0.95 });
+          m.bindPopup(`<div class="dcp">${g.slice(0, 10).map((p) => `<p><strong>${esc(p.n)}</strong><br><small>${esc(p.s)}</small><br><a href="${esc(p.u)}" target="_blank" rel="nofollow noopener">${esc(labels.register)}</a></p>`).join("")}</div>`, { maxWidth: 300 });
+          m.addTo(layer);
+        }
+        const missing = visibleIds.size - shown.length;
+        document.getElementById("dcnogeo")!.textContent = missing === 1 ? labels.noGeo1 : missing > 0 ? labels.noGeo.replace("0", String(missing)) : "";
+      }
+      async function openMap() {
+        if (!map) {
+          Lf = (await import("leaflet")).default;
+          map = Lf.map("dcmap", { minZoom: 7, maxZoom: 16, maxBounds: [[45.4, 5.5], [48.2, 11]] }).setView([46.8, 8.23], 8);
+          Lf.tileLayer("https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/{z}/{x}/{y}.jpeg", {
+            attribution: '© <a href="https://www.swisstopo.admin.ch/" target="_blank" rel="noopener">swisstopo</a>', maxZoom: 16,
+          }).addTo(map);
+          layer = Lf.layerGroup().addTo(map);
+        }
+        setTimeout(() => map.invalidateSize(), 0);
+        drawMap();
+      }
+      for (const b of document.querySelectorAll<HTMLButtonElement>(".view")) {
+        b.addEventListener("click", () => {
+          const v = b.dataset.view;
+          document.querySelectorAll<HTMLButtonElement>(".view").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); });
+          document.getElementById("dclist")!.hidden = v === "map";
+          document.getElementById("dcmapwrap")!.hidden = v !== "map";
+          if (v === "map") openMap();
+        });
+      }
+      form.addEventListener("change", apply);
+      form.addEventListener("reset", () => setTimeout(apply, 0));
+      apply();
+    }
+  </script>
 </Layout>
+<style is:global>
+  .dcp p { margin: 0 0 8px; font: .9rem/1.35 var(--body); }
+  .dcp small { color: #666; }
+</style>
 <style>
-  .hero { padding: 40px 0 16px; }
+  .hero { padding: 36px 0 8px; }
   .hero h1 { font-size: clamp(2rem, 5vw, 3rem); margin: 0 0 10px; }
-  .lead { font-size: 1.15rem; color: var(--muted); max-width: 640px; }
-  .cantons { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
+  .lead { font-size: 1.15rem; color: var(--muted); max-width: 640px; margin: 0; }
+  .stats { font-weight: 700; margin: 12px 0 0; }
+  .filters { position: sticky; top: 0; z-index: 5; background: var(--paper); border-bottom: 1px solid var(--line); padding: 14px 0 10px; margin: 18px 0 8px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+  .sel { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: .92rem; }
+  .sel select { padding: 7px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); font: inherit; font-weight: 500; }
+  .chk { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: .92rem; cursor: pointer; }
+  .chips { display: flex; gap: 6px; min-width: 0; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+  .chip { flex: none; position: relative; cursor: pointer; }
+  .chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .chip span { display: inline-flex; gap: 5px; align-items: center; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); font-weight: 600; font-size: .88rem; white-space: nowrap; }
+  .chip small { color: var(--muted); font-weight: 500; }
+  .chip input:checked + span { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .chip input:checked + span small { color: inherit; opacity: .75; }
+  .chip input:focus-visible + span { outline: 2px solid var(--leaf); outline-offset: 2px; }
+  .bar { justify-content: space-between; }
+  .count { font-weight: 700; }
+  .link { background: none; border: 0; color: var(--leaf); font: inherit; font-size: .9rem; text-decoration: underline; cursor: pointer; padding: 0; margin-right: auto; }
+  .views { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .view { border: 0; background: var(--card); padding: 7px 16px; font: 600 .9rem var(--body); cursor: pointer; }
+  .view.on { background: var(--ink); color: #fff; }
+  .month h2 { font-size: 1.3rem; margin: 26px 0 12px; text-transform: capitalize; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .cell[hidden], .month[hidden] { display: none; }
+  .mores { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .mores :global(.more) { background: var(--card); border: 1px dashed var(--muted); border-radius: 999px; padding: 7px 14px; font: 600 .9rem var(--body); cursor: pointer; color: var(--ink); }
+  .empty { padding: 24px 0; color: var(--muted); }
+  .map { height: min(70vh, 640px); min-height: 360px; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); margin-top: 12px; z-index: 0; }
+  .muted { color: var(--muted); } .small { font-size: .9rem; }
+  .submit { margin: 32px 0 0; }
+  .guides { margin-top: 48px; }
+  .ggrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+  .gcard { display: grid; gap: 6px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; text-decoration: none; color: var(--ink); }
+  .gcard strong { font-family: var(--display); font-size: 1.05rem; }
+  .gcard span { color: var(--muted); font-size: .92rem; }
+  .gcard:hover { border-color: var(--sun); }
+  .cantons { display: flex; flex-wrap: wrap; gap: 8px; margin: 40px 0 0; }
+  .cantons h2 { flex: 1 1 100%; margin: 0 0 4px; font-size: 1.2rem; }
   .cantons a { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; text-decoration: none; color: var(--ink); font-weight: 600; font-size: .92rem; }
   .cantons a[aria-current] { background: var(--ink); color: #fff; border-color: var(--ink); }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  @media (max-width: 640px) { .filters { position: static; } .grid { grid-template-columns: 1fr; } }
 </style>

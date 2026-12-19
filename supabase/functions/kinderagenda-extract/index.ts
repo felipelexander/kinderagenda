@@ -86,7 +86,8 @@ const N = (t: string) => ({ anyOf: [{ type: t }, { type: "null" }] });
 const EVENTS_SCHEMA = { type: "object", additionalProperties: false, required: ["events"], properties: { events: { type: "array", items: {
   type: "object", additionalProperties: false,
   required: ["title", "start_date", "start_time", "end_date", "end_time", "venue", "address", "zip", "locality", "canton",
-    "age_min", "age_max", "price_chf", "price_note", "registration_url", "organizer", "for_children", "evidence", "summary_de", "summary_fr", "summary_it", "summary_en", "themes"],
+    "age_min", "age_max", "price_chf", "price_note", "registration_url", "organizer", "for_children", "evidence", "summary_de", "summary_fr", "summary_it", "summary_en", "themes",
+    "camp_kind", "day_start", "day_end", "half_day", "lunch_included"],
   properties: {
     title: { type: "string" }, start_date: { type: "string" }, start_time: N("string"), end_date: N("string"), end_time: N("string"),
     venue: N("string"), address: N("string"), zip: N("string"), locality: N("string"), canton: N("string"),
@@ -94,6 +95,12 @@ const EVENTS_SCHEMA = { type: "object", additionalProperties: false, required: [
     registration_url: N("string"), organizer: N("string"), for_children: { type: "boolean" }, evidence: { type: "string" },
     summary_de: { type: "string" }, summary_fr: { type: "string" }, summary_it: { type: "string" }, summary_en: { type: "string" },
     themes: { type: "array", items: { type: "string", enum: THEMES } },
+    // Ferienangebote (daycamp.ch, Migration 0026). Ohne null-Typen: die API erlaubt höchstens 16 Felder mit anyOf.
+    // "none"/"unknown"/"" = nicht angegeben.
+    camp_kind: { type: "string", enum: ["day", "overnight", "family", "none"] },
+    day_start: { type: "string" }, day_end: { type: "string" },
+    half_day: { type: "string", enum: ["yes", "no", "unknown"] },
+    lunch_included: { type: "string", enum: ["yes", "no", "unknown"] },
   } } } } };
 
 const PICK_SYSTEM = `You help build kinderagenda.ch, a calendar of activities for children (0-16) in Switzerland.
@@ -112,7 +119,13 @@ Rules:
 - summary_*: two to three sentences in German (Swiss spelling, "ss" not "ß"), French, Italian and English, in your own words,
   no copying of distinctive phrases, no marketing tone, no exclamation marks, no year numbers, and no prices, ages or times that are not
   exactly as stated on the page (they are shown separately).
-- themes: one to three from the list that clearly fit.`;
+- themes: one to three from the list that clearly fit.
+- Holiday camps and holiday care: one item per camp week (start_date = first day, end_date = last day).
+  camp_kind: "day" = day camp without overnight stay (children are brought in the morning and picked up in the evening,
+  e.g. Tagescamp, Day Camp, Ferienbetreuung, Ferienhort, camp de jour, centre aéré), "overnight" = camp with overnight stays,
+  "family" = parents take part or stay too. "none" for anything that is not a camp or when the page does not say.
+  day_start/day_end: daily care hours (HH:MM) if stated, else "". half_day: "yes" only if half days can be booked, else "no" or "unknown".
+  lunch_included: "yes" if lunch is included, "no" if children must bring their own lunch, "unknown" if not stated.`;
 
 Deno.serve(async (req) => {
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { db: { schema: "kinderagenda" } });
@@ -195,6 +208,11 @@ async function run(db: any, params: any) {
             age_min: ageOk(ev.age_min) ? ev.age_min : null, age_max: ageOk(ev.age_max) ? ev.age_max : null,
             price_chf: typeof ev.price_chf === "number" && ev.price_chf >= 0 ? ev.price_chf : null, price_note: ev.price_note,
             organizer_name: ev.organizer, summary_de: ev.summary_de, summary_fr: ev.summary_fr, summary_it: ev.summary_it, summary_en: ev.summary_en,
+            camp_kind: ["day", "overnight", "family"].includes(ev.camp_kind) ? ev.camp_kind : null,
+            day_start: /^\d{2}:\d{2}$/.test(ev.day_start ?? "") ? ev.day_start : null,
+            day_end: /^\d{2}:\d{2}$/.test(ev.day_end ?? "") ? ev.day_end : null,
+            half_day: ev.half_day === "yes" ? true : ev.half_day === "no" ? false : null,
+            lunch_included: ev.lunch_included === "yes" ? true : ev.lunch_included === "no" ? false : null,
             extracted_at: new Date().toISOString(), updated_at: new Date().toISOString(), themes_classified_at: new Date().toISOString(),
           };
           if (params.dryRun) { r.sample ??= []; if (r.sample.length < 3) r.sample.push({ ...row, reasons }); continue; }

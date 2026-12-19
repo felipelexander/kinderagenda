@@ -1,5 +1,5 @@
 ---
-import type { DayCamp } from "../lib/data";
+import { isOwn, type DayCamp } from "../lib/data";
 import { T, type DcLang } from "../lib/site";
 import { formatRange, formatAge, formatPrice, summary } from "../../../src/lib/i18n";
 
@@ -18,7 +18,7 @@ const facts = [
 const link = c.registration_url ?? c.source_url;
 ---
 <article class="camp">
-  {c.own_offer && <p class="own">{L.own}</p>}
+  {isOwn(c) && <p class="own">{L.own}</p>}
   <h3>{c.title}</h3>
   <p class="when">{formatRange(lang, c.starts_at, c.ends_at, true)}{c.locality && ` · ${c.locality}`}{c.canton && ` (${c.canton})`}</p>
   {summary(c, lang) && <p>{summary(c, lang)}</p>}

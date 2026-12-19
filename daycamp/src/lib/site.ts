@@ -28,15 +28,15 @@ export const PATHS = {
 
 export const T = {
   de: {
-    title: "Tagescamps in der Schweiz: alle Daycamps in den Schulferien",
-    description: "Tagescamps und Ferienbetreuung ohne Übernachtung in der ganzen Schweiz vergleichen: Sport, Technik, Kreativ, Natur. Mit Alter, Preis, Zeiten und Link zur Anmeldung.",
-    h1: "Tagescamps in der Schweiz",
+    title: "Daycamps in der Schweiz: alle Angebote in den Schulferien",
+    description: "Daycamps und Ferienbetreuung ohne Übernachtung in der ganzen Schweiz vergleichen: Sport, Technik, Kreativ, Natur. Mit Alter, Preis, Zeiten und Link zur Anmeldung.",
+    h1: "Daycamps in der Schweiz",
     lead: "Betreute Ferienwochen ohne Übernachtung: morgens bringen, abends abholen. Alle Angebote mit Alter, Preis und Link zum Anbieter.",
-    cantonTitle: (c: string) => `Tagescamps im Kanton ${c}`,
+    cantonTitle: (c: string) => `Daycamps im Kanton ${c}`,
     cantonDesc: (c: string) => `Daycamps und Ferienbetreuung ohne Übernachtung im Kanton ${c}: Termine, Alter, Preise und Anmeldung.`,
     byCanton: "Nach Kanton",
-    upcoming: "Nächste Tagescamps",
-    none: "Hier gibt es noch keine Tagescamps. Kennen Sie eines? Tragen Sie es gratis ein.",
+    upcoming: "Nächste Daycamps",
+    none: "Hier gibt es noch keine Daycamps. Kennen Sie eines? Tragen Sie es gratis ein.",
     submit: "Camp gratis eintragen",
     register: "Zur Anmeldung",
     source: "Angaben des Anbieters",

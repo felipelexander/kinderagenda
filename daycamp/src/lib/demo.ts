@@ -25,9 +25,9 @@ const camp = (id: string, title: string, canton: string, locality: string, w: nu
     age_min: age[0], age_max: age[1], price_chf: price, organizer_name: "Beispiel-Anbieter", summary_de: de, summary_fr: fr, ...extra });
 
 export const demoDayCamps: DayCamp[] = [
-  camp("zh1", "Beispiel: Robotik-Tagescamp", "ZH", "Zürich", 1, [7, 12], 520, "Erfundenes Beispiel. Eine Woche bauen und programmieren.", "Exemple inventé. Une semaine pour construire et programmer.", { lunch_included: true }),
+  camp("zh1", "Beispiel: Robotik-Daycamp", "ZH", "Zürich", 1, [7, 12], 520, "Erfundenes Beispiel. Eine Woche bauen und programmieren.", "Exemple inventé. Une semaine pour construire et programmer.", { lunch_included: true }),
   camp("zh2", "Beispiel: Fussball-Daycamp", "ZH", "Winterthur", 2, [6, 13], 390, "Erfundenes Beispiel. Training, Turnier und Spiele.", "Exemple inventé. Entraînement, tournoi et jeux.", { lunch_included: false }),
-  camp("zh3", "Beispiel: Natur-Tagescamp im Wald", "ZH", "Uster", 3, [5, 10], 350, "Erfundenes Beispiel. Feuer machen, Hütten bauen, Tiere beobachten.", "Exemple inventé. Faire du feu, construire des cabanes, observer les animaux.", { half_day: true }),
+  camp("zh3", "Beispiel: Natur-Daycamp im Wald", "ZH", "Uster", 3, [5, 10], 350, "Erfundenes Beispiel. Feuer machen, Hütten bauen, Tiere beobachten.", "Exemple inventé. Faire du feu, construire des cabanes, observer les animaux.", { half_day: true }),
   camp("be1", "Beispiel: Kreativ-Daycamp", "BE", "Bern", 1, [6, 12], 460, "Erfundenes Beispiel. Malen, Theater und Musik.", "Exemple inventé. Peinture, théâtre et musique."),
   camp("ge1", "Exemple : camp de jour multisport", "GE", "Genève", 2, [6, 12], 420, "Erfundenes Beispiel. Jeden Tag eine andere Sportart.", "Exemple inventé. Un sport différent chaque jour.", { lang: "fr", lunch_included: true }),
   camp("vs1", "Beispiel: Family Hostel mit Daycamp", "VS", "Liddes", 4, [4, 12], null, "Erfundenes Beispiel. Eltern machen Ferien, Kinder sind tagsüber im Daycamp.", "Exemple inventé. Les parents en vacances, les enfants au camp de jour.", { own_offer: true, price_note: "Preis auf Anfrage" }),

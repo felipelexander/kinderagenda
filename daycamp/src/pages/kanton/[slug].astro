@@ -2,7 +2,7 @@
 import ListPage from "../../components/ListPage.astro";
 import { loadDayCamps, cantonsWithPage } from "../../lib/data";
 import { cantonSlug } from "../../../../src/lib/i18n";
-// Eine Kantonsseite gibt es erst ab MIN_PER_PAGE Tagescamps (leere Seiten schaden).
+// Eine Kantonsseite gibt es erst ab MIN_PER_PAGE Daycamps (leere Seiten schaden).
 export async function getStaticPaths() {
   const all = await loadDayCamps();
   return cantonsWithPage(all, "de").map((c) => ({ params: { slug: cantonSlug("de", c) }, props: { canton: c } }));

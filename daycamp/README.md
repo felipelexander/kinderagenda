@@ -1,16 +1,16 @@
 # daycamp.ch
 
-Neutrale Übersicht der Tagescamps (ohne Übernachtung) in der ganzen Schweiz, auf Deutsch und Französisch.
+Neutrale Übersicht der Daycamps (ohne Übernachtung) in der ganzen Schweiz, auf Deutsch und Französisch.
 Zweite Website aus diesem Repository: liest dieselben Events wie familymap.ch (Schema `kinderagenda`)
-und zeigt nur die Tagescamps. Gemeinsam genutzt wird `src/lib`; alles Eigene liegt in `daycamp/`.
+und zeigt nur die Daycamps. Gemeinsam genutzt wird `src/lib`; alles Eigene liegt in `daycamp/`.
 
     npm run demo:daycamp    # Vorschau mit erfundenen Beispielen (noindex), http://localhost:4321
     npm run build:daycamp   # echter Build, Ausgabe dist-daycamp/
 
-## Was ein Tagescamp ist
+## Was ein Daycamp ist
 
 - `events.camp_kind = 'day'` (Migration 0026), oder
-- solange `camp_kind` leer ist: der Titel sagt es eindeutig (Day Camp, Tagescamp, camp de jour, Ferienbetreuung …),
+- solange `camp_kind` leer ist: der Titel sagt es eindeutig (Day Camp, Daycamp, camp de jour, Ferienbetreuung …),
   gleiche Regel wie der Filter «Day Camps» auf familymap.ch (`src/lib/special.ts`).
 
 Zusätzliche Angaben aus 0026 (alle optional, NULL = unbekannt): `day_start`, `day_end`, `half_day`, `lunch_included`.
@@ -32,6 +32,6 @@ Fehlen die Spalten noch, baut die Seite ohne sie.
 
 ## Vor dem Start
 
-Stand 19.12.2026 gibt es nur 6 Tagescamp-Termine, alle eigene Angebote (friLingue Daycamp Braunwald/Liddes).
+Stand 19.12.2026 gibt es nur 6 Daycamp-Termine, alle eigene Angebote (friLingue Daycamp Braunwald/Liddes).
 So darf die Seite nicht online gehen: erst Angebote anderer Anbieter sammeln (Futurekids, Ferienpass/Ferienhort
 der grossen Städte, Sportvereine, Museen), Ziel 150–200.

@@ -1,0 +1,10 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { OPERATOR } from "../../lib/site";
+---
+<Layout lang="fr" title="Mentions légales – daycamp.ch" description="Mentions légales et protection des données de daycamp.ch." alternates={{ de: "/impressum", fr: "/fr/mentions-legales" }} noindex>
+  <h1>Mentions légales</h1>
+  <p>{OPERATOR.name}<br />{OPERATOR.address}<br /><a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a><br />Responsable : {OPERATOR.responsible}</p>
+  <h2>Protection des données</h2>
+  <p>daycamp.ch n'utilise ni cookies ni suivi permettant de vous identifier. Pour compter les visites, nous utilisons le cas échéant Cloudflare Web Analytics, sans cookies ni données personnelles. Les indications sur les camps proviennent des organisateurs, qui sont responsables de leurs contenus et inscriptions.</p>
+</Layout>

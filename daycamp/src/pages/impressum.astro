@@ -1,0 +1,10 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { OPERATOR } from "../lib/site";
+---
+<Layout lang="de" title="Impressum & Datenschutz – daycamp.ch" description="Impressum und Datenschutz von daycamp.ch." alternates={{ de: "/impressum", fr: "/fr/mentions-legales" }} noindex>
+  <h1>Impressum</h1>
+  <p>{OPERATOR.name}<br />{OPERATOR.address}<br /><a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a><br />Verantwortlich: {OPERATOR.responsible}</p>
+  <h2>Datenschutz</h2>
+  <p>daycamp.ch setzt keine Cookies und kein Tracking ein, das Sie persönlich erkennt. Für Besucherzahlen nutzen wir allenfalls Cloudflare Web Analytics, das ohne Cookies und ohne Personendaten auskommt. Die Angaben zu den Camps stammen von den Anbietern; für deren Inhalte und Anmeldungen sind die Anbieter verantwortlich.</p>
+</Layout>

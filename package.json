@@ -6,7 +6,9 @@
     "dev": "astro dev",
     "build": "astro build",
     "demo": "DEMO=1 astro build && astro preview",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "build:daycamp": "astro build --config astro.daycamp.config.mjs",
+    "demo:daycamp": "DEMO=1 astro build --config astro.daycamp.config.mjs && astro preview --config astro.daycamp.config.mjs"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.2.8",

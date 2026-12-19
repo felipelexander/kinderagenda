@@ -1,0 +1,40 @@
+---
+import type { DayCamp } from "../lib/data";
+import { T, type DcLang } from "../lib/site";
+import { formatRange, formatAge, formatPrice, summary } from "../../../src/lib/i18n";
+
+interface Props { camp: DayCamp; lang: DcLang }
+const { camp: c, lang } = Astro.props;
+const L = T[lang];
+const hours = c.day_start && c.day_end ? `${c.day_start.slice(0, 5)}–${c.day_end.slice(0, 5)}` : null;
+// Unbekannt bleibt leer: nur zeigen, was belegt ist.
+const facts = [
+  formatAge(lang, c.age_min, c.age_max),
+  formatPrice(lang, c.price_chf, c.price_note),
+  hours,
+  c.half_day ? L.halfDay : null,
+  c.lunch_included === true ? L.lunchYes : c.lunch_included === false ? L.lunchNo : null,
+].filter(Boolean);
+const link = c.registration_url ?? c.source_url;
+---
+<article class="camp">
+  {c.own_offer && <p class="own">{L.own}</p>}
+  <h3>{c.title}</h3>
+  <p class="when">{formatRange(lang, c.starts_at, c.ends_at, true)}{c.locality && ` · ${c.locality}`}{c.canton && ` (${c.canton})`}</p>
+  {summary(c, lang) && <p>{summary(c, lang)}</p>}
+  {facts.length > 0 && <ul class="facts">{facts.map((f) => <li>{f}</li>)}</ul>}
+  <p class="foot">
+    <a class="btn" href={link} rel="nofollow noopener" target="_blank">{L.register}</a>
+    {c.organizer_name && <span class="org">{c.organizer_name}</span>}
+  </p>
+</article>
+<style>
+  .camp { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
+  h3 { margin: 0 0 4px; font-size: 1.15rem; }
+  .when { margin: 0 0 8px; color: var(--muted); font-weight: 600; }
+  .own { display: inline-block; margin: 0 0 8px; background: var(--sun-soft); color: #7a3300; font-size: .8rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; }
+  .facts { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 10px 0; }
+  .facts li { background: var(--leaf-soft); color: var(--leaf); font-size: .85rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
+  .foot { display: flex; align-items: center; gap: 12px; margin: 12px 0 0; }
+  .org { color: var(--muted); font-size: .9rem; }
+</style>

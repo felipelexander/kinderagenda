@@ -1,0 +1,83 @@
+---
+import "@fontsource-variable/bricolage-grotesque/opsz.css";
+import "@fontsource-variable/figtree";
+import { SITE, PATHS, T, type DcLang } from "../lib/site";
+import { IS_DEMO } from "../lib/data";
+
+interface Props {
+  lang: DcLang;
+  title: string;
+  description: string;
+  alternates: Partial<Record<DcLang, string>>; // echte Sprachversionen dieser Seite, die eigene muss dabei sein
+  noindex?: boolean;
+  jsonLd?: object;
+}
+const { lang, title, description, alternates, noindex, jsonLd } = Astro.props;
+const abs = (p: string) => new URL(p, Astro.site!).href;
+const canonical = abs(alternates[lang]!);
+const langs = Object.entries(alternates) as [DcLang, string][];
+const L = T[lang];
+const P = PATHS[lang];
+---
+<!doctype html>
+<html lang={`${lang}-CH`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {langs.length > 1 && langs.map(([l, p]) => <link rel="alternate" hreflang={`${l}-CH`} href={abs(p)} />)}
+    {langs.length > 1 && alternates.de && <link rel="alternate" hreflang="x-default" href={abs(alternates.de)} />}
+    {(IS_DEMO || noindex) && <meta name="robots" content="noindex, follow" />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="theme-color" content="#ff8a3d" />
+    {SITE.cfAnalyticsToken && <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: SITE.cfAnalyticsToken })}></script>}
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    <style is:global>
+      :root {
+        --paper: #fffaf4; --card: #fff; --ink: #1d2433; --muted: #5d6679; --line: #eadfcf;
+        --sun: #ff8a3d; --sun-soft: #ffe8d6; --leaf: #1f7a52; --leaf-soft: #e1f2e9;
+        --display: "Bricolage Grotesque Variable", system-ui, sans-serif;
+        --body: "Figtree Variable", system-ui, sans-serif;
+        --radius: 14px;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.55 var(--body); }
+      a { color: var(--leaf); }
+      h1, h2, h3 { font-family: var(--display); line-height: 1.15; letter-spacing: -0.01em; }
+      .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+      header.top { border-bottom: 1px solid var(--line); background: var(--card); }
+      header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 60px; }
+      .brand { font: 700 1.25rem var(--display); color: var(--ink); text-decoration: none; }
+      .brand span { color: var(--sun); }
+      nav.lang a { margin-left: 10px; font-weight: 600; text-decoration: none; color: var(--muted); }
+      nav.lang a[aria-current] { color: var(--ink); }
+      .demo { background: #fff3b0; text-align: center; padding: 6px; font-size: .9rem; }
+      footer { margin-top: 64px; border-top: 1px solid var(--line); padding: 24px 0 40px; color: var(--muted); font-size: .92rem; }
+      footer a { margin-right: 16px; }
+      .btn { display: inline-block; background: var(--sun); color: #2b1300; font-weight: 700; padding: 10px 16px; border-radius: 999px; text-decoration: none; }
+    </style>
+  </head>
+  <body>
+    {IS_DEMO && <div class="demo">{L.demo}</div>}
+    <header class="top">
+      <div class="wrap">
+        <a class="brand" href={P.home}>daycamp<span>.ch</span></a>
+        <nav class="lang">
+          {langs.length > 1 && langs.map(([l, p]) => <a href={p} hreflang={l} aria-current={l === lang ? "true" : undefined}>{l.toUpperCase()}</a>)}
+        </nav>
+      </div>
+    </header>
+    <main class="wrap"><slot /></main>
+    <footer>
+      <div class="wrap">
+        <a href={P.about}>{L.about}</a>
+        <a href={P.legal}>{L.legal}</a>
+        <a href={SITE.submitUrl}>{L.submit}</a>
+      </div>
+    </footer>
+  </body>
+</html>

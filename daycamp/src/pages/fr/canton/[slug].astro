@@ -1,0 +1,10 @@
+---
+import ListPage from "../../../components/ListPage.astro";
+import { loadDayCamps, cantonsWithPage } from "../../../lib/data";
+import { cantonSlug } from "../../../../../src/lib/i18n";
+export async function getStaticPaths() {
+  const all = await loadDayCamps();
+  return cantonsWithPage(all, "fr").map((c) => ({ params: { slug: cantonSlug("fr", c) }, props: { canton: c } }));
+}
+---
+<ListPage lang="fr" canton={Astro.props.canton} />

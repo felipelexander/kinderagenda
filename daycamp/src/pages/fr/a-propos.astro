@@ -1,0 +1,18 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { OPERATOR, SITE } from "../../lib/site";
+---
+<Layout lang="fr" title="À propos de daycamp.ch" description="Qui se trouve derrière daycamp.ch et comment les camps de jour sont choisis." alternates={{ de: "/ueber-uns", fr: "/fr/a-propos" }}>
+  <h1>À propos de daycamp.ch</h1>
+  <p>daycamp.ch présente les camps de jour et l'accueil vacances sans nuitée dans toute la Suisse – proposés par des communes, des clubs, des écoles et des organisateurs privés. Les parents voient d'un coup d'œil ce qui existe près de chez eux.</p>
+  <h2>Comment nous choisissons</h2>
+  <ul>
+    <li>Nous publions tout camp de jour ouvert au public. L'inscription est gratuite.</li>
+    <li>Nous ne reprenons que les indications de l'organisateur. Ce que nous ne savons pas reste vide – nous ne devinons jamais.</li>
+    <li>Chaque offre renvoie directement à l'inscription chez l'organisateur. Nous ne vendons rien.</li>
+    <li>L'ordre suit la date, pas l'organisateur.</li>
+  </ul>
+  <h2>Qui est derrière</h2>
+  <p>daycamp.ch est exploité par {OPERATOR.name}, qui propose elle-même des camps linguistiques (friLingue) et des vacances en famille (Family Hostel) et détient une participation dans Futurekids. Par souci de transparence, ces offres portent la mention <strong>« Offre de l'exploitant »</strong> et sont traitées comme toutes les autres.</p>
+  <p>Un camp manque ou une information est fausse ? <a href={SITE.submitUrl}>Inscrire un camp gratuitement</a> ou écrire à <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>.</p>
+</Layout>

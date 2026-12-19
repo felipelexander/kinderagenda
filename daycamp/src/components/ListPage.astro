@@ -1,0 +1,52 @@
+---
+// Startseite und Kantonsseiten: gleiche Liste, unterschiedlicher Ausschnitt.
+import Layout from "../layouts/Layout.astro";
+import CampCard from "./CampCard.astro";
+import { loadDayCamps, inLang, inCanton, cantonsWithPage, MIN_PER_PAGE } from "../lib/data";
+import { T, SITE, DC_LANGS, PATHS, type DcLang } from "../lib/site";
+import { cantonName, cantonPath } from "../../../src/lib/i18n";
+
+interface Props { lang: DcLang; canton?: string }
+const { lang, canton } = Astro.props;
+const L = T[lang];
+const all = await loadDayCamps();
+const camps = canton ? inCanton(all, canton, lang) : inLang(all, lang);
+const cantons = cantonsWithPage(all, lang);
+const name = canton ? cantonName(lang, canton) : null;
+const alternates = Object.fromEntries(
+  DC_LANGS.filter((l) => !canton || cantonsWithPage(all, l).includes(canton)).map((l) => [l, canton ? cantonPath(l, canton) : PATHS[l].home]),
+) as Partial<Record<DcLang, string>>;
+alternates[lang] ??= canton ? cantonPath(lang, canton) : PATHS[lang].home;
+const title = name ? L.cantonTitle(name) : L.title;
+const description = name ? L.cantonDesc(name) : L.description;
+const jsonLd = camps.length ? {
+  "@context": "https://schema.org", "@type": "ItemList",
+  itemListElement: camps.slice(0, 50).map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.title, url: c.registration_url ?? c.source_url })),
+} : undefined;
+---
+<Layout lang={lang} title={title} description={description} alternates={alternates} noindex={camps.length < MIN_PER_PAGE} jsonLd={jsonLd}>
+  <section class="hero">
+    <h1>{name ? L.cantonTitle(name) : L.h1}</h1>
+    <p class="lead">{L.lead}</p>
+    <a class="btn" href={SITE.submitUrl}>{L.submit}</a>
+  </section>
+
+  {cantons.length > 0 && (
+    <nav class="cantons" aria-label={L.byCanton}>
+      <a href={PATHS[lang].home} aria-current={!canton ? "page" : undefined}>{L.allSwitzerland}</a>
+      {cantons.map((c) => <a href={cantonPath(lang, c)} aria-current={c === canton ? "page" : undefined}>{cantonName(lang, c)}</a>)}
+    </nav>
+  )}
+
+  <h2>{L.upcoming}</h2>
+  {camps.length ? <div class="grid">{camps.map((c) => <CampCard camp={c} lang={lang} />)}</div> : <p>{L.none}</p>}
+</Layout>
+<style>
+  .hero { padding: 40px 0 16px; }
+  .hero h1 { font-size: clamp(2rem, 5vw, 3rem); margin: 0 0 10px; }
+  .lead { font-size: 1.15rem; color: var(--muted); max-width: 640px; }
+  .cantons { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
+  .cantons a { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; text-decoration: none; color: var(--ink); font-weight: 600; font-size: .92rem; }
+  .cantons a[aria-current] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+</style>

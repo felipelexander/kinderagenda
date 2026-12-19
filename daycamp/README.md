@@ -32,7 +32,7 @@ Fehlen die Spalten noch, baut die Seite ohne sie.
 
 ## Vor dem Start
 
-Stand 19.12.2026 (Abend): 34 Tagescamp-Termine von 6 Anbietern, davon 6 eigene (friLingue Daycamp Braunwald/Liddes).
+Stand 19.12.2026 (Abend): 34 Daycamp-Termine von 6 Anbietern, davon 6 eigene (friLingue Daycamp Braunwald/Liddes).
 So darf die Seite nicht online gehen: erst Angebote anderer Anbieter sammeln (Futurekids, Ferienpass/Ferienhort
 der grossen Städte, Sportvereine, Museen), Ziel 150–200.
 

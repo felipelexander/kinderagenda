@@ -1,5 +1,5 @@
-// Tagescamps aus denselben Daten wie familymap.ch (Schema kinderagenda, nur veröffentlichte Einträge).
-// Ein Event ist ein Tagescamp, wenn camp_kind = 'day' ist, oder – solange es nicht eingeordnet ist –
+// Daycamps aus denselben Daten wie familymap.ch (Schema kinderagenda, nur veröffentlichte Einträge).
+// Ein Event ist ein Daycamp, wenn camp_kind = 'day' ist, oder – solange es nicht eingeordnet ist –
 // wenn der Titel es eindeutig sagt (gleiche Regel wie der Filter «Day Camps» auf familymap.ch).
 import { createClient } from "@supabase/supabase-js";
 import type { EventItem } from "../../../src/lib/types";

@@ -19,23 +19,23 @@ export const GUIDES: Guide[] = [
   {
     key: "what",
     date: "2026-12-19",
-    slug: { de: "was-ist-ein-tagescamp", fr: "qu-est-ce-qu-un-camp-de-jour" },
-    title: { de: "Was ist ein Tagescamp?", fr: "Qu'est-ce qu'un camp de jour ?" },
+    slug: { de: "was-ist-ein-daycamp", fr: "qu-est-ce-qu-un-camp-de-jour" },
+    title: { de: "Was ist ein Daycamp?", fr: "Qu'est-ce qu'un camp de jour ?" },
     desc: {
-      de: "Tagescamp, Daycamp, Ferienhort, Ferienpass: was hinter den Begriffen steckt und wie sich ein Tagescamp von einem Ferienlager unterscheidet.",
+      de: "Daycamp, Tagescamp, Ferienhort, Ferienpass: was hinter den Begriffen steckt und wie sich ein Daycamp von einem Ferienlager unterscheidet.",
       fr: "Camp de jour, centre aéré, accueil vacances, passeport vacances : ce que recouvrent ces termes et en quoi un camp de jour diffère d'une colonie.",
     },
     body: {
       de: [
-        { p: "Ein Tagescamp ist eine betreute Ferienwoche ohne Übernachtung. Die Kinder werden am Morgen gebracht, verbringen den Tag mit einer Gruppe und einem Programm und werden am Nachmittag oder Abend wieder abgeholt. Geschlafen wird zu Hause." },
+        { p: "Ein Daycamp, auch Tagescamp genannt, ist eine betreute Ferienwoche ohne Übernachtung. Die Kinder werden am Morgen gebracht, verbringen den Tag mit einer Gruppe und einem Programm und werden am Nachmittag oder Abend wieder abgeholt. Geschlafen wird zu Hause." },
         { h: "Die Begriffe", ul: [
-          "Tagescamp oder Daycamp: meist eine Woche von Montag bis Freitag mit einem Thema, zum Beispiel Fussball, Polysport, Robotik, Zirkus, Natur oder eine Sprache.",
+          "Daycamp oder Tagescamp: meist eine Woche von Montag bis Freitag mit einem Thema, zum Beispiel Fussball, Polysport, Robotik, Zirkus, Natur oder eine Sprache.",
           "Ferienbetreuung, Ferienhort, Tagesferien oder Ferieninsel: Angebote von Gemeinden, Schulen oder Tagesstrukturen. Im Vordergrund steht die Betreuung während der Arbeitszeit der Eltern, oft mit Ausflügen und Spiel statt einem festen Thema. Die Tarife hängen häufig vom Einkommen ab.",
           "Ferienpass: einzelne Kurse und Ausflüge von wenigen Stunden, die man sich selbst zusammenstellt. Das ist keine ganztägige Betreuung.",
-          "Ferienlager oder Camp mit Übernachtung: die Kinder sind die ganze Woche weg. Das ist ein eigenes Erlebnis, aber kein Tagescamp.",
+          "Ferienlager oder Camp mit Übernachtung: die Kinder sind die ganze Woche weg. Das ist ein eigenes Erlebnis, aber kein Daycamp.",
         ] },
         { h: "Wie ein typischer Tag aussieht", p: "Viele Camps beginnen zwischen 8 und 9.30 Uhr und enden zwischen 16 und 17.30 Uhr. Einige bieten gegen Aufpreis eine Frühbetreuung oder eine spätere Abholung an. Das Mittagessen ist je nach Camp inbegriffen oder die Kinder bringen einen Lunch mit. Manche Camps kann man auch halbtags buchen." },
-        { h: "Für welches Alter", p: "Die meisten Tagescamps richten sich an Kinder im Kindergarten- und Primarschulalter. Einige nehmen schon Vierjährige, andere sind für Jugendliche bis 14 oder 16 Jahre. Das Alter steht bei jedem Camp auf daycamp.ch, sofern der Anbieter es angibt." },
+        { h: "Für welches Alter", p: "Die meisten Daycamps richten sich an Kinder im Kindergarten- und Primarschulalter. Einige nehmen schon Vierjährige, andere sind für Jugendliche bis 14 oder 16 Jahre. Das Alter steht bei jedem Camp auf daycamp.ch, sofern der Anbieter es angibt." },
         { h: "Was es kostet", p: "Die Preise sind sehr verschieden. In unseren Einträgen kosten Sportcamps grosser Anbieter rund 300 bis 350 Franken pro Woche, Technik- und Sprachcamps eher 700 bis 900 Franken. Die Ferienbetreuung von Gemeinden wird oft pro Tag verrechnet und ist für tiefere Einkommen günstiger. Stand Dezember 2026, die aktuellen Preise stehen immer beim Anbieter." },
       ],
       fr: [
@@ -55,17 +55,17 @@ export const GUIDES: Guide[] = [
   {
     key: "why",
     date: "2026-12-19",
-    slug: { de: "warum-ein-tagescamp", fr: "pourquoi-un-camp-de-jour" },
-    title: { de: "Warum ein Tagescamp? Fünf gute Gründe", fr: "Pourquoi un camp de jour ? Cinq bonnes raisons" },
+    slug: { de: "warum-ein-daycamp", fr: "pourquoi-un-camp-de-jour" },
+    title: { de: "Warum ein Daycamp? Fünf gute Gründe", fr: "Pourquoi un camp de jour ? Cinq bonnes raisons" },
     desc: {
-      de: "Betreuung während der Arbeit, neue Freunde, ein Hobby ausprobieren: wann ein Tagescamp für Kinder und Eltern passt und wann eher nicht.",
+      de: "Betreuung während der Arbeit, neue Freunde, ein Hobby ausprobieren: wann ein Daycamp für Kinder und Eltern passt und wann eher nicht.",
       fr: "Un accueil pendant le travail, de nouveaux amis, un loisir à découvrir : quand un camp de jour convient aux enfants et aux parents, et quand moins.",
     },
     body: {
       de: [
-        { p: "Die Schulferien sind in der Schweiz deutlich länger als die Ferien der meisten Eltern. Ein Tagescamp füllt diese Lücke und ist für viele Kinder ein Höhepunkt der Ferien." },
-        { h: "1. Betreuung, wenn die Eltern arbeiten", p: "Ein Tagescamp deckt einen ganzen Arbeitstag ab, oft mit Früh- oder Spätbetreuung. Für berufstätige Eltern ist das planbarer als einzelne Kurse oder die Hilfe der Grosseltern." },
-        { h: "2. Am Abend wieder zu Hause", p: "Gerade jüngere Kinder sind noch nicht bereit für ein Lager mit Übernachtung. Im Tagescamp erleben sie eine Woche in einer Gruppe und schlafen trotzdem im eigenen Bett. Für viele ist das ein guter erster Schritt." },
+        { p: "Die Schulferien sind in der Schweiz deutlich länger als die Ferien der meisten Eltern. Ein Daycamp füllt diese Lücke und ist für viele Kinder ein Höhepunkt der Ferien." },
+        { h: "1. Betreuung, wenn die Eltern arbeiten", p: "Ein Daycamp deckt einen ganzen Arbeitstag ab, oft mit Früh- oder Spätbetreuung. Für berufstätige Eltern ist das planbarer als einzelne Kurse oder die Hilfe der Grosseltern." },
+        { h: "2. Am Abend wieder zu Hause", p: "Gerade jüngere Kinder sind noch nicht bereit für ein Lager mit Übernachtung. Im Daycamp erleben sie eine Woche in einer Gruppe und schlafen trotzdem im eigenen Bett. Für viele ist das ein guter erster Schritt." },
         { h: "3. Etwas Neues ausprobieren", p: "Eine Woche Klettern, Programmieren, Zirkus oder Theater zeigt, ob ein Kind Freude daran hat, bevor man sich für einen Jahreskurs oder einen Verein entscheidet." },
         { h: "4. Neue Freundschaften", p: "Im Camp treffen die Kinder andere Kinder ausserhalb der eigenen Klasse. Viele Camps finden in der Nähe statt, so dass man sich danach wieder sehen kann." },
         { h: "5. Bewegung statt Bildschirm", p: "Viele Camps sind draussen oder in der Turnhalle. Auch Technikcamps arbeiten meist mit den Händen: bauen, testen, verbessern." },
@@ -85,10 +85,10 @@ export const GUIDES: Guide[] = [
   {
     key: "choose",
     date: "2026-12-19",
-    slug: { de: "tagescamp-auswaehlen-checkliste", fr: "choisir-un-camp-de-jour" },
-    title: { de: "Das richtige Tagescamp finden: Checkliste für Eltern", fr: "Bien choisir un camp de jour : la liste des parents" },
+    slug: { de: "daycamp-auswaehlen-checkliste", fr: "choisir-un-camp-de-jour" },
+    title: { de: "Das richtige Daycamp finden: Checkliste für Eltern", fr: "Bien choisir un camp de jour : la liste des parents" },
     desc: {
-      de: "Zeiten, Weg, Leitung, Gruppengrösse, Essen, Kosten und Annullation: diese Fragen helfen bei der Wahl eines Tagescamps.",
+      de: "Zeiten, Weg, Leitung, Gruppengrösse, Essen, Kosten und Annullation: diese Fragen helfen bei der Wahl eines Daycamps.",
       fr: "Horaires, trajet, encadrement, taille des groupes, repas, prix et annulation : les questions qui aident à choisir un camp de jour.",
     },
     body: {
@@ -161,15 +161,15 @@ export const GUIDES: Guide[] = [
   {
     key: "pack",
     date: "2026-12-19",
-    slug: { de: "packliste-tagescamp", fr: "que-mettre-dans-le-sac-camp-de-jour" },
-    title: { de: "Packliste: Was braucht ein Kind im Tagescamp?", fr: "Que mettre dans le sac pour un camp de jour ?" },
+    slug: { de: "packliste-daycamp", fr: "que-mettre-dans-le-sac-camp-de-jour" },
+    title: { de: "Packliste: Was braucht ein Kind im Daycamp?", fr: "Que mettre dans le sac pour un camp de jour ?" },
     desc: {
-      de: "Rucksack, Kleider, Essen, Trinkflasche und was zu Hause bleibt: die Packliste für eine Woche Tagescamp, je nach Jahreszeit und Thema.",
+      de: "Rucksack, Kleider, Essen, Trinkflasche und was zu Hause bleibt: die Packliste für eine Woche Daycamp, je nach Jahreszeit und Thema.",
       fr: "Sac à dos, habits, repas, gourde et ce qui reste à la maison : la liste pour une semaine de camp de jour, selon la saison et le thème.",
     },
     body: {
       de: [
-        { p: "Für ein Tagescamp braucht es viel weniger als für ein Lager. Trotzdem lohnt es sich, am Sonntagabend den Rucksack zu packen. Die Liste des Anbieters geht immer vor." },
+        { p: "Für ein Daycamp braucht es viel weniger als für ein Lager. Trotzdem lohnt es sich, am Sonntagabend den Rucksack zu packen. Die Liste des Anbieters geht immer vor." },
         { h: "Jeden Tag", ul: [
           "Kleiner Rucksack, den das Kind selbst tragen kann",
           "Trinkflasche, gefüllt",

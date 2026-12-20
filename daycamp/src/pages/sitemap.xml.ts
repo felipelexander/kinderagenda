@@ -1,10 +1,12 @@
+import { pathFor } from "../lib/discover";
+import { hasLang } from "../../../src/lib/i18n";
 import { guides, guidePath } from "../lib/guides";
 import type { APIRoute } from "astro";
 import { loadDayCamps, cantonsWithPage, IS_DEMO } from "../lib/data";
 import { PATHS, DC_LANGS } from "../lib/site";
 import { cantonPath } from "../../../src/lib/i18n";
 
-// Nur Seiten, die indexiert werden: Startseiten, Kantone mit genug Einträgen, «Über uns», Ratgeber.
+// Nur Seiten, die indexiert werden: Startseiten, Kantone mit genug Einträgen, «Über uns», Ratgeber, Camps mit Beschreibung.
 export const GET: APIRoute = async ({ site }) => {
   const all = await loadDayCamps();
   const abs = (p: string) => new URL(p, site).href;
@@ -13,6 +15,10 @@ export const GET: APIRoute = async ({ site }) => {
     Object.fromEntries(DC_LANGS.map((l) => [l, PATHS[l].about])),
   ];
   for (const g of guides) groups.push({de: guidePath(g,"de"), fr: guidePath(g,"fr")});
+  for (const camp of all) {
+    const langs = DC_LANGS.filter(l => hasLang(camp, l));
+    groups.push(Object.fromEntries(langs.map(l => [l, pathFor(camp, l)])));
+  }
   const codes = [...new Set(DC_LANGS.flatMap((l) => cantonsWithPage(all, l)))];
   for (const c of codes) groups.push(Object.fromEntries(DC_LANGS.filter((l) => cantonsWithPage(all, l).includes(c)).map((l) => [l, cantonPath(l, c)])));
   const urls = IS_DEMO ? [] : groups.flatMap((g) => Object.values(g).map((p) => `<url><loc>${abs(p)}</loc>${

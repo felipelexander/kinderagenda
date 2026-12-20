@@ -1,0 +1,11 @@
+---
+import LocalPage from "../../../components/LocalPage.astro";
+import { loadDayCamps } from "../../../lib/data";
+import { localPages } from "../../../lib/local";
+export async function getStaticPaths() {
+  return localPages(await loadDayCamps(),"fr").map(page=>({
+    params:{slug:page.slug}, props:{id:page.id}
+  }));
+}
+---
+<LocalPage lang="fr" id={Astro.props.id} />

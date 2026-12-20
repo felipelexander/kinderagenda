@@ -1,0 +1,36 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Panorama from "./Panorama.astro";
+import { PATHS, type DcLang } from "../lib/site";
+import { guides, guidePath } from "../lib/guides";
+interface Props { lang: DcLang; index: number }
+const {lang,index} = Astro.props;
+const guide = guides[index];
+const article = guide[lang];
+const fr = lang === "fr";
+const alternates = { de:guidePath(guide,"de"), fr:guidePath(guide,"fr") };
+---
+<Layout lang={lang} title={article.title+" | daycamp.ch"} description={article.intro} alternates={alternates}>
+  <article>
+    <a href={PATHS[lang].home}>← {fr ? "Tous les camps" : "Alle Camps"}</a>
+    <div><Panorama seed={article.slug} /></div>
+    <strong>{fr ? "Conseils aux parents" : "Ratgeber für Eltern"}</strong>
+    <h1>{article.title}</h1>
+    <p class="intro">{article.intro}</p>
+    {article.sections.map(([heading,body]) => <section><h2>{heading}</h2><p>{body}</p></section>)}
+    <aside>{article.tip}</aside>
+    <a class="btn" href={PATHS[lang].home+"#camps"}>{fr ? "Trouver un camp" : "Daycamp finden"} →</a>
+    <nav>{guides.filter(g=>g!==guide).map(g=><a href={guidePath(g,lang)}>{g[lang].title} →</a>)}</nav>
+  </article>
+</Layout>
+<style>
+  article { max-width:680px; margin:28px auto; font-size:1.1rem; line-height:1.7; }
+  div { margin:22px 0; border-radius:20px; overflow:hidden; }
+  strong { color:var(--leaf); }
+  h1 { margin:8px 0; font-size:clamp(2rem,6vw,3rem); }
+  .intro { font-size:1.25rem; }
+  h2 { font-size:1.45rem; margin:32px 0 0; }
+  p { margin-top:10px; }
+  aside { background:var(--leaf-soft); padding:22px; margin:24px 0; border-radius:16px; }
+  nav { margin-top:26px; border-top:1px solid var(--line); padding-top:18px; }
+</style>

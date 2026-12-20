@@ -125,7 +125,7 @@ function update() {
       const year = Number(start.slice(0,4))-age;
       const ageFits = !get("age") || (c.years ? year>=c.years[0] && year<=c.years[1]
         : (c.min!=null || c.max!=null) && age >= (c.min ?? 0) && age <= (c.max ?? Infinity));
-      return ageFits && (!from || (get("inside") ? start : end)>=from)
+      return ageFits && (!get("startDate") || get("startDate")===start) && (!from || (get("inside") ? start : end)>=from)
         && (!until || (get("inside") ? end : start)<=until);
     });
     dates.push(period?.start || "9999");

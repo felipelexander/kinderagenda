@@ -1,3 +1,4 @@
+import { localPages } from "../lib/local";
 import { themes, available, topicPath } from "../lib/topics";
 import { pathFor } from "../lib/discover";
 import { hasLang } from "../../../src/lib/i18n";
@@ -15,6 +16,13 @@ export const GET: APIRoute = async ({ site }) => {
     Object.fromEntries(DC_LANGS.map((l) => [l, PATHS[l].home])),
     Object.fromEntries(DC_LANGS.map((l) => [l, PATHS[l].about])),
   ];
+  const places = new Map<string,Record<string,string>>();
+  for (const lang of DC_LANGS) for (const page of localPages(all,lang)) {
+    const pair=places.get(page.id) ?? {};
+    pair[lang]=page.path;
+    places.set(page.id,pair);
+  }
+  groups.push(...places.values());
   const sets = DC_LANGS.map(l=>[l,available(all,l,MIN_PER_PAGE)] as const);
   for (const t of themes) {
     const variants=sets.filter(([,list])=>list.includes(t));

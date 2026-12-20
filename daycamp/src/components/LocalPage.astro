@@ -1,0 +1,70 @@
+---
+import Layout from "../layouts/Layout.astro";
+import CampCard from "./CampCard.astro";
+import Finder from "./Finder.astro";
+import { loadDayCamps, cantonsWithPage } from "../lib/data";
+import { DC_LANGS, PATHS, type DcLang } from "../lib/site";
+import { localPages } from "../lib/local";
+import { pathFor, topic, dateLabel, day } from "../lib/discover";
+import { cantonName, cantonPath } from "../../../src/lib/i18n";
+interface Props { lang:DcLang; id:string }
+const {lang,id}=Astro.props;
+const fr=lang==="fr";
+const all=await loadDayCamps();
+const pages=localPages(all,lang);
+const page=pages.find(p=>p.id===id)!;
+const {heading,camps,count,canton,period}=page;
+const related=pages.filter(p=>p.canton===canton && p.id!==id);
+const alternates=Object.fromEntries(DC_LANGS.flatMap(l=>{
+  const other=localPages(all,l).find(p=>p.id===id);
+  return other ? [[l,other.path]] : [];
+}));
+const labels=[...new Set(camps.map(c=>topic(c,lang)))].filter(x=>!["Autres","Weitere"].includes(x));
+const topics=new Intl.ListFormat(lang,{type:"conjunction"}).format(labels);
+const prices=camps.flatMap(c=>c.price_chf==null ? [] : [c.price_chf]);
+const priceText=prices.length ? "CHF "+Math.min(...prices)+(Math.max(...prices)>Math.min(...prices)?" – "+Math.max(...prices):"") : null;
+const groups=new Set<string>();
+for (const c of camps) for (const d of c.dates?.length ? c.dates : [c]) {
+  groups.add(day(d.starts_at));
+}
+const starts=[...groups].sort();
+const range=dateLabel(lang,starts[0],starts[starts.length-1]);
+const intro=fr ? `${count} dates de camps sans nuitée · Début des activités ${range}` :
+  `${count} Termine für Ferienbetreuung ohne Übernachtung · Campstart ${range}`;
+const description=heading+". "+intro+"."+(topics?" "+topics+".":"");
+const jsonLd={
+  "@context":"https://schema.org","@type":"ItemList",name:heading,
+  url:new URL(page.path,Astro.site).href,numberOfItems:camps.length,
+  itemListElement:camps.map((c,i)=>({"@type":"ListItem",position:i+1,name:c.title,url:new URL(pathFor(c,lang),Astro.site).href}))
+};
+---
+<Layout lang={lang} title={heading+" | daycamp.ch"} {description} {alternates} {jsonLd}>
+  <nav class="back">
+    <a href={PATHS[lang].home}>← {fr?"Toute la Suisse":"Ganze Schweiz"}</a>
+    {cantonsWithPage(all,lang).includes(canton) && <a href={cantonPath(lang,canton)}>{fr?"Canton":"Kanton"} {cantonName(lang,canton)}</a>}
+  </nav>
+  <section class="summary">
+    <h1>{heading}</h1>
+    <p>{intro}</p>
+    {topics && <p><strong>{fr?"Activités":"Aktivitäten"}</strong> · {topics}</p>}
+    {priceText && <p><strong>{fr?"Tarifs indiqués":"Angegebene Preise"}</strong> · {priceText} · {fr?"La durée varie selon l’offre.":"Die Dauer variiert je nach Angebot."}</p>}
+    {period && <p>
+      {page.season} · {dateLabel(lang,period.start,period.end)} ·
+      <a href={period.source}>{period.source.includes("edudoc")?"EDK / IDES":fr?"Calendrier scolaire officiel":"Offizieller Ferienkalender"}</a>
+    </p>}
+    <a class="btn" href="#camps">{fr?"Comparer les camps":"Camps vergleichen"} ↓</a>
+  </section>
+  {related.length>0 && <nav class="near">
+    {related.map(p=><a href={p.path}>{p.name}{p.season && " · "+p.season}</a>)}
+  </nav>}
+  <h2 id="camps">{fr?"Trouver un camp":"Passendes Camp finden"}</h2>
+  <Finder camps={camps} lang={lang} starts={starts} />
+  <div class="grid">{camps.map(c=><CampCard camp={c} lang={lang} />)}</div>
+</Layout>
+<style>
+  .back,.near { display:flex; flex-wrap:wrap; gap:12px; margin:22px 0; }
+  .summary { background:var(--leaf-soft); border-radius:24px; padding:clamp(18px,4vw,40px); }
+  h1 { font-size:clamp(1.8rem,4vw,2.8rem); color:#164d39; margin:0 0 18px; overflow-wrap:anywhere; }
+  .near a { background:white; border:1px solid var(--line); border-radius:18px; padding:6px 14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr)); gap:16px; }
+</style>

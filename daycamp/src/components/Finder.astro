@@ -3,14 +3,18 @@ import { cantonName } from "../../../src/lib/i18n";
 import type { DayCamp } from "../lib/data";
 import type { DcLang } from "../lib/site";
 import { entry } from "../lib/discover";
-interface Props { camps: DayCamp[]; lang: DcLang }
-const {camps,lang} = Astro.props;
+interface Props { camps: DayCamp[]; lang: DcLang; starts?: string[] }
+const {camps,lang,starts} = Astro.props;
 const data = camps.map(c => entry(c,lang));
 const codes = [...new Set(camps.flatMap(c=>c.canton ? [c.canton] : []))].sort((a,b)=>cantonName(lang,a).localeCompare(cantonName(lang,b),lang));
 const t = (de:string,fr:string) => lang === "fr" ? fr : de;
 ---
 <section id="finder" hidden data-entries={JSON.stringify(data)}>
   <form>
+    {starts && starts.length>1 && <label>{t("Campstart","Début du camp")}<select name="startDate">
+      <option value="">{t("Alle Termine","Toutes les dates")}</option>
+      {starts.map(d=><option value={d}>{new Date(d).toLocaleDateString(lang+"-CH",{timeZone:"Europe/Zurich",dateStyle:"medium"})}</option>)}
+    </select></label>}
     <label>{t("Ort, PLZ oder Camp","Lieu, NPA ou camp")}
       <input name="q" type="search" placeholder={t("z. B. Bern","p. ex. Genève")} /></label>
     {codes.length>1 && <label>{t("Kanton","Canton")}<select name="canton">

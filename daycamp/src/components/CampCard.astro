@@ -15,26 +15,71 @@ const facts = [
   c.half_day ? L.halfDay : null,
   c.lunch_included === true ? L.lunchYes : c.lunch_included === false ? L.lunchNo : null,
 ].filter(Boolean);
+const fr = lang === "fr";
+const town = [c.zip, c.locality].filter(Boolean).join(" ");
+const location = [c.venue_name, c.address, town].filter(Boolean).join(", ");
+const mapUrl = c.lat != null && c.lon != null
+  ? `https://www.google.com/maps/search/?api=1&query=${c.lat},${c.lon}`
+  : null;
+const otherDates = c.dates?.filter(d => d.starts_at > c.starts_at) ?? [];
 const link = c.registration_url ?? c.source_url;
 ---
 <article class="camp">
   {isOwn(c) && <p class="own">{L.own}</p>}
   <h3>{c.title}</h3>
   <p class="when">{formatRange(lang, c.starts_at, c.ends_at, true)}{c.locality && ` · ${c.locality}`}{c.canton && ` (${c.canton})`}</p>
-  {summary(c, lang) && <p>{summary(c, lang)}</p>}
+  {summary(c, lang) && <p class="intro">{summary(c, lang)}</p>}
   {facts.length > 0 && <ul class="facts">{facts.map((f) => <li>{f}</li>)}</ul>}
+  <details>
+    <summary>
+      <span class="more">{fr ? "Voir les détails" : "Details anzeigen"}</span>
+      <span class="less">{fr ? "Masquer les détails" : "Details ausblenden"}</span>
+      <span class="sr"> – {c.title}</span>
+    </summary>
+    <div class="info">
+      {location && <p><strong>{fr ? "Lieu" : "Veranstaltungsort"}</strong><br />{location}</p>}
+      {mapUrl && <p><a href={mapUrl} rel="noopener noreferrer" target="_blank">
+        {fr ? "Voir sur la carte" : "Auf der Karte anzeigen"} ↗
+      </a></p>}
+      {otherDates.length > 0 && <>
+        <strong>{fr ? "Autres dates" : "Weitere Termine"}</strong>
+        <ul>{otherDates.map(d => <li>
+          <a href={d.registration_url ?? d.source_url} rel="nofollow noopener" target="_blank">
+            {formatRange(lang, d.starts_at, d.ends_at, true)}
+          </a>
+        </li>)}</ul>
+      </>}
+      <a href={c.source_url} rel="nofollow noopener" target="_blank">{L.source} ↗</a>
+    </div>
+  </details>
   <p class="foot">
     <a class="btn" href={link} rel="nofollow noopener" target="_blank">{L.register}</a>
     {c.organizer_name && <span class="org">{c.organizer_name}</span>}
   </p>
 </article>
 <style>
-  .camp { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
+  .camp { position: relative; isolation: isolate; overflow-wrap: anywhere; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
   h3 { margin: 0 0 4px; font-size: 1.15rem; }
   .when { margin: 0 0 8px; color: var(--muted); font-weight: 600; }
   .own { display: inline-block; margin: 0 0 8px; background: var(--sun-soft); color: #7a3300; font-size: .8rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; }
   .facts { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 10px 0; }
   .facts li { background: var(--leaf-soft); color: var(--leaf); font-size: .85rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
-  .foot { display: flex; align-items: center; gap: 12px; margin: 12px 0 0; }
+  .foot { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 12px 0 0; }
   .org { color: var(--muted); font-size: .9rem; }
+  .camp { align-self: start; min-width: 0; }
+  .camp:has(summary:hover), .camp:has(details[open]) {
+    border-color: var(--leaf);
+    box-shadow: 0 6px 18px rgb(24 60 40 / 9%);
+  }
+  .camp:has(details:not([open])) .intro {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  }
+  summary { cursor: pointer; color: var(--leaf); font-weight: 700; padding: 8px 0; }
+  summary::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); }
+  summary:hover, summary:focus-visible { text-decoration: underline; }
+  details[open] .more, details:not([open]) .less { display: none; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .info, .btn { position: relative; z-index: 1; }
+  .info { background: var(--leaf-soft); border-radius: 12px; padding: 14px; }
+  .info p, .info ul { margin: 0 0 10px; }
 </style>

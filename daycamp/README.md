@@ -30,8 +30,43 @@ Fehlen die Spalten noch, baut die Seite ohne sie.
 3. Domain daycamp.ch verbinden.
 4. Search Console: URL-Präfix-Property mit HTML-Tag, Sitemap `https://daycamp.ch/sitemap.xml`.
 
-## Vor dem Start
+## Terminimport von MS Sports
 
-Stand 19.12.2026 gibt es nur 6 Daycamp-Termine, alle eigene Angebote (friLingue Daycamp Braunwald/Liddes).
-So darf die Seite nicht online gehen: erst Angebote anderer Anbieter sammeln (Futurekids, Ferienpass/Ferienhort
-der grossen Städte, Sportvereine, Museen), Ziel 150–200.
+Der allgemeine Familymap-Import bleibt aktiv. Zusätzlich liest Supabase die beiden englischen Terminlisten für [Polysport](https://www.mssports.ch/en/polysport-camps/dates) und [Fussball](https://www.mssports.ch/en/football-camps/dates) direkt aus. Die SQL-Migration `20261220195156_kinderagenda_daycamp_sync` ist im gemeinsamen Projekt bereits angewendet.
+
+- Mittwochs um 06.15 UTC holt `kinderagenda-daycamp-fetch` beide Seiten über pg_net. Die Verarbeitung läuft um 06.17 und 06.35 UTC. Fertige Läufe werden übersprungen.
+- Neue Standardtermine erhalten `status = 'review'`. Sie stehen in der Familymap-Prüfliste. Vor der Freigabe Datum, Veranstaltungsort, Anmeldeformular, Tagesbetreuung und mögliche Doppelungen prüfen. Bei Freigabe den nächsten Produktionsbuild von daycamp.ch abwarten oder in Cloudflare Pages auslösen.
+- Die offiziellen Tagesprogramme für [Fussball](https://www.mssports.ch/fussballcamps/infos) und [Polysport](https://www.mssports.ch/polysportcamps/infos) nennen für 2027 09.30 bis 16.00 Uhr. Für spätere Jahre bleiben Zeiten offen. Preise und Altersgrenzen werden nicht abgeleitet.
+- Nur selbst erstellte, weiterhin ungeprüfte Vorschläge mit passendem Titel und Camp-Typ erhalten aktualisierte Daten, Orte und Links. Publizierte, abgelehnte oder redaktionell anders klassifizierte Angebote werden nicht überschrieben. Fehlende Zeilen lösen keine Löschung aus. Das System prüft keine freien Plätze.
+- Bei neuen Tabellenformaten, Anbieterwechseln oder Übernachtungsvarianten zuerst den Parser prüfen. Die Konfliktliste enthält Anbieter-Codes. Ein leerer Import oder HTTP-Fehler erscheint unter `error`. Läufe bleiben 90 Tage gespeichert.
+
+### Kontrolle in Supabase
+
+```sql
+select r.requested_at, s.name, r.parsed, r.added, r.refreshed, r.conflicts, r.error
+from daycamp_sync.runs r join kinderagenda.sources s on s.id = r.source_id
+order by r.requested_at desc limit 12;
+
+select title, starts_at, venue_name, source_url, review_reason
+from kinderagenda.events
+where status='review' and dedupe_key like 'daycamp:ms:%'
+order by starts_at;
+```
+
+Bei Bedarf beide Jobs mit `cron.alter_job(job_id := jobid, active := false)` für die jeweilige Job-ID pausieren. Die zweite Aufgabe heisst `kinderagenda-daycamp-process`.
+
+### Erster Abgleich am 20.12.2026
+
+201 künftige Standardtermine, davon 168 neue Vorschläge. Die folgenden Konflikte beim Anbieter vor Änderungen nachprüfen.
+
+| Code | Ort | Bestand | Terminliste |
+| --- | --- | --- | --- |
+| P27-002 | Thunstetten-Bützberg | Mehrzweckanalage Thunstetten | Mehrzweckanlage Thunstetten |
+| P27-013 | Magden | Halle Juch | Halle Matte |
+| F27-002 | Alpnach | Sportanlage Städderied | Sportanlage Städerried |
+| F27-006 | Littau | Sportplatz Ruopigen | Sportanlage Ruopigen |
+| F27-007 | Granges-Marnand | Place de sports Granges-Marnand | Place de Sport Granges-Marnand |
+| F27-012 | Flawil | Sportanlage Schützenwiese | Rössli-Park-Arena |
+| F27-015 | Trübbach | Fussballplatz Gufalons | Sportanlage Gufalons |
+| F27-009 | Kreuzlingen | Übernachtung | Separate Tagesvariante |
+| F27-013 | Näfels | Übernachtung | Separate Tagesvariante |

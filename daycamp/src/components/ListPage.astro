@@ -1,5 +1,7 @@
 ---
 // Startseite und Kantonsseiten: gleiche Liste, unterschiedlicher Ausschnitt.
+import Finder from "./Finder.astro";
+import { pathFor } from "../lib/discover";
 import Layout from "../layouts/Layout.astro";
 import CampCard from "./CampCard.astro";
 import { loadDayCamps, inLang, inCanton, cantonsWithPage, MIN_PER_PAGE } from "../lib/data";
@@ -21,7 +23,7 @@ const title = name ? L.cantonTitle(name) : L.title;
 const description = name ? L.cantonDesc(name) : L.description;
 const jsonLd = camps.length ? {
   "@context": "https://schema.org", "@type": "ItemList",
-  itemListElement: camps.slice(0, 50).map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.title, url: c.registration_url ?? c.source_url })),
+  itemListElement: camps.slice(0, 50).map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.title, url: new URL(pathFor(c,lang), Astro.site).href })),
 } : undefined;
 ---
 <Layout lang={lang} title={title} description={description} alternates={alternates} noindex={camps.length < MIN_PER_PAGE} jsonLd={jsonLd}>
@@ -39,14 +41,19 @@ const jsonLd = camps.length ? {
   )}
 
   <h2>{L.upcoming}</h2>
+  {camps.length > 0 && <Finder camps={camps} lang={lang} />}
   {camps.length ? <div class="grid">{camps.map((c) => <CampCard camp={c} lang={lang} />)}</div> : <p>{L.none}</p>}
 </Layout>
 <style>
-  .hero { padding: 40px 0 16px; }
+  .hero { margin:24px 0; padding:clamp(20px,4vw,44px); background:var(--leaf-soft); border-radius:26px; }
+  .hero h1 { max-width:740px; color:#164d39; }
+  .hero .lead { color:#34574b; }
+  .cantons a:hover { border-color:var(--leaf); }
   .hero h1 { font-size: clamp(2rem, 5vw, 3rem); margin: 0 0 10px; }
   .lead { font-size: 1.15rem; color: var(--muted); max-width: 640px; }
   .cantons { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
   .cantons a { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; text-decoration: none; color: var(--ink); font-weight: 600; font-size: .92rem; }
   .cantons a[aria-current] { background: var(--ink); color: #fff; border-color: var(--ink); }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px,100%), 1fr)); gap: 16px; }
 </style>
+

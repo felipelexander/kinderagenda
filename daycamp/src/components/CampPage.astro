@@ -1,0 +1,27 @@
+---
+import Layout from "../layouts/Layout.astro";
+import CampCard from "./CampCard.astro";
+import { PATHS, DC_LANGS, type DcLang } from "../lib/site";
+import type { DayCamp } from "../lib/data";
+import { pathFor } from "../lib/discover";
+import { summary } from "../../../src/lib/i18n";
+interface Props { camp: DayCamp; lang: DcLang }
+const {camp, lang} = Astro.props;
+const alternates = Object.fromEntries(DC_LANGS.filter(l=>summary(camp,l)).map(l=>[l,pathFor(camp,l)]));
+const url = new URL(pathFor(camp,lang),Astro.site).href;
+---
+<Layout lang={lang} title={camp.title+" | daycamp.ch"} description={summary(camp,lang) || camp.title} alternates={alternates}>
+  <section>
+    <nav>
+      <a href={PATHS[lang].home}>← {lang==="de" ? "Alle Camps" : "Tous les camps"}</a>
+      <a target="_blank" rel="noopener noreferrer" href={"https://wa.me/?text="+encodeURIComponent(camp.title+" "+url)}>
+        {lang==="de" ? "Per WhatsApp teilen" : "Partager sur WhatsApp"}</a>
+    </nav>
+    <CampCard camp={camp} lang={lang} full />
+  </section>
+</Layout>
+<script>import "../lib/favorites";</script>
+<style>
+  section { max-width:720px; margin:auto; }
+  nav { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; margin:24px 0; }
+</style>

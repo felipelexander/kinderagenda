@@ -1,0 +1,65 @@
+---
+import type { DayCamp } from "../lib/data";
+import type { DcLang } from "../lib/site";
+import { entry } from "../lib/discover";
+interface Props { camps: DayCamp[]; lang: DcLang }
+const {camps,lang} = Astro.props;
+const data = camps.map(c => entry(c,lang));
+const t = (de:string,fr:string) => lang === "fr" ? fr : de;
+---
+<section id="finder" hidden data-entries={JSON.stringify(data)}>
+  <form>
+    <label>{t("Ort, PLZ oder Camp","Lieu, NPA ou camp")}
+      <input name="q" type="search" placeholder={t("z. B. Bern","p. ex. Genève")} /></label>
+    <label>{t("Von","Du")}<input name="from" type="date" /></label>
+    <label>{t("Bis","Au")}<input name="until" type="date" /></label>
+    <label>{t("Alter in Jahren","Âge en années")}<input name="age" type="number" min="0" max="99" placeholder="–" /></label>
+    <label>{t("Thema","Thème")}<select name="topic"><option value="">{t("Alle","Tous")}</option>
+      {[...new Set(data.map(c=>c.topic))].sort().map(v=><option>{v}</option>)}</select></label>
+    <label>{t("Max. Preis (CHF)","Prix max. (CHF)")}<input type="number" min="0" step="any" name="price" placeholder="–" /></label>
+    <label class="check"><input type="checkbox" name="lunch" />{t("Mit Mittagessen","Repas inclus")}</label>
+    <label class="check"><input type="checkbox" name="half" />{t("Halbtags möglich","Demi-journée possible")}</label>
+    <label class="check"><input type="checkbox" name="saved" />♥ {t("Favoriten","Favoris")}</label>
+    <button type="reset">{t("Zurücksetzen","Réinitialiser")}</button>
+  </form>
+  <div class="tools">
+    <strong role="status"></strong>
+    <button id="toggle-map" aria-expanded="false" aria-controls="map-panel">{t("Karte","Carte")}</button>
+    <button id="view" disabled>{t("Vergleichen","Comparer")} (<span>0</span>/4)</button>
+  </div>
+  <small>{t("Karte via OpenStreetMap · Favoriten bleiben in diesem Browser","Carte via OpenStreetMap · Favoris enregistrés dans ce navigateur")}</small>
+  <section id="map-panel" hidden>
+    <p id="coverage"></p>
+    <div id="map"></div>
+
+  </section>
+  <dialog aria-labelledby="comparison">
+    <form method="dialog"><button>{t("Schliessen","Fermer")} ×</button></form>
+    <h2 id="comparison">{t("Camps vergleichen","Comparer les camps")}</h2>
+    <div class="scroll"><table></table></div>
+    <p>{t("– = keine Angabe. Preise können sich auf unterschiedliche Zeiträume beziehen.","– = non renseigné. Les prix peuvent couvrir des durées différentes.")}</p>
+  </dialog>
+</section>
+<script>import "../lib/finder";</script>
+<style>
+  #finder { margin-bottom:22px; }
+  form:not([method]) { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(166px,100%),1fr)); gap:14px; padding:20px; background:white; border:1px solid var(--line); border-radius:18px; }
+  label { font-size:.92rem; font-weight:650; min-width:0; }
+  input,select,button { font:inherit; font-size:1rem; background:white; color:var(--ink); border:1px solid #acbcb6; padding:9px; border-radius:10px; min-height:44px; }
+  input:not([type=checkbox]),select { display:block; width:100%; min-width:0; margin-top:5px; font-weight:400; }
+  .check,.tools { display:flex; align-items:center; gap:7px; }
+  input[type=checkbox] { accent-color:var(--leaf); width:20px; flex:none; }
+  .tools { margin-top:16px; flex-wrap:wrap; }
+  strong { margin-right:auto; }
+  button { cursor:pointer; font-weight:650; padding-inline:14px; }
+  button:disabled { opacity:.55; cursor:default; }
+  button:enabled:hover, button[aria-expanded=true], #view:enabled { color:white; background:var(--leaf); }
+  #map { height:min(55vh,440px); border-radius:16px; isolation:isolate; }
+  dialog { width:min(94vw,980px); border:none; color:inherit; border-radius:20px; padding:22px; }
+  dialog::backdrop { background:#102c29aa; }
+  dialog form { text-align:right; }
+  .scroll { overflow:auto; }
+  table { width:100%; border-collapse:collapse; text-align:left; }
+  table :global(:is(td,th)) { min-width:150px; border-bottom:1px solid var(--line); padding:12px; vertical-align:top; }
+  table :global(th:first-child) { position:sticky; left:0; background:var(--leaf-soft); min-width:90px; }
+</style>

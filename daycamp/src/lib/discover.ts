@@ -6,10 +6,10 @@ export const pathFor = (c: DayCamp, lang: DcLang) =>
   (lang === "fr" ? "/fr" : "") + "/camp/" + encodeURIComponent(c.slug);
 
 const topics = [
-  ["Technik", "Technologie", /robot|techni|cod(e|ing)|programm|informat|digital|science/i],
+  ["Technik", "Technologie", /lego|candli|videospiel|retro arcade|robot|techni|cod(e|ing)|programm|informat|digital|science/i],
   ["Sport", "Sport", /sport|ball|foot|tennis|schwimm|natation|kletter|escalade|bike|velo|ski|reit|cheval|hockey|surf/i],
   ["Natur", "Nature", /natur|wald|forêt|outdoor|bauern|ferme|animal|tier|montagne|abenteuer/i],
-  ["Kreativität", "Création", /kreativ|créati|kunst|mus[ií]|theat|théât|dance|tanz|danse|zirkus|cirque|malen|dessin/i],
+  ["Kreativität", "Création", /film|hörspiel|cotillons|réveillon enchanté|kreativ|créati|kunst|mus[ií]|theat|théât|dance|tanz|danse|zirkus|cirque|malen|dessin/i],
   ["Sprachen", "Langues", /sprach|langue|englisch|anglais|französisch|français|allemand/i],
 ] as const;
 

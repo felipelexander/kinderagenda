@@ -14,6 +14,7 @@ const { lang, canton } = Astro.props;
 const L = T[lang];
 const all = await loadDayCamps();
 const camps = canton ? inCanton(all, canton, lang) : inLang(all, lang);
+const dateCount = camps.reduce((n,c) => n + (c.dates?.length || 1), 0);
 const cantons = cantonsWithPage(all, lang);
 const name = canton ? cantonName(lang, canton) : null;
 const alternates = Object.fromEntries(
@@ -49,6 +50,9 @@ const jsonLd = camps.length ? {
   )}
 
   <h2 id="camps">{L.upcoming}</h2>
+  {dateCount > camps.length && <p class="total">{lang === "fr"
+    ? `${dateCount} sessions dans ${camps.length} offres. Ouvrez une fiche pour voir toutes les dates.`
+    : `${dateCount} Termine in ${camps.length} Angeboten. Öffne eine Karte, um alle Termine zu sehen.`}</p>}
   {camps.length > 0 && <Finder camps={camps} lang={lang} />}
   {camps.length ? <div class="grid">{camps.map((c) => <CampCard camp={c} lang={lang} />)}</div> : <p>{L.none}</p>}
 </Layout>

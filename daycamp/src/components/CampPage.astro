@@ -3,14 +3,35 @@ import Layout from "../layouts/Layout.astro";
 import CampCard from "./CampCard.astro";
 import { PATHS, DC_LANGS, type DcLang } from "../lib/site";
 import type { DayCamp } from "../lib/data";
-import { pathFor } from "../lib/discover";
+import { day, pathFor, dateLabel } from "../lib/discover";
 import { summary } from "../../../src/lib/i18n";
 interface Props { camp: DayCamp; lang: DcLang }
 const {camp, lang} = Astro.props;
 const alternates = Object.fromEntries(DC_LANGS.filter(l=>summary(camp,l)).map(l=>[l,pathFor(camp,l)]));
 const url = new URL(pathFor(camp,lang),Astro.site).href;
+const desc=summary(camp,lang) || camp.title;
+const place=[camp.venue_name,camp.address,camp.locality].filter(Boolean).join(", ");
+const title=[camp.title,camp.locality && !camp.title.includes(camp.locality) ? camp.locality : null,
+  camp.organizer_name==="Ecolint" ? camp.venue_name : null,
+  camp.dates?.length ? day(camp.starts_at).slice(0,4) : dateLabel(lang,camp.starts_at,camp.ends_at),"daycamp.ch"].filter(Boolean).join(" · ");
+const dates=camp.dates?.length ? camp.dates : [camp];
+const jsonLd = {
+  "@context":"https://schema.org",
+  "@graph":dates.map(d=>({
+    "@type":"Event", "@id":url+"#"+encodeURIComponent(d.starts_at), url,
+    name:camp.title, description:desc, startDate:day(d.starts_at),
+    endDate:d.ends_at ? day(d.ends_at) : undefined,
+    location:place ? { "@type":"Place", name:camp.venue_name || camp.locality || place,
+      address:{ "@type":"PostalAddress", addressLocality:camp.locality || undefined,
+        streetAddress:camp.address || undefined, postalCode:camp.zip || undefined,
+        addressRegion:camp.canton || undefined, addressCountry:camp.canton==="LI"?"LI":"CH" } } : undefined,
+    organizer:camp.organizer_name ? {"@type":"Organization",name:camp.organizer_name} : undefined,
+    offers:camp.price_chf!=null ? {"@type":"Offer",price:camp.price_chf,priceCurrency:"CHF",
+      url:d.registration_url || d.source_url} : undefined,
+  }))
+};
 ---
-<Layout lang={lang} title={camp.title+" | daycamp.ch"} description={summary(camp,lang) || camp.title} alternates={alternates}>
+<Layout lang={lang} title={title} description={[camp.title,dateLabel(lang,camp.starts_at,camp.ends_at),camp.locality,desc].filter(Boolean).join(" · ")} jsonLd={jsonLd} alternates={alternates}>
   <section>
     <nav>
       <a href={PATHS[lang].home}>← {lang==="de" ? "Alle Camps" : "Tous les camps"}</a>

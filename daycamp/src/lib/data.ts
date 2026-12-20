@@ -55,8 +55,22 @@ async function fromSupabase(): Promise<DayCamp[]> {
     price_chf: row.price_chf == null ? null : Number(row.price_chf),
     categories: (row.event_categories ?? []).map((x: any) => x.categories?.key).filter(Boolean),
   })) as DayCamp[];
-  const { upcoming } = groupSeries(rows.filter(isDayCamp), now);
-  return upcoming as DayCamp[];
+  return groupDayCamps(rows, now);
+}
+
+// A single card must not mask different prices, age ranges or care times.
+export function groupDayCamps(rows: DayCamp[], now: string): DayCamp[] {
+  const camps = rows.filter(isDayCamp);
+  const bySlug = new Map(camps.map(c=>[c.slug,c]));
+  const { upcoming } = groupSeries(camps, now);
+  return (upcoming as DayCamp[]).flatMap(c=>{
+    if (!c.dates || !c.aliases) return [c];
+    const members = c.aliases.map(slug=>bySlug.get(slug)!);
+    const variants = new Set(members.map(m=>JSON.stringify([
+      m.price_chf,m.price_note,m.age_min,m.age_max,m.day_start,m.day_end,m.lunch_included,m.half_day,
+    ])));
+    return variants.size>1 ? members : [c];
+  }).sort((a,b)=>a.starts_at.localeCompare(b.starts_at));
 }
 
 // Angebote des Betreibers und seiner Beteiligungen (friLingue, Family Hostel, Futurekids) – sichtbar markiert, sonst gleich behandelt.

@@ -39,7 +39,7 @@ const link = c.registration_url ?? c.source_url;
   {facts.length > 0 && <ul class="facts">{facts.map((f) => <li>{f}</li>)}</ul>}
   <details open={full}>
     <summary hidden={full}>
-      <span class="more">{fr ? "Voir les détails" : "Details anzeigen"}</span>
+      <span class="more">{fr ? "Voir les détails" : "Details anzeigen"}{otherDates.length > 0 && ` · ${otherDates.length + 1} ${fr ? "dates" : "Termine"}`}</span>
       <span class="less">{fr ? "Masquer les détails" : "Details ausblenden"}</span>
       <span class="sr"> – {c.title}</span>
     </summary>

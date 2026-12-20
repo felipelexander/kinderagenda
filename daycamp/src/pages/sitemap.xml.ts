@@ -1,8 +1,9 @@
+import { themes, available, topicPath } from "../lib/topics";
 import { pathFor } from "../lib/discover";
 import { hasLang } from "../../../src/lib/i18n";
 import { guides, guidePath } from "../lib/guides";
 import type { APIRoute } from "astro";
-import { loadDayCamps, cantonsWithPage, IS_DEMO } from "../lib/data";
+import { loadDayCamps, cantonsWithPage, MIN_PER_PAGE, IS_DEMO } from "../lib/data";
 import { PATHS, DC_LANGS } from "../lib/site";
 import { cantonPath } from "../../../src/lib/i18n";
 
@@ -14,6 +15,11 @@ export const GET: APIRoute = async ({ site }) => {
     Object.fromEntries(DC_LANGS.map((l) => [l, PATHS[l].home])),
     Object.fromEntries(DC_LANGS.map((l) => [l, PATHS[l].about])),
   ];
+  const sets = DC_LANGS.map(l=>[l,available(all,l,MIN_PER_PAGE)] as const);
+  for (const t of themes) {
+    const variants=sets.filter(([,list])=>list.includes(t));
+    if (variants.length) groups.push(Object.fromEntries(variants.map(([l])=>[l,topicPath(t,l)])));
+  }
   for (const g of guides) groups.push({de: guidePath(g,"de"), fr: guidePath(g,"fr")});
   for (const camp of all) {
     const langs = DC_LANGS.filter(l => hasLang(camp, l));
@@ -26,4 +32,3 @@ export const GET: APIRoute = async ({ site }) => {
   const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${urls.join("")}</urlset>`;
   return new Response(body, { headers: { "Content-Type": "application/xml" } });
 };
-

@@ -1,26 +1,33 @@
 import type { DayCamp } from "./data";
 import type { DcLang } from "./site";
-import { formatAge, formatPrice, formatRange } from "../../../src/lib/i18n";
+import { formatAge, formatPrice } from "../../../src/lib/i18n";
 
 export const pathFor = (c: DayCamp, lang: DcLang) =>
   (lang === "fr" ? "/fr" : "") + "/camp/" + encodeURIComponent(c.slug);
 
-const topics = [
-  ["Technik", "Technologie", /lego|candli|videospiel|retro arcade|robot|techni|cod(e|ing)|programm|informat|digital|science/i],
-  ["Sport", "Sport", /sport|ball|foot|tennis|schwimm|natation|kletter|escalade|bike|velo|ski|reit|cheval|hockey|surf/i],
-  ["Natur", "Nature", /natur|wald|forêt|outdoor|bauern|ferme|animal|tier|montagne|abenteuer/i],
-  ["Kreativität", "Création", /film|hörspiel|cotillons|réveillon enchanté|kreativ|créati|kunst|mus[ií]|theat|théât|dance|tanz|danse|zirkus|cirque|malen|dessin/i],
-  ["Sprachen", "Langues", /sprach|langue|englisch|anglais|französisch|français|allemand/i],
-] as const;
+import { themeOf, topicName } from "./topics";
+import { cantonName } from "../../../src/lib/i18n";
 
-// Redaktionelle Suchhilfe anhand von Titel und Kategorie, keine Anbieterangabe.
-export function topic(c: DayCamp, lang: DcLang) {
-  const match = topics.find(([, , pattern]) => pattern.test([c.title, ...c.categories].join(" ")));
-  return match?.[lang === "fr" ? 1 : 0] ?? (lang === "fr" ? "Autres" : "Weitere");
+export function topic(c:DayCamp,lang:DcLang) {
+  const theme=themeOf(c);
+  return theme ? topicName(theme,lang) : lang==="fr" ? "Autres" : "Weitere";
 }
 
+// Swiss providers often specify eligibility by birth year instead of exact age.
+export function cohorts(c:DayCamp) {
+  const m = c.summary_de?.match(/Jahrgänge (20[0-9]{2}) bis (20[0-9]{2})/);
+  return m ? [Number(m[1]), Number(m[2])] : null;
+}
+export function ageLabel(c:DayCamp,lang:DcLang) {
+  const years=cohorts(c);
+  return years ? (lang==="fr" ? "Nés en " : "Jg. ")+years.join("–") : formatAge(lang,c.age_min,c.age_max);
+}
+export function dateLabel(lang:DcLang,start:string,end:string|null) {
+  const fmt = new Intl.DateTimeFormat(lang+"-CH",{timeZone:"Europe/Zurich",year:"numeric",month:"short",day:"numeric"});
+  return end ? fmt.formatRange(new Date(start),new Date(end)) : fmt.format(new Date(start));
+}
 const swiss = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Zurich" });
-const day = (s: string) => swiss.format(new Date(s));
+export const day = (s: string) => swiss.format(new Date(s));
 
 export function entry(c: DayCamp, lang: DcLang) {
   const fr = lang === "fr";
@@ -29,16 +36,17 @@ export function entry(c: DayCamp, lang: DcLang) {
     id: c.slug, title: c.title, url: pathFor(c, lang), topic: topic(c, lang),
     lat: c.lat, lon: c.lon, min: c.age_min, max: c.age_max, price: c.price_chf,
     lunch: c.lunch_included, half: c.half_day,
-    search: [c.title, c.zip, c.locality, c.canton, c.venue_name, c.organizer_name].join(" "),
+    canton:c.canton, years:cohorts(c), startTime:c.day_start, endTime:c.day_end,
+    search: [c.title, topic(c,"de"),topic(c,"fr"),c.canton && cantonName("de",c.canton),c.canton && cantonName("fr",c.canton), c.zip, c.locality, c.canton, c.venue_name, c.organizer_name].join(" "),
     periods: dates.map(d => ({
       start: day(d.starts_at), end: day(d.ends_at || d.starts_at),
-      label: formatRange(lang,d.starts_at,d.ends_at,true),
+      label: dateLabel(lang,d.starts_at,d.ends_at),
       href: d.registration_url ?? d.source_url,
     })),
     rows: [
       [fr ? "Lieu" : "Ort", [c.locality, c.canton].filter(Boolean).join(" · ")],
-      [fr ? "Dates" : "Termine", dates.map(d => formatRange(lang,d.starts_at,d.ends_at,true)).join(" / ")],
-      [fr ? "Âge" : "Alter", formatAge(lang,c.age_min,c.age_max)],
+      [fr ? "Dates" : "Termine", dates.map(d => dateLabel(lang,d.starts_at,d.ends_at)).join(" / ")],
+      [fr ? "Âge" : "Alter", ageLabel(c,lang)],
       [fr ? "Prix" : "Preis", formatPrice(lang,c.price_chf,c.price_note)],
       [fr ? "Horaires" : "Zeiten", c.day_start && c.day_end && c.day_start.slice(0,5)+"–"+c.day_end.slice(0,5)],
       [fr ? "Repas inclus" : "Mittagessen inklusive", c.lunch_included == null ? null : c.lunch_included ? (fr ? "Oui" : "Ja") : (fr ? "Non" : "Nein")],

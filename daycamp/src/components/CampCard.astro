@@ -1,9 +1,9 @@
 ---
 import Panorama from "./Panorama.astro";
-import { pathFor, topic } from "../lib/discover";
+import { pathFor, topic, ageLabel, dateLabel } from "../lib/discover";
 import { isOwn, type DayCamp } from "../lib/data";
 import { T, type DcLang } from "../lib/site";
-import { formatRange, formatAge, formatPrice, summary } from "../../../src/lib/i18n";
+import { formatPrice, summary } from "../../../src/lib/i18n";
 
 interface Props { camp: DayCamp; lang: DcLang; full?: boolean }
 const { camp: c, lang, full = false } = Astro.props;
@@ -11,7 +11,7 @@ const L = T[lang];
 const hours = c.day_start && c.day_end ? `${c.day_start.slice(0, 5)}–${c.day_end.slice(0, 5)}` : null;
 // Unbekannt bleibt leer: nur zeigen, was belegt ist.
 const facts = [
-  formatAge(lang, c.age_min, c.age_max),
+  ageLabel(c,lang),
   formatPrice(lang, c.price_chf, c.price_note),
   hours,
   c.half_day ? L.halfDay : null,
@@ -34,7 +34,7 @@ const link = c.registration_url ?? c.source_url;
   </div>
   {isOwn(c) && <p class="own">{L.own}</p>}
   {full ? <h1>{c.title}</h1> : <h3><a class="title" href={pathFor(c,lang)}>{c.title}</a></h3>}
-  <p class="when"><span data-date>{formatRange(lang, c.starts_at, c.ends_at, true)}</span>{c.locality && ` · ${c.locality}`}{c.canton && ` (${c.canton})`}</p>
+  <p class="when"><span data-date>{dateLabel(lang,c.starts_at,c.ends_at)}</span>{c.locality && ` · ${c.locality}`}{c.canton && ` (${c.canton})`}</p>
   {summary(c, lang) && <p class="intro">{summary(c, lang)}</p>}
   {facts.length > 0 && <ul class="facts">{facts.map((f) => <li>{f}</li>)}</ul>}
   <details open={full}>
@@ -53,7 +53,7 @@ const link = c.registration_url ?? c.source_url;
         <strong>{fr ? "Autres dates" : "Weitere Termine"}</strong>
         <ul>{otherDates.map(d => <li>
           <a href={d.registration_url ?? d.source_url} rel="nofollow noopener" target="_blank">
-            {formatRange(lang, d.starts_at, d.ends_at, true)}
+            {dateLabel(lang,d.starts_at,d.ends_at)}
           </a>
         </li>)}</ul>
       </>}
@@ -106,4 +106,3 @@ const link = c.registration_url ?? c.source_url;
   h1 { font-size:clamp(1.6rem,4vw,2.4rem); }
   [hidden] { display:none!important; }
 </style>
-

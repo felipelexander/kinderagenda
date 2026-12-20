@@ -35,7 +35,7 @@ const P = PATHS[lang];
     <meta property="og:url" content={canonical} />
     <meta name="theme-color" content="#ff8a3d" />
     {SITE.cfAnalyticsToken && <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: SITE.cfAnalyticsToken })}></script>}
-    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g,"\\u003c")} />}
     <style is:global>
       :root {
         --paper: #fffaf4; --card: #fff; --ink: #1d2433; --muted: #5d6679; --line: #eadfcf;

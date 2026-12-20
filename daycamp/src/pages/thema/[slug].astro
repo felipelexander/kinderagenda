@@ -1,0 +1,11 @@
+---
+import ListPage from "../../components/ListPage.astro";
+import { available } from "../../lib/topics";
+import { loadDayCamps, MIN_PER_PAGE } from "../../lib/data";
+export async function getStaticPaths() {
+  return available(await loadDayCamps(), "de", MIN_PER_PAGE).map(t=>({
+    params:{ slug:t[0] },props:{ themeId:t[0] }
+  }));
+}
+---
+<ListPage lang="de" themeId={Astro.props.themeId} />

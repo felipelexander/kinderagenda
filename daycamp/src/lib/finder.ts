@@ -17,6 +17,8 @@ const dialog = root.querySelector("dialog")!;
 const checks = cards.map(card => card.querySelector<HTMLInputElement>("[data-compare]")!);
 const normalize = (s:string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu,"");
 const texts = entries.map(c => normalize(c.search));
+const normalizeSwiss = (s:string) => s.replace(/ae/g,"a").replace(/oe/g,"o").replace(/ue/g,"u");
+const swissTexts = texts.map(normalizeSwiss);
 function anchor(c:Entry) {
   const a = document.createElement("a");
   a.href = c.url;
@@ -107,18 +109,31 @@ async function renderMap(matches: Entry[]) {
   map.fitBounds(bounds,{padding:[50,35],maxZoom:14,animate:false});
 }
 
+const grid = cards[0].parentElement!;
+const originalOrder = entries.map((_,i)=>i);
 function update() {
   const values = new FormData(form);
   const get = (name:string) => String(values.get(name) || "");
   const words = normalize(get("q")).trim().split(/\s+/);
   const from = get("from"), until = get("until");
-  const invalid = !!(from && until && from > until);
+  const invalidTime = !!(get("drop") && get("pickup") && get("drop")>=get("pickup"));
+  const invalid = invalidTime || !!(from && until && from > until);
   const age = Number(get("age"));
+  const dates:string[] = [];
   const matches = entries.filter((c,i) => {
-    const period = c.periods.find(({start,end}) => (!from || end>=from) && (!until || start<=until));
-    const match = !invalid && words.every(w=>texts[i].includes(w))
+    const period = c.periods.find(({start,end}) => {
+      const year = Number(start.slice(0,4))-age;
+      const ageFits = !get("age") || (c.years ? year>=c.years[0] && year<=c.years[1]
+        : (c.min!=null || c.max!=null) && age >= (c.min ?? 0) && age <= (c.max ?? Infinity));
+      return ageFits && (!from || (get("inside") ? start : end)>=from)
+        && (!until || (get("inside") ? end : start)<=until);
+    });
+    dates.push(period?.start || "9999");
+    const match = !invalid && words.every(w=>texts[i].includes(w) || swissTexts[i].includes(normalizeSwiss(w)))
       && (!get("topic") || get("topic")===c.topic)
-      && (!get("age") || ((c.min!=null || c.max!=null) && age >= (c.min ?? 0) && age <= (c.max ?? Infinity)))
+      && (!get("canton") || c.canton===get("canton"))
+      && (!get("drop") || (c.startTime && c.startTime.slice(0,5)<=get("drop") && (!c.endTime || c.endTime.slice(0,5)>get("drop"))))
+      && (!get("pickup") || (c.endTime && c.endTime.slice(0,5)>=get("pickup") && (!c.startTime || c.startTime.slice(0,5)<get("pickup"))))
       && (!get("price") || (c.price!=null && c.price<=Number(get("price"))))
       && (!get("lunch") || c.lunch)
       && (!get("half") || c.half)
@@ -131,7 +146,24 @@ function update() {
     cards[i].hidden = !match;
     return match;
   });
-  root.querySelector("[role=status]")!.textContent = invalid ? t("Datumsbereich prüfen","Vérifiez les dates")
+  const order = [...originalOrder].sort((i,j)=>{
+    const a=entries[i], b=entries[j];
+    if (get("sort")==="price") {
+      const delta=(a.price??Infinity)-(b.price??Infinity);
+      if (delta) return delta;
+    }
+    if (get("sort")==="place") {
+      const delta=(a.rows[0][1] || "").localeCompare(b.rows[0][1] || "",fr?"fr":"de");
+      if (delta) return delta;
+    }
+    return dates[i].localeCompare(dates[j]);
+  });
+  if (order.some((id,i)=>grid.children[i]!==cards[id])) {
+    const focus = document.activeElement;
+    grid.append(...order.map(id=>cards[id]));
+    if (focus instanceof HTMLElement && grid.contains(focus) && !focus.closest("[hidden]")) focus.focus({preventScroll:true});
+  }
+  root.querySelector("[role=status]")!.textContent = invalidTime ? t("Betreuungszeiten prüfen","Vérifiez les horaires") : invalid ? t("Datumsbereich prüfen","Vérifiez les dates")
     : matches.length ? matches.length+(matches.length===1 ? " Camp" : " Camps") : t("Keine Treffer – Filter ändern","Aucun résultat – ajustez les filtres");
   renderMap(matches).catch(()=>{ coverage.textContent=t("Karte konnte nicht geladen werden","Carte indisponible"); });
 }

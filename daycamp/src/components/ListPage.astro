@@ -1,5 +1,6 @@
 ---
 // Startseite und Kantonsseiten: gleiche Liste, unterschiedlicher Ausschnitt.
+import { available, themes, themeOf, topicName, topicPath } from "../lib/topics";
 import { guides, guidePath } from "../lib/guides";
 import Finder from "./Finder.astro";
 import { pathFor } from "../lib/discover";
@@ -9,29 +10,36 @@ import { loadDayCamps, inLang, inCanton, cantonsWithPage, MIN_PER_PAGE } from ".
 import { T, SITE, DC_LANGS, PATHS, type DcLang } from "../lib/site";
 import { cantonName, cantonPath } from "../../../src/lib/i18n";
 
-interface Props { lang: DcLang; canton?: string }
-const { lang, canton } = Astro.props;
+interface Props { lang: DcLang; canton?: string; themeId?: string }
+const { lang, canton, themeId } = Astro.props;
 const L = T[lang];
 const all = await loadDayCamps();
-const camps = canton ? inCanton(all, canton, lang) : inLang(all, lang);
+const theme = themes.find(t=>t[0]===themeId);
+const links = available(all,lang,MIN_PER_PAGE);
+const camps = (canton ? inCanton(all, canton, lang) : inLang(all, lang)).filter(c=>!theme || themeOf(c)===theme);
 const dateCount = camps.reduce((n,c) => n + (c.dates?.length || 1), 0);
 const cantons = cantonsWithPage(all, lang);
 const name = canton ? cantonName(lang, canton) : null;
 const alternates = Object.fromEntries(
-  DC_LANGS.filter((l) => !canton || cantonsWithPage(all, l).includes(canton)).map((l) => [l, canton ? cantonPath(l, canton) : PATHS[l].home]),
+  DC_LANGS.filter((l) => theme ? available(all,l,MIN_PER_PAGE).includes(theme) : !canton || cantonsWithPage(all, l).includes(canton)).map((l) => [l, theme ? topicPath(theme,l) : canton ? cantonPath(l, canton) : PATHS[l].home]),
 ) as Partial<Record<DcLang, string>>;
 alternates[lang] ??= canton ? cantonPath(lang, canton) : PATHS[lang].home;
-const title = name ? L.cantonTitle(name) : L.title;
-const description = name ? L.cantonDesc(name) : L.description;
+const heading = theme ? (lang==="fr" ? "Camps de jour en Suisse · " : "Daycamps in der Schweiz · ")+topicName(theme,lang) : name ? L.cantonTitle(name) : L.h1;
+const title = theme ? heading : name ? L.cantonTitle(name) : L.title;
+const places = [...new Set(camps.map(c=>c.locality).filter(Boolean))].slice(0,4).join(", ");
+const description = theme ? (lang==="fr"
+  ? `${topicName(theme,lang)} · ${dateCount} dates, notamment à ${places}. Comparez les âges, les horaires et les tarifs des camps sans nuitée.`
+  : `${topicName(theme,lang)} · ${dateCount} Termine, unter anderem in ${places}. Vergleiche Alter, Betreuungszeiten und Kosten der Camps ohne Übernachtung.`) : name ? L.cantonDesc(name) : L.description;
 const jsonLd = camps.length ? {
   "@context": "https://schema.org", "@type": "ItemList",
-  itemListElement: camps.slice(0, 50).map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.title, url: new URL(pathFor(c,lang), Astro.site).href })),
+  name: title, numberOfItems: camps.length,
+  itemListElement: camps.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.title, url: new URL(pathFor(c,lang), Astro.site).href })),
 } : undefined;
 ---
 <Layout lang={lang} title={title} description={description} alternates={alternates} noindex={camps.length < MIN_PER_PAGE} jsonLd={jsonLd}>
   <section class="hero">
-    <h1>{name ? L.cantonTitle(name) : L.h1}</h1>
-    <p class="lead">{L.lead}</p>
+    <h1>{heading}</h1>
+    <p class="lead">{theme || name ? description : L.lead}</p>
     <a class="btn" href="#camps">{lang==="fr" ? "Trouver un camp" : "Daycamp finden"} ↓</a>
     <a class="submit" href={SITE.submitUrl}>{L.submit}</a>
     <nav class="guides" aria-label={lang==="fr" ? "Conseils" : "Ratgeber"}>
@@ -42,7 +50,11 @@ const jsonLd = camps.length ? {
     </nav>
   </section>
 
-  {cantons.length > 0 && (
+  {!canton && <nav class="cantons" aria-label={lang==="fr" ? "Thèmes" : "Themen"}>
+    {theme && <a href={PATHS[lang].home}>{lang==="fr" ? "Tous les thèmes" : "Alle Themen"}</a>}
+    {links.map(t=><a href={topicPath(t,lang)} aria-current={t===theme ? "page" : undefined}>{topicName(t,lang)}</a>)}
+  </nav>}
+  {!theme && cantons.length > 0 && (
     <nav class="cantons" aria-label={L.byCanton}>
       <a href={PATHS[lang].home} aria-current={!canton ? "page" : undefined}>{L.allSwitzerland}</a>
       {cantons.map((c) => <a href={cantonPath(lang, c)} aria-current={c === canton ? "page" : undefined}>{cantonName(lang, c)}</a>)}
@@ -73,4 +85,3 @@ const jsonLd = camps.length ? {
   .guides a:hover { text-decoration:underline; }
   .guides small { display:block; color:var(--leaf); margin-bottom:6px; font:650 .85rem var(--body); }
 </style>
-

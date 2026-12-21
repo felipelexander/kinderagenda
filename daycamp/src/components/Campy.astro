@@ -29,12 +29,13 @@ const paths=PATHS[lang];
  <a href="mailto:info@frilingue.ch">{t("Kontakt","Contact","Contact","Contatto")}</a></nav>
 </dialog>
 <script>
+ import {init} from "../lib/campy";
  const trigger=document.querySelector<HTMLButtonElement>("#ask-campy")!;
  const dialog=document.querySelector<HTMLDialogElement>("#campy")!;
  trigger.hidden=false;
- trigger.onclick=async()=>{
+ trigger.onclick=()=>{
+   init(dialog);
    dialog.showModal();
-   (await import("../lib/campy")).init(dialog);
  };
  dialog.querySelector("header button")!.addEventListener("click",()=>dialog.close());
 </script>

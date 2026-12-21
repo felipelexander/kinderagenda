@@ -1,0 +1,103 @@
+---
+import { PATHS,DC_LANGS,type DcLang } from "../lib/site";
+import { tr } from "../lib/translate";
+import { schoolCalendar as periods,localPages,seasons,during,countDates } from "../lib/local";
+import { themes,topicPath,topicName,available } from "../lib/topics";
+import { MIN_PER_PAGE,type DayCamp } from "../lib/data";
+import { dateLabel } from "../lib/discover";
+import { cantonName } from "../../../src/lib/i18n";
+interface Props {lang:DcLang; mode:"calendar"|"quiz";camps:DayCamp[]}
+const {lang,mode,camps}=Astro.props;
+const t=(de:string,fr:string,en:string,it:string)=>tr(lang,de,fr,en,it);
+const codes=[...new Set(periods.map(p=>p.canton))].sort((a,b)=>cantonName(lang,a).localeCompare(cantonName(lang,b),lang));
+const regional=mode==="calendar"?localPages(camps,lang):[];
+const scopes:Record<string,string>={
+ FR:t("Primarschulen der Stadt","Écoles primaires de la ville","City primary schools","Scuole primarie della città"),
+ SO:t("Mittel- und Berufsschulen","Écoles secondaires II et professionnelles","Upper secondary and vocational schools","Scuole medie superiori e professionali"),
+ GR:t("Deutsch- und Romanischbünden","Régions germanophone et romanche","German and Romansh regions","Regioni tedesca e romancia"),
+ ZH:t("Sportferien Stadt Zürich, übrige Daten kantonale Empfehlungen","Février en ville de Zurich, autres dates recommandées par le canton","Winter dates for Zurich city, other dates recommended by the canton","Inverno in città, altre date consigliate dal cantone"),
+ AG:t("Weitere Wochen je nach Gemeinde","Autres semaines selon la commune","Extra weeks vary by town","Altre settimane secondo il comune"),
+ SZ:t("Volksschule, Dauer teils abweichend","École obligatoire, durée variable","Compulsory schools, length may vary","Scuola obbligatoria, durata variabile"),
+ VS:t("Regionale Daten, Tourismusorte prüfen","Dates régionales, vérifier les stations","Check local exceptions in resorts","Verificare le eccezioni nelle località turistiche"),
+ BE:t("Volksschule, regionale Ausnahmen möglich","École obligatoire, exceptions locales","Compulsory school, local exceptions","Scuola obbligatoria, eccezioni locali")
+};
+const questions=[
+  [t("Was nimmst du mit?","Qu’emportes-tu ?","What do you pack?","Cosa porti?"),t("Roboter","Robot","Robot","Robot"),t("Ball","Ballon","Ball","Pallone"),t("Pinsel","Pinceau","Brush","Pennello")],
+  [t("Was macht dir Spass?","Qu’est-ce qui te plaît ?","What do you enjoy?","Cosa ti diverte?"),t("Rätsel lösen","Résoudre des énigmes","Solving puzzles","Risolvere enigmi"),t("Im Team spielen","Jouer en équipe","Team games","Giocare in squadra"),t("Geschichten erfinden","Inventer des histoires","Making up stories","Inventare storie")],
+  [t("Was zeigst du zu Hause?","Que montres-tu à la maison ?","What will you show at home?","Cosa mostri a casa?"),t("Mein Spiel","Mon jeu vidéo","My video game","Il mio videogioco"),t("Einen Trick","Un geste technique","A new move","Una nuova mossa"),t("Mein Bild","Mon dessin","My painting","Il mio dipinto")]
+];
+const profiles=[t("Du tüftelst gern!","Tu aimes inventer !","You love inventing!","Ti piace inventare!"),t("Du liebst Bewegung!","Tu aimes bouger !","You love action!","Ami il movimento!"),t("Du sprühst vor Ideen!","Tu débordes d’idées !","You’re full of ideas!","Hai mille idee!")];
+const live=available(camps,lang,MIN_PER_PAGE);
+---
+{mode==="calendar" ? <>
+  <nav>{codes.map(code=><a href={"#"+code}>{code}</a>)}</nav>
+  <div class="calendar">{codes.map(code=><section id={code}>
+    <h2>{cantonName(lang,code)} · {code}</h2>
+    {scopes[code] && <p>{scopes[code]}</p>}
+    {periods.filter(p=>p.canton===code).sort((a,b)=>a.start.localeCompare(b.start)).map(p=>{
+      const matches=during(camps.filter(c=>c.canton===code && (!p.town||c.locality===p.town)),p);
+      const count=countDates(matches);
+      const areas=regional.filter(r=>r.period===p);
+      const language=code==="VS" ? (["2027-02-20","2027-05-01","2027-06-30","2027-10-09"].includes(p.start)?"DE":"FR") :
+        code==="BE" && p.season!=="summer" ? (["2027-04-10","2027-09-25"].includes(p.start)?"DE":"FR") : "";
+      const url=PATHS[lang].home+"?"+new URLSearchParams({holiday:"1",canton:code,from:p.start,until:p.end,q:p.town||""})+"#camps";
+      return <div class="period">
+        <strong>{seasons[p.season][DC_LANGS.indexOf(lang)]} {p.town} {language}</strong>
+        <div><time datetime={p.start}>{dateLabel(lang,p.start,null)}</time> – <time datetime={p.end}>{dateLabel(lang,p.end,null)}</time></div>
+        <a href={p.source}>{t("Quelle","Source","Source","Fonte")} ↗</a>
+        {count>0 ? <a class="link" href={url}>{t("Termine","Dates","Sessions","Turni")} ({count}) →</a> : <small>{t("Noch keine Termine","Aucune date","No dates yet","Nessuna data")}</small>}
+        {areas.length>0 && <div>{areas.map(r=><a href={r.path}>{r.name} →</a>)}</div>}
+      </div>
+    })}
+  </section>)}</div>
+</> : <form id="quiz">
+  {questions.map(([question,...choices],i)=><fieldset>
+    <legend>{i+1} · {question}</legend>
+    <div class="choices">{choices.map((choice,j)=><label>
+      {i===0 && <div class={"pic p"+j}></div>}
+      <input type="radio" required name={"q"+i} value={j}/>{choice}
+    </label>)}</div>
+  </fieldset>)}
+  <button class="btn">{t("Mein Ergebnis","Mon résultat","See my result","Il mio risultato")} →</button>
+  <button type="reset">{t("Nochmal","Rejouer","Try again","Riprova")}</button>
+  <div aria-live="polite" tabindex="-1" id="answer">
+    {["computercamps","sport","kreativ"].map((key,i)=>{
+      const theme=themes.find(t=>t[0]===key)!;
+      return <div hidden><h2>{profiles[i]}</h2><a href={live.includes(theme)?topicPath(theme,lang):PATHS[lang].home+"#camps"}>{topicName(theme,lang)} →</a></div>
+    })}
+  </div>
+</form>}
+<script>
+ const quiz=document.querySelector<HTMLFormElement>("#quiz");
+ if(quiz){
+   const answer=quiz.querySelector<HTMLElement>("#answer")!;
+   const results=Array.from(answer.querySelectorAll("div"));
+   quiz.oninput=quiz.onreset=()=>results.forEach(r=>r.hidden=true);
+   quiz.onsubmit=e=>{
+     e.preventDefault();
+     const votes=Array.from(new FormData(quiz).values(),Number);
+     const counts=results.map((_,i)=>votes.filter(v=>v===i).length);
+     results.forEach((r,i)=>r.hidden=counts[i]!==Math.max(...counts));
+     answer.focus();
+     answer.scrollIntoView({block:"center"});
+   };
+ }
+</script>
+<style>
+ nav,.calendar,.choices { display:flex; flex-wrap:wrap; gap:12px; }
+ nav a { background:#103d38; color:white; border-radius:12px; padding:9px 14px; text-decoration:none; }
+ .calendar {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));margin-top:22px;}
+ section,fieldset,#answer div { background:white; border:2px solid var(--ink); border-radius:18px; padding:18px; margin:0 0 16px; min-width:0; }
+ h2 {margin:0 0 10px;}
+ .period {border-top:1px solid var(--line); padding:12px 0;}
+ .period a,small {display:inline-block;margin-right:15px;}
+ .link {font-weight:750;}
+ legend {font:750 1.3rem var(--display);background:var(--paper);padding:5px;}
+ label {flex:1 1 150px; border:2px solid var(--line); border-radius:14px; padding:10px; cursor:pointer; font-weight:bold;}
+ label:has(:checked) {background:#ffda54;border-color:var(--ink);}
+ .pic {aspect-ratio:1; background:url(/ferien-comic.webp) 100% 0/200% 200%;border-radius:10px;margin-bottom:10px;}
+ .p1 {background-position:0 100%}.p2 {background-position:100% 100%}
+ button {font:inherit;cursor:pointer;padding:10px 15px;margin:0 10px 15px 0;border:2px solid;border-radius:30px;background:white;}
+ input {accent-color:var(--leaf);margin-right:6px;}
+ @media(max-width:600px){label {flex-basis:100%;display:flex;align-items:center;gap:8px;} .pic {width:72px;flex:none;margin:0;} }
+</style>

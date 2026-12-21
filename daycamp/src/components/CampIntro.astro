@@ -1,36 +1,36 @@
 ---
+import { tr } from "../lib/translate";
 import type { DcLang } from "../lib/site";
 import { topicPath, type Theme } from "../lib/topics";
 interface Props { lang:DcLang; count:number; links:Theme[] }
 const {lang,count,links}=Astro.props;
-const t=(de:string,fr:string)=>lang==="de"?de:fr;
 const scenes=[
-  ["computercamps", t("Er fährt!","Ça roule !"), t("Neues ausprobieren","Oser essayer"), t("Vom ersten Baustein bis zum fahrenden Roboter. Dein Kind sieht, was es selbst schaffen kann.","De la première brique au robot qui roule, votre enfant découvre ce dont il est capable."), t("Computercamps","Camps informatiques")],
-  ["sport",t("Gib fünf!","Tape là !"),t("Freunde finden","Se faire des amis"),t("Ein Pass, ein Tor, ein gemeinsamer Jubel. Beim Spielen lernen sich die Kinder ganz nebenbei kennen.","Une passe, un but, une victoire à fêter. Sur le terrain, les enfants font connaissance en jouant."),t("Sportcamps","Camps sportifs")],
-  ["kreativ",t("Meine Idee!","Mon idée !"),t("Eigene Ideen umsetzen","Créer à sa façon"),t("Aus einer Skizze wird ein Bild oder eine Filmszene. Im Camp ist Zeit, zu experimentieren.","Un croquis devient un tableau ou une scène de film. Au camp, les enfants ont le temps d’expérimenter."),t("Kreativcamps","Camps créatifs")]
+  ["computercamps", tr(lang,"Er fährt!", "Ça roule !", "It moves!", "Si muove!"), tr(lang,"Neues ausprobieren", "Oser essayer", "Try something new", "Provare qualcosa di nuovo"), tr(lang,"Vom ersten Baustein bis zum fahrenden Roboter. Dein Kind sieht, was es selbst schaffen kann.", "De la première brique au robot qui roule, votre enfant découvre ce dont il est capable.", "From the first brick to a moving robot, children see what they can build themselves.", "Dal primo mattoncino a un robot in movimento, i bambini scoprono cosa sanno costruire."), tr(lang,"Computercamps", "Camps informatiques", "Computer camps", "Campi di informatica")],
+  ["sport",tr(lang,"Gib fünf!", "Tape là !", "High five!", "Batti cinque!"),tr(lang,"Freunde finden", "Se faire des amis", "Make friends", "Fare amicizia"),tr(lang,"Ein Pass, ein Tor, ein gemeinsamer Jubel. Beim Spielen lernen sich die Kinder ganz nebenbei kennen.", "Une passe, un but, une victoire à fêter. Sur le terrain, les enfants font connaissance en jouant.", "A pass, a goal, a celebration. Children get to know each other while they play.", "Un passaggio, un gol, un’esultanza. I bambini fanno amicizia giocando insieme."),tr(lang,"Sportcamps", "Camps sportifs", "Sports camps", "Campi sportivi")],
+  ["kreativ",tr(lang,"Meine Idee!", "Mon idée !", "My idea!", "Idea mia!"),tr(lang,"Eigene Ideen umsetzen", "Créer à sa façon", "Bring ideas to life", "Dare vita alle idee"),tr(lang,"Aus einer Skizze wird ein Bild oder eine Filmszene. Im Camp ist Zeit, zu experimentieren.", "Un croquis devient un tableau ou une scène de film. Au camp, les enfants ont le temps d’expérimenter.", "A sketch becomes a painting or a film scene. Camp gives children time to experiment.", "Da uno schizzo nasce un quadro o una scena di un film. Al campo c’è tempo per sperimentare."),tr(lang,"Kreativcamps", "Camps créatifs", "Creative camps", "Campi creativi")]
 ];
 ---
 <section class="comic">
   <div class="story">
     <div class="copy">
-      <strong class="tag">{t("Daycamps in der Schweiz","Camps de jour en Suisse")}</strong>
-      <h1>{t("Was machen wir","On fait quoi")} <em>{t("in den Ferien?","ces vacances ?")}</em></h1>
-      <p>{t("Morgens ins Camp, abends ins eigene Bett. Im Daycamp entdecken Kinder neue Hobbys und sind tagsüber betreut. Ihr wählt, was zu eurer Familie passt.","Le matin au camp, le soir à la maison. Les enfants découvrent de nouvelles passions, encadrés pendant la journée. À vous de choisir la formule qui convient à votre famille.")}</p>
-      <div class="actions"><a class="go" href="#camps">{t("Camp finden","Trouver un camp")} ↓</a>
-      <a href="#warum">{t("Warum ein Daycamp?","Pourquoi un camp de jour ?")}</a></div>
+      <strong class="tag">{tr(lang,"Daycamps in der Schweiz", "Camps de jour en Suisse", "Day camps in Switzerland", "Campi diurni in Svizzera")}</strong>
+      <h1>{tr(lang,"Was machen wir", "On fait quoi", "What shall we do", "Cosa facciamo")} <em>{tr(lang,"in den Ferien?", "ces vacances ?", "these holidays?", "in vacanza?")}</em></h1>
+      <p>{tr(lang,"Morgens ins Camp, abends ins eigene Bett. Im Daycamp entdecken Kinder neue Hobbys und sind tagsüber betreut. Ihr wählt, was zu eurer Familie passt.", "Le matin au camp, le soir à la maison. Les enfants découvrent de nouvelles passions, encadrés pendant la journée. À vous de choisir la formule qui convient à votre famille.", "Camp by day, home at night. Children explore new interests with supervision during the day. Choose a programme that suits your family.", "Al campo di giorno, a casa la sera. I bambini scoprono nuove passioni insieme agli animatori. Scegliete il programma adatto alla vostra famiglia.")}</p>
+      <div class="actions"><a class="go" href="#camps">{tr(lang,"Camp finden", "Trouver un camp", "Find a camp", "Trova un campo")} ↓</a>
+      <a href="#warum">{tr(lang,"Warum ein Daycamp?", "Pourquoi un camp de jour ?", "Why a day camp?", "Perché un campo diurno?")}</a></div>
     </div>
-    <div class="cover"><div class="picture"></div><span class="bubble">{t("Los geht’s!","C’est parti !")}</span>
-      {count>0 && <span class="stamp">{count} {t("Termine","sessions")}</span>}
+    <div class="cover"><div class="picture"></div><span class="bubble">{tr(lang,"Los geht’s!", "C’est parti !", "Let’s go!", "Si parte!")}</span>
+      {count>0 && <span class="stamp">{count} {tr(lang,"Termine", "sessions", "sessions", "turni")}</span>}
     </div>
   </div>
-  <h2 id="warum">{t("Was bringt ein Daycamp?","Pourquoi un camp de jour ?")}</h2>
+  <h2 id="warum">{tr(lang,"Was bringt ein Daycamp?", "Pourquoi un camp de jour ?", "What do children gain at camp?", "Cosa offre un campo diurno?")}</h2>
   <div class="strip">
     {scenes.map(([id,quote,heading,body,label],i)=>{
       const theme=links.find(link=>link[0]===id);
       return <a href={theme?topicPath(theme,lang):"#camps"}>
         <div class="frame"><div class={"picture scene"+i}></div><span class="bubble">{quote}</span></div>
         <h3>{heading}</h3><p>{body}</p>
-        <strong>{theme?label:t("Camps entdecken","Voir les camps")} →</strong>
+        <strong>{theme?label:tr(lang,"Camps entdecken", "Voir les camps", "Explore camps", "Scopri i campi")} →</strong>
       </a>
     })}
   </div>

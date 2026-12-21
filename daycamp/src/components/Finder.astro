@@ -1,89 +1,89 @@
 ---
+import { tr } from "../lib/translate";
 import { cantonName } from "../../../src/lib/i18n";
 import type { DayCamp } from "../lib/data";
 import type { DcLang } from "../lib/site";
 import { entry } from "../lib/discover";
-interface Props { camps: DayCamp[]; lang: DcLang; starts?: string[]; mode?:"advisor"|"saved" }
+interface Props { camps: DayCamp[]; lang: DcLang; starts?: string[]; mode?:"advisor"|"saved"|"soon" }
 const {camps,lang,starts,mode} = Astro.props;
 const data = camps.map(c => entry(c,lang));
 const codes = [...new Set(camps.flatMap(c=>c.canton ? [c.canton] : []))].sort((a,b)=>cantonName(lang,a).localeCompare(cantonName(lang,b),lang));
-const t = (de:string,fr:string) => lang === "fr" ? fr : de;
 ---
-<section id="finder" hidden data-entries={JSON.stringify(data)}>
+<section id="finder" data-mode={mode} hidden data-entries={JSON.stringify(data)}>
   {mode==="advisor" ? <form class="advisor">
     <fieldset>
-      <legend>1 · {t("Was passt zu deinem Kind?","Qu’est-ce qui lui plaît ?")}</legend>
-      <label>{t("Alter im Campjahr","Âge dans l’année du camp")}<input name="age" type="number" min="0" max="99" placeholder={t("z. B. 8","p. ex. 8")} /></label>
-      <label>{t("Lieblingsthema","Thème préféré")}<select name="topic"><option value="">{t("Offen für alles","Tous les thèmes")}</option>
+      <legend>1 · {tr(lang,"Was passt zu deinem Kind?", "Qu’est-ce qui lui plaît ?", "What does your child enjoy?", "Cosa piace a tuo figlio?")}</legend>
+      <label>{tr(lang,"Alter im Campjahr", "Âge dans l’année du camp", "Age in the camp year", "Età nell’anno del campo")}<input name="age" type="number" min="0" max="99" placeholder={tr(lang,"z. B. 8", "p. ex. 8", "e.g. 8", "es. 8")} /></label>
+      <label>{tr(lang,"Lieblingsthema", "Thème préféré", "Favourite activity", "Attività preferita")}<select name="topic"><option value="">{tr(lang,"Offen für alles", "Tous les thèmes", "Open to anything", "Qualsiasi attività")}</option>
         {[...new Set(data.map(c=>c.topic))].sort().map(v=><option>{v}</option>)}</select></label>
     </fieldset>
     <fieldset>
-      <legend>2 · {t("Wo und wann?","Où et quand ?")}</legend>
-      <label>{t("Kanton","Canton")}<select name="canton"><option value="">{t("Alle","Tous")}</option>
+      <legend>2 · {tr(lang,"Wo und wann?", "Où et quand ?", "Where and when?", "Dove e quando?")}</legend>
+      <label>{tr(lang,"Kanton", "Canton", "Canton", "Cantone")}<select name="canton"><option value="">{tr(lang,"Alle", "Tous", "All", "Tutti")}</option>
         {codes.map(code=><option value={code}>{code==="LI"?"Liechtenstein":cantonName(lang,code)}</option>)}</select></label>
-      <label>{t("Ort oder PLZ","Lieu ou NPA")}<input name="q" type="search" /></label>
-      <label>{t("Frühester Start","Début au plus tôt")}<input name="from" type="date"/></label>
-      <label>{t("Spätestes Ende","Fin au plus tard")}<input name="until" type="date"/></label>
+      <label>{tr(lang,"Ort oder PLZ", "Lieu ou NPA", "Town or postcode", "Località o CAP")}<input name="q" type="search" /></label>
+      <label>{tr(lang,"Frühester Start", "Début au plus tôt", "Earliest start", "Inizio non prima del")}<input name="from" type="date"/></label>
+      <label>{tr(lang,"Spätestes Ende", "Fin au plus tard", "Latest end", "Fine entro il")}<input name="until" type="date"/></label>
       <input type="hidden" name="inside" value="1"/>
     </fieldset>
     <fieldset>
-      <legend>3 · {t("Was ist euch wichtig?","Vos priorités ?")}</legend>
-      <label>{t("Max. Preis (CHF)","Prix max. (CHF)")}<input name="price" type="number" min="0" step="any"/></label>
-      <label class="check"><input type="checkbox" name="half"/>{t("Halbtags","Demi-journée")}</label>
-      <label class="check"><input type="checkbox" name="lunch"/>{t("Mit Mittagessen","Repas inclus")}</label>
+      <legend>3 · {tr(lang,"Was ist euch wichtig?", "Vos priorités ?", "What matters to you?", "Cosa conta per voi?")}</legend>
+      <label>{tr(lang,"Max. Preis (CHF)", "Prix max. (CHF)", "Max. price (CHF)", "Prezzo massimo (CHF)")}<input name="price" type="number" min="0" step="any"/></label>
+      <label class="check"><input type="checkbox" name="half"/>{tr(lang,"Halbtags", "Demi-journée", "Half day", "Mezza giornata")}</label>
+      <label class="check"><input type="checkbox" name="lunch"/>{tr(lang,"Mit Mittagessen", "Repas inclus", "Lunch included", "Pranzo incluso")}</label>
     </fieldset>
-    <div class="finish"><a class="btn" href="#results">{t("Passende Camps ansehen","Voir les camps")} ↓</a>
-      <button type="reset">{t("Neu starten","Recommencer")}</button></div>
+    <div class="finish"><a class="btn" href="#results">{tr(lang,"Passende Camps ansehen", "Voir les camps", "See matching camps", "Vedi i campi adatti")} ↓</a>
+      <button type="reset">{tr(lang,"Neu starten", "Recommencer", "Start over", "Ricomincia")}</button></div>
   </form> : mode==="saved" ? <form class="saved">
     <input type="hidden" name="saved" value="1"/>
-    <a href={lang==="fr"?"/fr#camps":"/#camps"}>{t("Weitere Camps entdecken","Découvrir d’autres camps")} →</a>
+    <a href={tr(lang,"/#camps", "/fr#camps", "/en#camps", "/it#camps")}>{tr(lang,"Weitere Camps entdecken", "Découvrir d’autres camps", "Discover more camps", "Scopri altri campi")} →</a>
   </form> : <form>
-    {starts && starts.length>1 && <label>{t("Campstart","Début du camp")}<select name="startDate">
-      <option value="">{t("Alle Termine","Toutes les dates")}</option>
+    {starts && starts.length>1 && <label>{tr(lang,"Campstart", "Début du camp", "Start date", "Data di inizio")}<select name="startDate">
+      <option value="">{tr(lang,"Alle Termine", "Toutes les dates", "All dates", "Tutte le date")}</option>
       {starts.map(d=><option value={d}>{new Date(d).toLocaleDateString(lang+"-CH",{timeZone:"Europe/Zurich",dateStyle:"medium"})}</option>)}
     </select></label>}
-    <label>{t("Ort, PLZ oder Camp","Lieu, NPA ou camp")}
-      <input name="q" type="search" placeholder={t("z. B. Bern","p. ex. Genève")} /></label>
-    {codes.length>1 && <label>{t("Kanton","Canton")}<select name="canton">
-      <option value="">{t("Alle","Tous")}</option>
+    <label>{tr(lang,"Ort, PLZ oder Camp", "Lieu, NPA ou camp", "Town, postcode or camp", "Località, CAP o campo")}
+      <input name="q" type="search" placeholder={tr(lang,"z. B. Bern", "p. ex. Genève", "e.g. Bern", "es. Lugano")} /></label>
+    {codes.length>1 && <label>{tr(lang,"Kanton", "Canton", "Canton", "Cantone")}<select name="canton">
+      <option value="">{tr(lang,"Alle", "Tous", "All", "Tutti")}</option>
       {codes.map(code=><option value={code}>{code==="LI" ? "Liechtenstein" : cantonName(lang,code)}</option>)}
     </select></label>}
-    <label>{t("Von","Du")}<input name="from" type="date" /></label>
-    <label>{t("Bis","Au")}<input name="until" type="date" /></label>
-    <label>{t("Alter in Jahren","Âge en années")}<input name="age" type="number" min="0" max="99" placeholder="–" /></label>
-    <label>{t("Thema","Thème")}<select name="topic"><option value="">{t("Alle","Tous")}</option>
+    <label>{tr(lang,"Von", "Du", "From", "Dal")}<input name="from" type="date" /></label>
+    <label>{tr(lang,"Bis", "Au", "To", "Al")}<input name="until" type="date" /></label>
+    <label>{tr(lang,"Alter in Jahren", "Âge en années", "Age in years", "Età in anni")}<input name="age" type="number" min="0" max="99" placeholder="–" /></label>
+    <label>{tr(lang,"Thema", "Thème", "Theme", "Tema")}<select name="topic"><option value="">{tr(lang,"Alle", "Tous", "All", "Tutti")}</option>
       {[...new Set(data.map(c=>c.topic))].sort().map(v=><option>{v}</option>)}</select></label>
-    <label>{t("Max. Preis (CHF)","Prix max. (CHF)")}<input type="number" min="0" step="any" name="price" placeholder="–" /></label>
-    <label>{t("Betreuung ab","Accueil dès")}<input name="drop" type="time" /></label>
-    <label>{t("Betreuung bis","Accueil jusqu’à")}<input name="pickup" type="time" /></label>
-    <label>{t("Sortierung","Trier par")}<select name="sort">
-      <option value="date">{t("Frühester Termin","Prochaine date")}</option>
-      <option value="price">{t("Preis aufsteigend","Prix croissant")}</option>
-      <option value="place">{t("Ort A–Z","Lieu A–Z")}</option>
+    <label>{tr(lang,"Max. Preis (CHF)", "Prix max. (CHF)", "Max. price (CHF)", "Prezzo massimo (CHF)")}<input type="number" min="0" step="any" name="price" placeholder="–" /></label>
+    <label>{tr(lang,"Betreuung ab", "Accueil dès", "Care from", "Accoglienza dalle")}<input name="drop" type="time" /></label>
+    <label>{tr(lang,"Betreuung bis", "Accueil jusqu’à", "Care until", "Custodia fino alle")}<input name="pickup" type="time" /></label>
+    <label>{tr(lang,"Sortierung", "Trier par", "Sort by", "Ordina per")}<select name="sort">
+      <option value="date">{tr(lang,"Frühester Termin", "Prochaine date", "Earliest date", "Prima data")}</option>
+      <option value="price">{tr(lang,"Preis aufsteigend", "Prix croissant", "Lowest price", "Prezzo crescente")}</option>
+      <option value="place">{tr(lang,"Ort A–Z", "Lieu A–Z", "Town A–Z", "Località A–Z")}</option>
     </select></label>
-    <label class="check"><input type="checkbox" name="inside" />{t("Ganz im Zeitraum","Inclus dans la période")}</label>
-    <label class="check"><input type="checkbox" name="lunch" />{t("Mit Mittagessen","Repas inclus")}</label>
-    <label class="check"><input type="checkbox" name="half" />{t("Halbtags möglich","Demi-journée possible")}</label>
-    <label class="check"><input type="checkbox" name="saved" />♥ {t("Favoriten","Favoris")}</label>
-    <button type="reset">{t("Zurücksetzen","Réinitialiser")}</button>
+    <label class="check"><input type="checkbox" name="inside" />{tr(lang,"Ganz im Zeitraum", "Inclus dans la période", "Entirely within dates", "Interamente nel periodo")}</label>
+    <label class="check"><input type="checkbox" name="lunch" />{tr(lang,"Mit Mittagessen", "Repas inclus", "Lunch included", "Pranzo incluso")}</label>
+    <label class="check"><input type="checkbox" name="half" />{tr(lang,"Halbtags möglich", "Demi-journée possible", "Half day available", "Mezza giornata disponibile")}</label>
+    <label class="check"><input type="checkbox" name="saved" />♥ {tr(lang,"Favoriten", "Favoris", "Favourites", "Preferiti")}</label>
+    <button type="reset">{tr(lang,"Zurücksetzen", "Réinitialiser", "Reset", "Azzera")}</button>
   </form>}
-  <small>{t("Bei Jahrgängen zählt das Alter im Campjahr. Zeit- und Preisfilter zeigen nur Angebote mit entsprechenden Angaben.", "Pour les années de naissance, l’âge atteint dans l’année du camp compte. Les filtres de prix et d’horaires excluent les valeurs inconnues.")}</small>
+  <small>{tr(lang,"Bei Jahrgängen zählt das Alter im Campjahr. Zeit- und Preisfilter zeigen nur Angebote mit entsprechenden Angaben.", "Pour les années de naissance, l’âge atteint dans l’année du camp compte. Les filtres de prix et d’horaires excluent les valeurs inconnues.", "For birth years, use the age reached in the camp year. Time and price filters exclude missing details.", "Per gli anni di nascita conta l’età compiuta nell’anno del campo. I filtri su orari e prezzi escludono i dati mancanti.")}</small>
   <div class="tools" id="results" tabindex="-1">
     <strong role="status"></strong>
-    <button id="toggle-map" aria-expanded="false" aria-controls="map-panel">{t("Karte","Carte")}</button>
-    <button id="view" disabled>{t("Vergleichen","Comparer")} (<span>0</span>/4)</button>
+    <button id="toggle-map" aria-expanded="false" aria-controls="map-panel">{tr(lang,"Karte", "Carte", "Map", "Mappa")}</button>
+    <button id="view" disabled>{tr(lang,"Vergleichen", "Comparer", "Compare", "Confronta")} (<span>0</span>/4)</button>
   </div>
-  <small>{t("Karte via OpenStreetMap · Favoriten bleiben in diesem Browser","Carte via OpenStreetMap · Favoris enregistrés dans ce navigateur")}</small>
+  <small>{tr(lang,"Karte via OpenStreetMap · Favoriten bleiben in diesem Browser", "Carte via OpenStreetMap · Favoris enregistrés dans ce navigateur", "Map by OpenStreetMap · Favourites stay in this browser", "Mappa di OpenStreetMap · I preferiti restano in questo browser")}</small>
   <section id="map-panel" hidden>
     <p id="coverage"></p>
     <div id="map"></div>
 
   </section>
   <dialog aria-labelledby="comparison">
-    <form method="dialog"><button>{t("Schliessen","Fermer")} ×</button></form>
-    <h2 id="comparison">{t("Camps vergleichen","Comparer les camps")}</h2>
+    <form method="dialog"><button>{tr(lang,"Schliessen", "Fermer", "Close", "Chiudi")} ×</button></form>
+    <h2 id="comparison">{tr(lang,"Camps vergleichen", "Comparer les camps", "Compare camps", "Confronta i campi")}</h2>
     <div class="scroll"><table></table></div>
-    <p>{t("– = keine Angabe. Preise können sich auf unterschiedliche Zeiträume beziehen.","– = non renseigné. Les prix peuvent couvrir des durées différentes.")}</p>
+    <p>{tr(lang,"– = keine Angabe. Preise können sich auf unterschiedliche Zeiträume beziehen.", "– = non renseigné. Les prix peuvent couvrir des durées différentes.", "– means unknown. Prices may cover different periods.", "– indica un dato mancante. I prezzi possono riferirsi a periodi diversi.")}</p>
   </dialog>
 </section>
 <script>import "../lib/finder";</script>

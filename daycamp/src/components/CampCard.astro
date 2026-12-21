@@ -1,4 +1,5 @@
 ---
+import { tr } from "../lib/translate";
 import Panorama from "./Panorama.astro";
 import { pathFor, topic, ageLabel, dateLabel } from "../lib/discover";
 import { isOwn, type DayCamp } from "../lib/data";
@@ -20,7 +21,6 @@ return [
 ].filter(Boolean);
 }
 const facts=factsOf(c);
-const fr = lang === "fr";
 const town = [c.zip, c.locality].filter(Boolean).join(" ");
 const location = [c.venue_name, c.address, town].filter(Boolean).join(", ");
 const mapUrl = c.lat != null && c.lon != null
@@ -33,7 +33,7 @@ const link = c.registration_url ?? c.source_url;
   <div class="art">
     <Panorama seed={c.slug} />
     <span>{topic(c, lang)}</span>
-    <button hidden type="button" data-save aria-pressed="false" aria-label={(fr ? "Favori : " : "Merken: ") + c.title}>♡</button>
+    <button hidden type="button" data-save aria-pressed="false" aria-label={(tr(lang,"Merken: ", "Favori : ", "Save: ", "Salva: ")) + c.title}>♡</button>
   </div>
   {isOwn(c) && <p class="own">{L.own}</p>}
   {full ? <h1>{c.title}</h1> : <h3><a class="title" href={pathFor(c,lang)}>{c.title}</a></h3>}
@@ -42,23 +42,23 @@ const link = c.registration_url ?? c.source_url;
   {(facts.length > 0 || c.dates) && <ul class="facts">{facts.map((f) => <li>{f}</li>)}</ul>}
   <details open={full}>
     <summary hidden={full}>
-      <span class="more">{otherDates.length ? (fr ? `Voir les ${otherDates.length+1} options` : `Alle ${otherDates.length+1} Varianten ansehen`) : (fr ? "Voir les détails" : "Details anzeigen")}</span>
-      <span class="less">{fr ? "Masquer les détails" : "Details ausblenden"}</span>
+      <span class="more">{otherDates.length ? (lang==="en" ? `View all ${otherDates.length+1} options` : lang==="it" ? `Vedi tutte le ${otherDates.length+1} opzioni` : lang==="fr" ? `Voir les ${otherDates.length+1} options` : `Alle ${otherDates.length+1} Varianten ansehen`) : (tr(lang,"Details anzeigen", "Voir les détails", "Show details", "Mostra dettagli"))}</span>
+      <span class="less">{tr(lang,"Details ausblenden", "Masquer les détails", "Hide details", "Nascondi dettagli")}</span>
       <span class="sr"> – {c.title}</span>
     </summary>
     <div class="info">
-      {!full && <p><a href={pathFor(c,lang)}>{fr ? "Fiche du camp" : "Zur Campseite"} →</a></p>}
-      {location && <p><strong>{fr ? "Lieu" : "Veranstaltungsort"}</strong><br />{location}</p>}
+      {!full && <p><a href={pathFor(c,lang)}>{tr(lang,"Zur Campseite", "Fiche du camp", "Camp page", "Pagina del campo")} →</a></p>}
+      {location && <p><strong>{tr(lang,"Veranstaltungsort", "Lieu", "Venue", "Sede")}</strong><br />{location}</p>}
       {mapUrl && <p><a href={mapUrl} rel="noopener noreferrer" target="_blank">
-        {fr ? "Voir sur la carte" : "Auf der Karte anzeigen"} ↗
+        {tr(lang,"Auf der Karte anzeigen", "Voir sur la carte", "View on map", "Vedi sulla mappa")} ↗
       </a></p>}
       {otherDates.length > 0 && <>
-        <strong>{fr ? "Dates et options" : "Termine und Varianten"}</strong>
+        <strong>{tr(lang,"Termine und Varianten", "Dates et options", "Dates and options", "Date e varianti")}</strong>
         <ol class="options">{c.dates!.map(d => <li data-option={d.slug}>
           <strong>{dateLabel(lang,d.starts_at,d.ends_at)}</strong>
           {d.title !== c.title && <div>{d.title}</div>}
           <div>{factsOf(d).join(" · ")}</div>
-          {summary(d,lang) && <details><summary>{fr ? "Programme" : "Programm"}</summary><p>{summary(d,lang)}</p></details>}
+          {summary(d,lang) && <details><summary>{tr(lang,"Programm", "Programme", "Programme", "Programma")}</summary><p>{summary(d,lang)}</p></details>}
           <a href={d.registration_url ?? d.source_url} rel="nofollow noopener" target="_blank">{L.register} ↗</a>
         </li>)}</ol>
       </>}
@@ -69,7 +69,7 @@ const link = c.registration_url ?? c.source_url;
     <a class="btn" href={link} rel="nofollow noopener" target="_blank">{L.register}</a>
     {c.organizer_name && <span class="org">{c.organizer_name}</span>}
   </p>
-  {!full && <label hidden class="compare"><input type="checkbox" data-compare /> {fr ? "Comparer" : "Vergleichen"}</label>}
+  {!full && <label hidden class="compare"><input type="checkbox" data-compare /> {tr(lang,"Vergleichen", "Comparer", "Compare", "Confronta")}</label>}
 </article>
 <style>
   .options { list-style:none; padding:0; margin:8px 0; }

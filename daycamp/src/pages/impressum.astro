@@ -2,7 +2,7 @@
 import Layout from "../layouts/Layout.astro";
 import { OPERATOR } from "../lib/site";
 ---
-<Layout lang="de" title="Impressum & Datenschutz – daycamp.ch" description="Impressum und Datenschutz von daycamp.ch." alternates={{ de: "/impressum", fr: "/fr/mentions-legales" }} noindex>
+<Layout lang="de" title="Impressum & Datenschutz – daycamp.ch" description="Impressum und Datenschutz von daycamp.ch." alternates={{en:"/en/legal",it:"/it/note-legali", de: "/impressum", fr: "/fr/mentions-legales" }} noindex>
   <h1>Impressum</h1>
   <p>{OPERATOR.name}<br />{OPERATOR.address}<br /><a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a><br />Verantwortlich: {OPERATOR.responsible}</p>
   <h2>Datenschutz</h2>

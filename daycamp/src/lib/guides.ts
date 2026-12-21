@@ -1,3 +1,4 @@
+import { tr } from "./translate";
 import type { DcLang } from "./site";
 
 interface Article {
@@ -10,6 +11,46 @@ interface Article {
 
 export const guides: Record<DcLang, Article>[] = [
   {
+    en: {
+    "slug": "what-is-a-day-camp",
+    "title": "What is a day camp?",
+    "intro": "Children spend the day with a supervised group and return home to sleep. A day camp can be a first step towards spending time away from the family.",
+    "sections": [
+        [
+            "A typical morning",
+            "Children meet the team and get to know their group. A workshop might start with a demonstration before everyone tries building, painting or playing together."
+        ],
+        [
+            "Half a day or a full day?",
+            "A morning workshop can suit a child who needs quiet afternoons. For a full day, check whether the team supervises the gap between activities and whether you need a packed lunch."
+        ],
+        [
+            "Before you book",
+            "Check the earliest drop-off and latest pick-up times. Allow for the journey and ask whether the same timetable applies on the final day."
+        ]
+    ],
+    "tip": "Ask your child what they would like to bring home from camp. A story, a new skill or a new friend can all guide your choice."
+},
+    it: {
+    "slug": "campo-diurno",
+    "title": "Che cos’è un campo diurno?",
+    "intro": "I bambini trascorrono la giornata in un gruppo seguito da animatori e tornano a casa per la notte. È un modo per fare le prime esperienze di autonomia.",
+    "sections": [
+        [
+            "Una mattina al campo",
+            "I bambini incontrano gli animatori e conoscono il gruppo. Dopo una dimostrazione possono mettersi alla prova costruendo, dipingendo o giocando insieme."
+        ],
+        [
+            "Mezza giornata o giornata intera?",
+            "Per chi ha bisogno di riposo nel pomeriggio può bastare un laboratorio al mattino. Per la giornata intera verifica la sorveglianza nella pausa e se serve il pranzo al sacco."
+        ],
+        [
+            "Prima di prenotare",
+            "Controlla gli orari di accoglienza e di ritiro, calcola il tragitto e chiedi se l’ultimo giorno gli orari cambiano."
+        ]
+    ],
+    "tip": "Chiedi a tuo figlio che cosa vorrebbe portare a casa dal campo. Un racconto, una nuova capacità o un’amicizia possono guidare la scelta."
+},
     de: {
       slug: "was-ist-ein-daycamp",
       title: "Was ist ein Daycamp?",
@@ -36,6 +77,54 @@ export const guides: Record<DcLang, Article>[] = [
     }
   },
   {
+    en: {
+    "slug": "choosing-a-camp",
+    "title": "Which day camp suits our family?",
+    "intro": "Two camps may look similar in price and distance but work very differently for your family. Compare a real day at each one.",
+    "sections": [
+        [
+            "Start with interests",
+            "Would your child rather explore a new activity or practise a favourite one? Ask whether beginners and experienced children work in separate groups."
+        ],
+        [
+            "Check eligibility",
+            "Providers may use age or birth year. Confirm the teaching language, the group size and any equipment needed."
+        ],
+        [
+            "Compare the full cost",
+            "Check how many days the price covers. Include transport, meals, equipment hire and extra hours."
+        ],
+        [
+            "Plan for surprises",
+            "Ask about bad weather, illness and cancellation. Discuss allergies or support needs directly with the team before paying."
+        ]
+    ],
+    "tip": "Select Compare on two to four cards. A dash means the information is missing, so check it with the provider."
+},
+    it: {
+    "slug": "scegliere-il-campo",
+    "title": "Quale campo diurno fa per noi?",
+    "intro": "Due campi possono avere prezzi e distanze simili ma ritmi molto diversi. Prova a immaginare una giornata in ciascuno.",
+    "sections": [
+        [
+            "Partite dai desideri",
+            "Meglio provare una nuova attività o approfondire una passione? Chiedi come vengono formati i gruppi per principianti e per chi ha già esperienza."
+        ],
+        [
+            "Controlla i requisiti",
+            "Alcuni organizzatori usano l’età, altri l’anno di nascita. Verifica la lingua, la dimensione dei gruppi e il materiale necessario."
+        ],
+        [
+            "Confronta il costo totale",
+            "Controlla quanti giorni copre il prezzo. Aggiungi trasporto, pasti, noleggio e ore supplementari."
+        ],
+        [
+            "Prevedi gli imprevisti",
+            "Chiedi informazioni su pioggia, malattia e annullamento. Parla con il personale di eventuali allergie o necessità specifiche prima di pagare."
+        ]
+    ],
+    "tip": "Seleziona Confronta su due, tre o quattro schede. Un trattino indica un dato da verificare direttamente con l’organizzatore."
+},
     de: {
       slug: "daycamps-vergleichen",
       title: "Welches Daycamp passt zu unserer Familie?",
@@ -62,6 +151,46 @@ export const guides: Record<DcLang, Article>[] = [
     }
   },
   {
+    en: {
+    "slug": "first-day",
+    "title": "First day nerves?",
+    "intro": "The bag is packed. Then comes the question “What if I don’t know anyone?” Three small steps can make the first morning easier.",
+    "sections": [
+        [
+            "Rehearse the journey",
+            "Find the meeting point together and decide who will drop off and pick up. Check the handover arrangements with the team."
+        ],
+        [
+            "Pack together",
+            "Let your child pack their water bottle and rain jacket using the camp checklist. Check lunch arrangements and discuss allergies in advance."
+        ],
+        [
+            "Try an opening line",
+            "“Can I help build that?” can feel easier than asking someone to be a friend. A small job from the instructor can help a shy child settle in."
+        ]
+    ],
+    "tip": "At pick-up, try asking “What would you like to show me?” It leaves space for small successes."
+},
+    it: {
+    "slug": "primo-giorno",
+    "title": "Un po’ di agitazione per il primo giorno?",
+    "intro": "Lo zaino è pronto. Poi arriva la domanda «E se non conosco nessuno?». Tre piccoli gesti possono facilitare la prima mattina.",
+    "sections": [
+        [
+            "Immaginate il tragitto",
+            "Individuate insieme il punto di ritrovo e stabilite chi accompagnerà e chi verrà a prendere il bambino. Verificate le modalità con gli animatori."
+        ],
+        [
+            "Preparate lo zaino insieme",
+            "Con la lista del campo, lascia che tuo figlio metta nello zaino borraccia e giacca antipioggia. Controlla il pranzo e segnala eventuali allergie."
+        ],
+        [
+            "Provate una prima frase",
+            "«Posso costruire con voi?» può essere più facile di «Vuoi essere mio amico?». Un piccolo incarico dato dall’animatore può aiutare chi è timido."
+        ]
+    ],
+    "tip": "Al ritorno prova a chiedere «Cosa vorresti farmi vedere?». Così anche i piccoli successi trovano spazio."
+},
     de: {
       slug:"erster-camptag", title:"Der erste Camptag ohne Bauchkribbeln?",
       intro:"Am Sonntagabend ist der Rucksack gepackt. Dann kommt die Frage «Was mache ich, wenn ich niemanden kenne?» Drei kleine Vorbereitungen helfen deinem Kind beim Ankommen.",
@@ -86,4 +215,4 @@ export const guides: Record<DcLang, Article>[] = [
 ];
 
 export const guidePath = (guide: Record<DcLang, Article>, lang: DcLang) =>
-  (lang === "fr" ? "/fr/conseils/" : "/ratgeber/") + guide[lang].slug;
+  (tr(lang,"/ratgeber/", "/fr/conseils/", "/en/guides/", "/it/guide/")) + guide[lang].slug;

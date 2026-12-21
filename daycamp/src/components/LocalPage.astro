@@ -1,4 +1,5 @@
 ---
+import { tr } from "../lib/translate";
 import Layout from "../layouts/Layout.astro";
 import CampCard from "./CampCard.astro";
 import Finder from "./Finder.astro";
@@ -29,7 +30,7 @@ for (const c of camps) for (const d of c.dates?.length ? c.dates : [c]) {
 }
 const starts=[...groups].sort();
 const range=dateLabel(lang,starts[0],starts[starts.length-1]);
-const intro=fr ? `${count} dates de camps sans nuitée · Début des activités ${range}` :
+const intro=lang==="it" ? `${count} turni · Inizio ${range}` : lang==="en" ? `${count} sessions · Start dates ${range}` : fr ? `${count} dates de camps sans nuitée · Début des activités ${range}` :
   `${count} Termine für Ferienbetreuung ohne Übernachtung · Campstart ${range}`;
 const description=heading+". "+intro+"."+(topics?" "+topics+".":"");
 const jsonLd={
@@ -40,24 +41,24 @@ const jsonLd={
 ---
 <Layout lang={lang} title={heading+" | daycamp.ch"} {description} {alternates} {jsonLd}>
   <nav class="back">
-    <a href={PATHS[lang].home}>← {fr?"Toute la Suisse":"Ganze Schweiz"}</a>
-    {cantonsWithPage(all,lang).includes(canton) && <a href={cantonPath(lang,canton)}>{fr?"Canton":"Kanton"} {cantonName(lang,canton)}</a>}
+    <a href={PATHS[lang].home}>← {tr(lang,"Ganze Schweiz", "Toute la Suisse", "All Switzerland", "Tutta la Svizzera")}</a>
+    {cantonsWithPage(all,lang).includes(canton) && <a href={cantonPath(lang,canton)}>{tr(lang,"Kanton", "Canton", "Canton", "Cantone")} {cantonName(lang,canton)}</a>}
   </nav>
   <section class="summary">
     <h1>{heading}</h1>
     <p>{intro}</p>
-    {topics && <p><strong>{fr?"Activités":"Aktivitäten"}</strong> · {topics}</p>}
-    {priceText && <p><strong>{fr?"Tarifs indiqués":"Angegebene Preise"}</strong> · {priceText} · {fr?"La durée varie selon l’offre.":"Die Dauer variiert je nach Angebot."}</p>}
+    {topics && <p><strong>{tr(lang,"Aktivitäten", "Activités", "Activities", "Attività")}</strong> · {topics}</p>}
+    {priceText && <p><strong>{tr(lang,"Angegebene Preise", "Tarifs indiqués", "Listed prices", "Prezzi indicati")}</strong> · {priceText} · {tr(lang,"Die Dauer variiert je nach Angebot.", "La durée varie selon l’offre.", "Duration varies by programme.", "La durata varia a seconda del programma.")}</p>}
     {period && <p>
       {page.season} · {dateLabel(lang,period.start,period.end)} ·
-      <a href={period.source}>{period.source.includes("edudoc")?"EDK / IDES":fr?"Calendrier scolaire officiel":"Offizieller Ferienkalender"}</a>
+      <a href={period.source}>{period.source.includes("edudoc")?"EDK / IDES":tr(lang,"Offizieller Ferienkalender", "Calendrier scolaire officiel", "Official holiday calendar", "Calendario scolastico ufficiale")}</a>
     </p>}
-    <a class="btn" href="#camps">{fr?"Comparer les camps":"Camps vergleichen"} ↓</a>
+    <a class="btn" href="#camps">{tr(lang,"Camps vergleichen", "Comparer les camps", "Compare camps", "Confronta i campi")} ↓</a>
   </section>
   {related.length>0 && <nav class="near">
     {related.map(p=><a href={p.path}>{p.name}{p.season && " · "+p.season}</a>)}
   </nav>}
-  <h2 id="camps">{fr?"Trouver un camp":"Passendes Camp finden"}</h2>
+  <h2 id="camps">{tr(lang,"Passendes Camp finden", "Trouver un camp", "Find a camp", "Trova un campo")}</h2>
   <Finder camps={camps} lang={lang} starts={starts} />
   <div class="grid">{camps.map(c=><CampCard camp={c} lang={lang} />)}</div>
 </Layout>

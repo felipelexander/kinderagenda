@@ -1,4 +1,5 @@
 ---
+import { tr } from "../lib/translate";
 // Startseite und Kantonsseiten: gleiche Liste, unterschiedlicher Ausschnitt.
 import { available, themes, themeOf, topicName, topicPath } from "../lib/topics";
 import { localPages } from "../lib/local";
@@ -27,10 +28,10 @@ const alternates = Object.fromEntries(
   DC_LANGS.filter((l) => theme ? available(all,l,MIN_PER_PAGE).includes(theme) : !canton || cantonsWithPage(all, l).includes(canton)).map((l) => [l, theme ? topicPath(theme,l) : canton ? cantonPath(l, canton) : PATHS[l].home]),
 ) as Partial<Record<DcLang, string>>;
 alternates[lang] ??= canton ? cantonPath(lang, canton) : PATHS[lang].home;
-const heading = theme ? (lang==="fr" ? "Camps de jour en Suisse · " : "Daycamps in der Schweiz · ")+topicName(theme,lang) : name ? L.cantonTitle(name) : L.h1;
+const heading = theme ? (tr(lang,"Daycamps in der Schweiz · ", "Camps de jour en Suisse · ", "Day camps in Switzerland · ", "Campi diurni in Svizzera · "))+topicName(theme,lang) : name ? L.cantonTitle(name) : L.h1;
 const title = theme ? heading : name ? L.cantonTitle(name) : L.title;
 const places = [...new Set(camps.map(c=>c.locality).filter(Boolean))].slice(0,4).join(", ");
-const description = theme ? (lang==="fr"
+const description = theme ? (lang==="en" ? `${heading} · ${dateCount} sessions including ${places}. Compare fees, ages and hours.` : lang==="it" ? `${heading} · ${dateCount} turni, anche a ${places}. Confronta prezzi, età e orari.` : lang==="fr"
   ? `${topicName(theme,lang)} · ${dateCount} dates, notamment à ${places}. Comparez les âges, les horaires et les tarifs des camps sans nuitée.`
   : `${topicName(theme,lang)} · ${dateCount} Termine, unter anderem in ${places}. Vergleiche Alter, Betreuungszeiten und Kosten der Camps ohne Übernachtung.`) : name ? L.cantonDesc(name) : L.description;
 const jsonLd = camps.length ? {
@@ -43,18 +44,18 @@ const jsonLd = camps.length ? {
   {(!theme && !canton) ? <CampIntro lang={lang} count={dateCount} links={links} /> : <section class="hero">
     <h1>{heading}</h1>
     <p class="lead">{theme || name ? description : L.lead}</p>
-    <a class="btn" href="#camps">{lang==="fr" ? "Trouver un camp" : "Daycamp finden"} ↓</a>
+    <a class="btn" href="#camps">{tr(lang,"Daycamp finden", "Trouver un camp", "Find a day camp", "Trova un campo diurno")} ↓</a>
     <a class="submit" href={SITE.submitUrl}>{L.submit}</a>
   </section>}
-    <nav class="guides" aria-label={lang==="fr" ? "Conseils" : "Ratgeber"}>
+    <nav class="guides" aria-label={tr(lang,"Ratgeber", "Conseils", "Guides", "Guide")}>
       {guides.map((guide,i)=><a href={guidePath(guide,lang)}>
-        <small>{lang==="fr" ? "Conseils aux parents" : "Ratgeber für Eltern"} · 0{i+1}</small>
+        <small>{tr(lang,"Ratgeber für Eltern", "Conseils aux parents", "For parents", "Per i genitori")} · 0{i+1}</small>
         {guide[lang].title} →
       </a>)}
     </nav>
 
-  {!canton && <nav class="cantons" aria-label={lang==="fr" ? "Thèmes" : "Themen"}>
-    {theme && <a href={PATHS[lang].home}>{lang==="fr" ? "Tous les thèmes" : "Alle Themen"}</a>}
+  {!canton && <nav class="cantons" aria-label={tr(lang,"Themen", "Thèmes", "Themes", "Temi")}>
+    {theme && <a href={PATHS[lang].home}>{tr(lang,"Alle Themen", "Tous les thèmes", "All themes", "Tutti i temi")}</a>}
     {links.map(t=><a href={topicPath(t,lang)} aria-current={t===theme ? "page" : undefined}>{topicName(t,lang)}</a>)}
   </nav>}
   {!theme && cantons.length > 0 && (
@@ -65,11 +66,11 @@ const jsonLd = camps.length ? {
   )}
 
   {regions.length>0 && <details class="regions" open={!!canton}>
-    <summary>{lang==="fr"?"Par localité et vacances scolaires":"Nach Ort und Schulferien"}</summary>
+    <summary>{tr(lang,"Nach Ort und Schulferien", "Par localité et vacances scolaires", "By town and school holidays", "Per località e vacanze scolastiche")}</summary>
     <nav>{regions.map(r=><a href={r.path}>{r.name}{r.season && " · "+r.season} ({r.count})</a>)}</nav>
   </details>}
   <h2 id="camps">{L.upcoming}</h2>
-  {dateCount > camps.length && <p class="total">{lang === "fr"
+  {dateCount > camps.length && <p class="total">{lang==="en" ? `${dateCount} sessions across ${camps.length} camps. Open a card for all dates.` : lang==="it" ? `${dateCount} turni in ${camps.length} campi. Apri la scheda per vedere tutte le date.` : lang === "fr"
     ? `${dateCount} sessions dans ${camps.length} offres. Ouvrez une fiche pour voir toutes les dates.`
     : `${dateCount} Termine in ${camps.length} Angeboten. Öffne eine Karte, um alle Termine zu sehen.`}</p>}
   {camps.length > 0 && <Finder camps={camps} lang={lang} />}

@@ -1,0 +1,42 @@
+---
+import ListPage from "../components/ListPage.astro";
+import LocalPage from "../components/LocalPage.astro";
+import Guide from "../components/Guide.astro";
+import CampPage from "../components/CampPage.astro";
+import Layout from "../layouts/Layout.astro";
+import { loadDayCamps, inLang, cantonsWithPage, MIN_PER_PAGE } from "../lib/data";
+import { localPages } from "../lib/local";
+import { available,topicPath } from "../lib/topics";
+import { guides,guidePath } from "../lib/guides";
+import { PATHS,OPERATOR,SITE,DC_LANGS } from "../lib/site";
+import { pathFor } from "../lib/discover";
+import { cantonPath } from "../../../src/lib/i18n";
+export async function getStaticPaths(){
+  const all=await loadDayCamps();
+  return (["en","it"] as const).flatMap(lang=>{
+    const page=(path:string,props:Record<string,unknown>={})=>({params:{international:path.slice(1)},props:{lang,...props}});
+    return [page(PATHS[lang].home),page(PATHS[lang].about,{info:"about"}),page(PATHS[lang].legal,{info:"legal"}),
+      ...inLang(all,lang).map(camp=>page(pathFor(camp,lang),{camp})),
+      ...cantonsWithPage(all,lang).map(canton=>page(cantonPath(lang,canton),{canton})),
+      ...available(all,lang,MIN_PER_PAGE).map(t=>page(topicPath(t,lang),{themeId:t[0]})),
+      ...localPages(all,lang).map(p=>page(p.path,{id:p.id})),
+      ...guides.map((g,index)=>page(guidePath(g,lang),{index}))];
+  });
+}
+const {lang,info,camp,canton,themeId,id,index}=Astro.props;
+const t=(en:string,it:string)=>lang==="en"?en:it;
+const legal=info==="legal";
+const title=legal?t("Legal notice and privacy","Note legali e privacy"):t("About daycamp.ch","Chi siamo");
+---
+{info ? <Layout {lang} {title} description={title+" · daycamp.ch"} noindex={legal} alternates={Object.fromEntries(DC_LANGS.map(l=>[l,PATHS[l][legal?"legal":"about"]]))}>
+  <h1>{title}</h1>
+  {legal ? <>
+    <p>{OPERATOR.name}<br/>{OPERATOR.address}<br/>{OPERATOR.responsible}</p>
+    <p>{t("We do not use tracking cookies or personally identifiable analytics. We may use cookie-free Cloudflare Web Analytics. Favourites are stored in your browser. Camp providers are responsible for their information and registrations.","Non utilizziamo cookie di tracciamento o analisi che identificano la persona. Possiamo utilizzare Cloudflare Web Analytics senza cookie. I preferiti restano nel browser. Gli organizzatori sono responsabili delle informazioni e delle iscrizioni.")}</p>
+  </> : <>
+    <p>{t("We help families compare supervised day camps across Switzerland. Publicly bookable camps can be listed free of charge. We use provider information, sort by date by default and link directly to registration.","Aiutiamo le famiglie a confrontare campi diurni in tutta la Svizzera. La pubblicazione dei campi aperti al pubblico è gratuita. Usiamo i dati degli organizzatori, ordiniamo per data e rimandiamo direttamente alle iscrizioni.")}</p>
+    <p>{OPERATOR.name} {t("runs daycamp.ch, friLingue and Family Hostel and has a stake in Futurekids. We label these offers and apply the same listing criteria to them.","gestisce daycamp.ch, friLingue e Family Hostel e partecipa a Futurekids. Queste offerte sono contrassegnate e seguono gli stessi criteri delle altre.")}</p>
+    <a href={SITE.submitUrl}>{t("List a camp","Segnala un campo")}</a>
+  </>}
+  <p><a href={"mailto:"+OPERATOR.email}>{OPERATOR.email}</a></p>
+</Layout> : camp ? <CampPage {camp} {lang}/> : id ? <LocalPage {lang} {id}/> : index!=null ? <Guide {lang} {index}/> : <ListPage {lang} {themeId} {canton}/>}

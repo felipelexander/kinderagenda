@@ -98,7 +98,7 @@ function program(c: DayCamp) {
 }
 
 export function groupDayCamps(rows: DayCamp[], now: string): DayCamp[] {
-  const camps = rows.filter(c => isDayCamp(c) && (c.ends_at ?? c.starts_at) >= now);
+  const camps = rows.filter(c => isDayCamp(c) && (c.ends_at ?? c.starts_at) >= now).map(localCopy);
   // Retain previously published series URLs as well as individual links.
   const legacy = new Map<string,string>();
   for (const series of groupSeries(camps,now).upcoming) {
@@ -133,4 +133,26 @@ export const inCanton = (xs: DayCamp[], code: string, lang: DcLang) => inLang(xs
 export function cantonsWithPage(xs: DayCamp[], lang: DcLang) {
   const codes = [...new Set(inLang(xs, lang).map((e) => e.canton).filter(Boolean) as string[])];
   return codes.filter((c) => inCanton(xs, c, lang).reduce((n,x)=>n+(x.dates?.length ?? 1),0) >= MIN_PER_PAGE).sort();
+}
+
+// Supply factual local copy when the provider only publishes DE/FR.
+function localCopy(c:DayCamp):DayCamp {
+  const years=c.summary_de?.match(/Jahrgänge (20\d\d) bis (20\d\d)/);
+  const place=[c.venue_name,c.locality].filter(Boolean).join(", ");
+  const activity=([
+    [/SPIKE|robot/i,"Build and program robots","Costruire e programmare robot"],
+    [/Minecraft|Roblox|Coding/i,"Explore coding through games","Scoprire la programmazione attraverso i giochi"],
+    [/AI Studio/i,"Creative projects with artificial intelligence","Progetti creativi con l’intelligenza artificiale"],
+    [/Tanz|dance|groove/i,"Dance and movement","Danza e movimento"],
+    [/football|fussball|foot kids/i,"Football training and games","Allenamento e partite di calcio"],
+    [/bike/i,"Cycling activities","Attività in bicicletta"],
+    [/reiten|pferde/i,"Horse riding","Equitazione"],
+    [/film|photo/i,"Creative media workshop","Laboratorio creativo multimediale"],
+    [/sportcamp|multi-sport/i,"A mix of sports and group activities","Sport e attività di gruppo"],
+    [/friLingue|German Camp|Language Camp/i,"Language activities","Attività linguistiche"]
+  ] as const).find(([test])=>test.test(c.title));
+  const org=c.organizer_name;
+  return {...c,
+    summary_en:c.summary_en || [activity?.[1]||"Day camp",org&&"with "+org,place&&"at "+place].filter(Boolean).join(" ")+(years?`. For children born in ${years[1]}–${years[2]}.`:"."),
+    summary_it:c.summary_it || [activity?.[2]||"Campo diurno",org&&"con "+org,place&&"presso "+place].filter(Boolean).join(" ")+(years?`. Per i nati dal ${years[1]} al ${years[2]}.`:".")};
 }

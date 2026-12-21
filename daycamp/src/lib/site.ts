@@ -1,9 +1,9 @@
 // daycamp.ch – Marke, Betreiber und Texte an einer Stelle.
-// Sprachen: Deutsch (ohne Präfix) und Französisch (/fr). Weitere erst, wenn es Einträge mit Text gibt.
+// German uses the root URL. Other languages use a prefix.
 import type { Lang } from "../../../src/lib/types";
 
-export type DcLang = Extract<Lang, "de" | "fr">;
-export const DC_LANGS: DcLang[] = ["de", "fr"];
+export type DcLang = Extract<Lang, "de" | "fr" | "en" | "it">;
+export const DC_LANGS: DcLang[] = ["de", "fr", "en", "it"];
 
 export const SITE = {
   name: "daycamp.ch",
@@ -22,11 +22,25 @@ export const OPERATOR = {
 };
 
 export const PATHS = {
-  de: { home: "/", blog:"/blog", advisor:"/campberater", saved:"/merkliste", about: "/ueber-uns", legal: "/impressum" },
-  fr: { home: "/fr", blog:"/fr/blog", advisor:"/fr/conseiller", saved:"/fr/favoris", about: "/fr/a-propos", legal: "/fr/mentions-legales" },
+  en: { calendar:"/en/school-holidays", quiz:"/en/quiz", soon:"/en/last-minute", home:"/en", blog:"/en/blog", advisor:"/en/advisor", saved:"/en/favourites", about:"/en/about", legal:"/en/legal" },
+  it: { calendar:"/it/vacanze-scolastiche", quiz:"/it/quiz", soon:"/it/last-minute", home:"/it", blog:"/it/blog", advisor:"/it/consulente", saved:"/it/preferiti", about:"/it/chi-siamo", legal:"/it/note-legali" },
+  de: { calendar:"/ferienkalender", quiz:"/camp-quiz", soon:"/last-minute", home: "/", blog:"/blog", advisor:"/campberater", saved:"/merkliste", about: "/ueber-uns", legal: "/impressum" },
+  fr: { calendar:"/fr/vacances-scolaires", quiz:"/fr/quiz", soon:"/fr/last-minute", home: "/fr", blog:"/fr/blog", advisor:"/fr/conseiller", saved:"/fr/favoris", about: "/fr/a-propos", legal: "/fr/mentions-legales" },
 } as const;
 
 export const T = {
+  en:{
+    title:"Day camps in Switzerland during school holidays",description:"Compare Swiss day camps by age, activity, dates and price. Find local holiday care and register with the organiser.",
+    h1:"Day camps in Switzerland",lead:"Supervised holiday activities without overnight stays.",
+    cantonTitle:(c:string)=>`Day camps in the canton of ${c}`,cantonDesc:(c:string)=>`Compare holiday activities in ${c} by date, age and price. Register directly with the provider.`,
+    byCanton:"By canton",upcoming:"Upcoming day camps",none:"No camps listed yet.",submit:"List a camp for free",register:"Register",source:"Provider information",own:"Run by the site operator",halfDay:"Half day",lunchYes:"Lunch included",lunchNo:"Bring lunch",about:"About us",legal:"Legal notice and privacy",demo:"Preview with fictional examples",allSwitzerland:"All Switzerland"
+  },
+  it:{
+    title:"Campi diurni in Svizzera durante le vacanze scolastiche",description:"Confronta campi diurni in Svizzera per età, attività, date e prezzo. Iscriviti direttamente presso gli organizzatori.",
+    h1:"Campi diurni in Svizzera",lead:"Attività durante le vacanze con assistenza e senza pernottamento.",
+    cantonTitle:(c:string)=>`Campi diurni nel Cantone ${c}`,cantonDesc:(c:string)=>`Confronta le attività per le vacanze nel Cantone ${c} per data, età e prezzo. Iscriviti presso gli organizzatori.`,
+    byCanton:"Per cantone",upcoming:"Prossimi campi diurni",none:"Non ci sono ancora campi.",submit:"Segnala un campo gratis",register:"Iscriviti",source:"Informazioni dell’organizzatore",own:"Offerta del gestore",halfDay:"Mezza giornata",lunchYes:"Pranzo incluso",lunchNo:"Portare il pranzo",about:"Chi siamo",legal:"Note legali e privacy",demo:"Anteprima con esempi fittizi",allSwitzerland:"Tutta la Svizzera"
+  },
   de: {
     title: "Daycamps in der Schweiz: alle Angebote in den Schulferien",
     description: "Daycamps und Ferienbetreuung ohne Übernachtung in der ganzen Schweiz vergleichen: Sport, Technik, Kreativ, Natur. Mit Alter, Preis, Zeiten und Link zur Anmeldung.",

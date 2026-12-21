@@ -7,6 +7,12 @@ function read(): string[] {
 }
 export const saved = new Set(read());
 const buttons = document.querySelectorAll<HTMLButtonElement>("[data-save]");
+buttons.forEach(button => {
+  const card=button.closest<HTMLElement>("[data-camp]")!;
+  for (const alias of card.dataset.aliases?.split(" ") ?? []) {
+    if (saved.delete(alias)) saved.add(card.dataset.camp!);
+  }
+});
 function refresh() {
   buttons.forEach(button => {
     const active = saved.has(button.closest<HTMLElement>("[data-camp]")!.dataset.camp!);

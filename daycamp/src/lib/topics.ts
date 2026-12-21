@@ -23,5 +23,5 @@ export const topicPath = (t:Theme, lang:DcLang) => lang==="fr" ? "/fr/theme/"+t[
 export const themeOf = (c:DayCamp) => themes.find(t=>t[4].test(c.title)) ??
   themes.find(t=>t[4].test(c.categories.join(" ")));
 export function available(all: DayCamp[], lang: DcLang, min: number) {
-  return themes.filter(t=>all.filter(c=>hasLang(c,lang) && themeOf(c)===t).length>=min);
+  return themes.filter(t=>all.filter(c=>hasLang(c,lang) && themeOf(c)===t).reduce((n,c)=>n+(c.dates?.length ?? 1),0)>=min);
 }

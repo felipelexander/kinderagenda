@@ -52,8 +52,7 @@ function during(camps:DayCamp[], p:Period) {
       day(d.starts_at)>=p.start && day(d.ends_at || d.starts_at)<=p.end);
     if (!dates.length) return [];
     const d=dates[0];
-    return [{...c,starts_at:d.starts_at,ends_at:d.ends_at,source_url:d.source_url,
-      registration_url:d.registration_url,dates:c.dates?.length ? dates : undefined}];
+    return [{...d,slug:c.slug,title:c.title,aliases:c.aliases,dates:c.dates ? dates : undefined}];
   }).sort((a,b)=>a.starts_at.localeCompare(b.starts_at));
 }
 const cache=new WeakMap<DayCamp[],Partial<Record<DcLang,LocalPage[]>>>();

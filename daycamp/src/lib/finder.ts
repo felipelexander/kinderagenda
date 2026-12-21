@@ -4,7 +4,9 @@ import { saved } from "./favorites";
 import "leaflet/dist/leaflet.css";
 
 const root = document.querySelector<HTMLElement>("#finder")!;
-const entries: Entry[] = JSON.parse(root.dataset.entries!);
+const payload = document.getElementById("camp-data")!;
+const entries: Entry[] = JSON.parse(payload.textContent!);
+payload.remove();
 const visible = entries.slice();
 const lang = document.documentElement.lang.split("-")[0] as import("./site").DcLang;
 const form = root.querySelector("form")!;
@@ -217,7 +219,7 @@ form.onreset = () => setTimeout(() => {
   update();
 });
 document.addEventListener("favoriteschange",update);
-window.addEventListener("pageshow",()=>{selection();update();});
+window.addEventListener("pageshow",event=>{if(event.persisted){selection();update();}});
 root.hidden = false;
 selection();
 update();

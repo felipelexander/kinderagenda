@@ -21,7 +21,7 @@ const alternates=Object.fromEntries(DC_LANGS.flatMap(l=>{
 }));
 const labels=[...new Set(camps.map(c=>topic(c,lang)))].filter(x=>!["Autres","Weitere"].includes(x));
 const topics=new Intl.ListFormat(lang,{type:"conjunction"}).format(labels);
-const prices=camps.flatMap(c=>c.price_chf==null ? [] : [c.price_chf]);
+const prices=camps.flatMap(c=>c.dates ?? [c]).flatMap(c=>c.price_chf==null ? [] : [c.price_chf]);
 const priceText=prices.length ? "CHF "+Math.min(...prices)+(Math.max(...prices)>Math.min(...prices)?" – "+Math.max(...prices):"") : null;
 const groups=new Set<string>();
 for (const c of camps) for (const d of c.dates?.length ? c.dates : [c]) {

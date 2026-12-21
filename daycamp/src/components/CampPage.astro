@@ -18,15 +18,15 @@ const dates=camp.dates?.length ? camp.dates : [camp];
 const jsonLd = {
   "@context":"https://schema.org",
   "@graph":dates.map(d=>({
-    "@type":"Event", "@id":url+"#"+encodeURIComponent(d.starts_at), url,
-    name:camp.title, description:desc, startDate:day(d.starts_at),
+    "@type":"Event", "@id":url+"#"+encodeURIComponent(d.slug), url,
+    name:d.title, description:summary(d,lang) || desc, startDate:day(d.starts_at),
     endDate:d.ends_at ? day(d.ends_at) : undefined,
     location:place ? { "@type":"Place", name:camp.venue_name || camp.locality || place,
-      address:{ "@type":"PostalAddress", addressLocality:camp.locality || undefined,
+      address:{ "@type":"PostalAddress", addressLocality:d.locality || undefined,
         streetAddress:camp.address || undefined, postalCode:camp.zip || undefined,
         addressRegion:camp.canton || undefined, addressCountry:camp.canton==="LI"?"LI":"CH" } } : undefined,
     organizer:camp.organizer_name ? {"@type":"Organization",name:camp.organizer_name} : undefined,
-    offers:camp.price_chf!=null ? {"@type":"Offer",price:camp.price_chf,priceCurrency:"CHF",
+    offers:d.price_chf!=null ? {"@type":"Offer",price:d.price_chf,priceCurrency:"CHF",
       url:d.registration_url || d.source_url} : undefined,
   }))
 };

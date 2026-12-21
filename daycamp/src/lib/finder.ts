@@ -4,6 +4,7 @@ import "leaflet/dist/leaflet.css";
 
 const root = document.querySelector<HTMLElement>("#finder")!;
 const entries: Entry[] = JSON.parse(root.dataset.entries!);
+const visible = entries.slice();
 const fr = document.documentElement.lang.startsWith("fr");
 const t = (de:string, french:string) => fr ? french : de;
 const form = root.querySelector("form")!;
@@ -27,7 +28,7 @@ function anchor(c:Entry) {
 }
 
 function selection() {
-  const selected = entries.filter((_,i) => checks[i].checked);
+  const selected = visible.filter((_,i) => checks[i].checked);
   view.disabled = selected.length < 2;
   view.querySelector("span")!.textContent = String(selected.length);
   checks.forEach(box => box.disabled = selected.length >= 4 && !box.checked);
@@ -121,33 +122,53 @@ function update() {
   const age = Number(get("age"));
   const dates:string[] = [];
   const matches = entries.filter((c,i) => {
-    const period = c.periods.find(({start,end}) => {
+    // All filters must hold for the same session, including same-day variants.
+    const eligible = c.periods.filter(({start,end,variant}) => {
+      const v=variant ?? c;
       const year = Number(start.slice(0,4))-age;
-      const ageFits = !get("age") || (c.years ? year>=c.years[0] && year<=c.years[1]
-        : (c.min!=null || c.max!=null) && age >= (c.min ?? 0) && age <= (c.max ?? Infinity));
+      const ageFits = !get("age") || (v.years ? year>=v.years[0] && year<=v.years[1]
+        : (v.min!=null || v.max!=null) && age >= (v.min ?? 0) && age <= (v.max ?? Infinity));
+      const extra=variant ? normalize(variant.search) : "";
       return ageFits && (!get("startDate") || get("startDate")===start) && (!from || (get("inside") ? start : end)>=from)
-        && (!until || (get("inside") ? end : start)<=until);
+        && (!until || (get("inside") ? end : start)<=until)
+        && words.every(w=>texts[i].includes(w) || swissTexts[i].includes(normalizeSwiss(w)) || extra.includes(w))
+        && (!get("drop") || (v.startTime && v.startTime.slice(0,5)<=get("drop") && (!v.endTime || v.endTime.slice(0,5)>get("drop"))))
+        && (!get("pickup") || (v.endTime && v.endTime.slice(0,5)>=get("pickup") && (!v.startTime || v.startTime.slice(0,5)<get("pickup"))))
+        && (!get("price") || (v.price!=null && v.price<=Number(get("price"))))
+        && (!get("lunch") || v.lunch)
+        && (!get("half") || v.half);
     });
+    if (get("sort")==="price") eligible.sort((a,b)=>
+      (a.variant?.price ?? Infinity)-(b.variant?.price ?? Infinity));
+    const period=eligible[0];
     dates.push(period?.start || "9999");
-    const match = !invalid && words.every(w=>texts[i].includes(w) || swissTexts[i].includes(normalizeSwiss(w)))
-      && (!get("topic") || get("topic")===c.topic)
+    const match = !invalid && (!get("topic") || get("topic")===c.topic)
       && (!get("canton") || c.canton===get("canton"))
-      && (!get("drop") || (c.startTime && c.startTime.slice(0,5)<=get("drop") && (!c.endTime || c.endTime.slice(0,5)>get("drop"))))
-      && (!get("pickup") || (c.endTime && c.endTime.slice(0,5)>=get("pickup") && (!c.startTime || c.startTime.slice(0,5)<get("pickup"))))
-      && (!get("price") || (c.price!=null && c.price<=Number(get("price"))))
-      && (!get("lunch") || c.lunch)
-      && (!get("half") || c.half)
-      && (!get("saved") || saved.has(c.id))
-      && period;
-    if (match && c.periods.length > 1) {
-      cards[i].querySelector("[data-date]")!.textContent = match.label;
-      cards[i].querySelector<HTMLAnchorElement>(".btn")!.href = match.href;
+      && (!get("saved") || saved.has(c.id)) && period;
+    if (match && match.variant) {
+      const card=cards[i], v=match.variant;
+      visible[i]={...c,rows:v.rows,price:v.price};
+      card.querySelector("[data-date]")!.textContent = match.label;
+      card.querySelector<HTMLAnchorElement>(".btn")!.href = match.href;
+      card.querySelector<HTMLAnchorElement>("[data-source]")!.href=v.source;
+      card.querySelector(".intro")!.textContent=v.intro || "";
+      const facts=[v.rows[2][1],v.rows[3][1],v.rows[4][1],v.half && t("Halbtags","Demi-journée"),
+        v.lunch==null ? null : v.lunch ? t("Mit Mittagessen","Repas inclus") : t("Ohne Mittagessen","Repas non inclus")];
+      card.querySelector(".facts")!.replaceChildren(...facts.flatMap(value=>{
+        if (!value) return [];
+        const li=document.createElement("li");
+        li.textContent=value;
+        return [li];
+      }));
+      card.querySelectorAll<HTMLElement>("[data-option]").forEach(el=>{
+        el.toggleAttribute("data-match",el.dataset.option===v.id);
+      });
     }
     cards[i].hidden = !match;
     return match;
   });
   const order = [...originalOrder].sort((i,j)=>{
-    const a=entries[i], b=entries[j];
+    const a=visible[i], b=visible[j];
     if (get("sort")==="price") {
       const delta=(a.price??Infinity)-(b.price??Infinity);
       if (delta) return delta;
@@ -165,7 +186,7 @@ function update() {
   }
   root.querySelector("[role=status]")!.textContent = invalidTime ? t("Betreuungszeiten prüfen","Vérifiez les horaires") : invalid ? t("Datumsbereich prüfen","Vérifiez les dates")
     : matches.length ? matches.length+(matches.length===1 ? " Camp" : " Camps") : t("Keine Treffer – Filter ändern","Aucun résultat – ajustez les filtres");
-  renderMap(matches).catch(()=>{ coverage.textContent=t("Karte konnte nicht geladen werden","Carte indisponible"); });
+  renderMap(visible.filter((_,i)=>!cards[i].hidden)).catch(()=>{ coverage.textContent=t("Karte konnte nicht geladen werden","Carte indisponible"); });
 }
 toggle.onclick = () => {
   panel.hidden = !panel.hidden;

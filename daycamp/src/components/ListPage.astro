@@ -38,7 +38,7 @@ const jsonLd = camps.length ? {
   itemListElement: camps.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.title, url: new URL(pathFor(c,lang), Astro.site).href })),
 } : undefined;
 ---
-<Layout lang={lang} title={title} description={description} alternates={alternates} noindex={camps.length < MIN_PER_PAGE} jsonLd={jsonLd}>
+<Layout lang={lang} title={title} description={description} alternates={alternates} noindex={dateCount < MIN_PER_PAGE} jsonLd={jsonLd}>
   <section class="hero">
     <h1>{heading}</h1>
     <p class="lead">{theme || name ? description : L.lead}</p>

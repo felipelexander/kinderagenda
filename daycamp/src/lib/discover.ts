@@ -1,6 +1,6 @@
 import type { DayCamp } from "./data";
 import type { DcLang } from "./site";
-import { formatAge, formatPrice } from "../../../src/lib/i18n";
+import { formatAge, formatPrice, summary } from "../../../src/lib/i18n";
 
 export const pathFor = (c: DayCamp, lang: DcLang) =>
   (lang === "fr" ? "/fr" : "") + "/camp/" + encodeURIComponent(c.slug);
@@ -41,7 +41,7 @@ const synonyms: [RegExp,string][] = [
   [/pferdecamp/i,"Reiten cheval équitation"],
   [/sciences/i,"Naturwissenschaften"],
 ];
-export function entry(c: DayCamp, lang: DcLang) {
+function option(c: DayCamp, lang: DcLang) {
   const fr = lang === "fr";
   const dates = c.dates?.length ? c.dates : [c];
   return {
@@ -50,11 +50,7 @@ export function entry(c: DayCamp, lang: DcLang) {
     lunch: c.lunch_included, half: c.half_day,
     canton:c.canton, years:cohorts(c), startTime:c.day_start, endTime:c.day_end,
     search: [c.title, topic(c,"de"),topic(c,"fr"),c.canton && cantonName("de",c.canton),c.canton && cantonName("fr",c.canton), c.zip, c.locality, c.canton, c.venue_name, c.organizer_name, synonyms.find(([pattern])=>pattern.test(c.title))?.[1]].join(" "),
-    periods: dates.map(d => ({
-      start: day(d.starts_at), end: day(d.ends_at || d.starts_at),
-      label: dateLabel(lang,d.starts_at,d.ends_at),
-      href: d.registration_url ?? d.source_url,
-    })),
+    source:c.source_url, intro:summary(c,lang),
     rows: [
       [fr ? "Lieu" : "Ort", [c.locality, c.canton].filter(Boolean).join(" · ")],
       [fr ? "Dates" : "Termine", dates.map(d => dateLabel(lang,d.starts_at,d.ends_at)).join(" / ")],
@@ -65,5 +61,14 @@ export function entry(c: DayCamp, lang: DcLang) {
       [fr ? "Organisation" : "Anbieter", c.organizer_name],
     ]
   };
+}
+export function entry(c:DayCamp,lang:DcLang) {
+  const base=option(c,lang);
+  return {...base, periods:(c.dates ?? [c]).map(d=>({
+    start:day(d.starts_at), end:day(d.ends_at || d.starts_at),
+    label:dateLabel(lang,d.starts_at,d.ends_at),
+    href:d.registration_url ?? d.source_url,
+    variant:c.dates ? option(d,lang) : undefined,
+  }))};
 }
 export type Entry = ReturnType<typeof entry>;

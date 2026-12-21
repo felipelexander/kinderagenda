@@ -8,25 +8,28 @@ import { formatPrice, summary } from "../../../src/lib/i18n";
 interface Props { camp: DayCamp; lang: DcLang; full?: boolean }
 const { camp: c, lang, full = false } = Astro.props;
 const L = T[lang];
+function factsOf(c:DayCamp) {
 const hours = c.day_start && c.day_end ? `${c.day_start.slice(0, 5)}–${c.day_end.slice(0, 5)}` : null;
 // Unbekannt bleibt leer: nur zeigen, was belegt ist.
-const facts = [
+return [
   ageLabel(c,lang),
   formatPrice(lang, c.price_chf, c.price_note),
   hours,
   c.half_day ? L.halfDay : null,
   c.lunch_included === true ? L.lunchYes : c.lunch_included === false ? L.lunchNo : null,
 ].filter(Boolean);
+}
+const facts=factsOf(c);
 const fr = lang === "fr";
 const town = [c.zip, c.locality].filter(Boolean).join(" ");
 const location = [c.venue_name, c.address, town].filter(Boolean).join(", ");
 const mapUrl = c.lat != null && c.lon != null
   ? `https://www.google.com/maps/search/?api=1&query=${c.lat},${c.lon}`
   : null;
-const otherDates = c.dates?.filter(d => d.starts_at > c.starts_at) ?? [];
+const otherDates = c.dates?.slice(1) ?? [];
 const link = c.registration_url ?? c.source_url;
 ---
-<article class="camp" data-camp={c.slug}>
+<article class="camp" data-camp={c.slug} data-aliases={c.aliases?.join(" ")}>
   <div class="art">
     <Panorama seed={c.slug} />
     <span>{topic(c, lang)}</span>
@@ -34,12 +37,12 @@ const link = c.registration_url ?? c.source_url;
   </div>
   {isOwn(c) && <p class="own">{L.own}</p>}
   {full ? <h1>{c.title}</h1> : <h3><a class="title" href={pathFor(c,lang)}>{c.title}</a></h3>}
-  <p class="when"><span data-date>{dateLabel(lang,c.starts_at,c.ends_at)}</span>{c.locality && ` · ${c.locality}`}{c.canton && ` (${c.canton})`}</p>
-  {summary(c, lang) && <p class="intro">{summary(c, lang)}</p>}
-  {facts.length > 0 && <ul class="facts">{facts.map((f) => <li>{f}</li>)}</ul>}
+  <p class="when"><span data-date>{dateLabel(lang,c.starts_at,c.ends_at)}</span>{c.locality && ` · ${c.locality}`}{c.canton && ` (${c.canton})`}{c.venue_name && <span class="venue">{c.venue_name}</span>}</p>
+  {(summary(c, lang) || c.dates) && <p class="intro">{summary(c, lang)}</p>}
+  {(facts.length > 0 || c.dates) && <ul class="facts">{facts.map((f) => <li>{f}</li>)}</ul>}
   <details open={full}>
     <summary hidden={full}>
-      <span class="more">{fr ? "Voir les détails" : "Details anzeigen"}{otherDates.length > 0 && ` · ${otherDates.length + 1} ${fr ? "dates" : "Termine"}`}</span>
+      <span class="more">{otherDates.length ? (fr ? `Voir les ${otherDates.length+1} options` : `Alle ${otherDates.length+1} Varianten ansehen`) : (fr ? "Voir les détails" : "Details anzeigen")}</span>
       <span class="less">{fr ? "Masquer les détails" : "Details ausblenden"}</span>
       <span class="sr"> – {c.title}</span>
     </summary>
@@ -50,14 +53,16 @@ const link = c.registration_url ?? c.source_url;
         {fr ? "Voir sur la carte" : "Auf der Karte anzeigen"} ↗
       </a></p>}
       {otherDates.length > 0 && <>
-        <strong>{fr ? "Autres dates" : "Weitere Termine"}</strong>
-        <ul>{otherDates.map(d => <li>
-          <a href={d.registration_url ?? d.source_url} rel="nofollow noopener" target="_blank">
-            {dateLabel(lang,d.starts_at,d.ends_at)}
-          </a>
-        </li>)}</ul>
+        <strong>{fr ? "Dates et options" : "Termine und Varianten"}</strong>
+        <ol class="options">{c.dates!.map(d => <li data-option={d.slug}>
+          <strong>{dateLabel(lang,d.starts_at,d.ends_at)}</strong>
+          {d.title !== c.title && <div>{d.title}</div>}
+          <div>{factsOf(d).join(" · ")}</div>
+          {summary(d,lang) && <details><summary>{fr ? "Programme" : "Programm"}</summary><p>{summary(d,lang)}</p></details>}
+          <a href={d.registration_url ?? d.source_url} rel="nofollow noopener" target="_blank">{L.register} ↗</a>
+        </li>)}</ol>
       </>}
-      <a href={c.source_url} rel="nofollow noopener" target="_blank">{L.source} ↗</a>
+      <a data-source href={c.source_url} rel="nofollow noopener" target="_blank">{L.source} ↗</a>
     </div>
   </details>
   <p class="foot">
@@ -67,6 +72,12 @@ const link = c.registration_url ?? c.source_url;
   {!full && <label hidden class="compare"><input type="checkbox" data-compare /> {fr ? "Comparer" : "Vergleichen"}</label>}
 </article>
 <style>
+  .options { list-style:none; padding:0; margin:8px 0; }
+  .options li { border-top:1px solid var(--line); padding:12px 8px; }
+  .venue { display:block; font-size:.9em; }
+  .options li[data-match] { background:var(--card); border-radius:10px; }
+  .options a { display:inline-block; margin-top:6px; }
+
   .camp { position: relative; isolation: isolate; overflow-wrap: anywhere; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
   h3 { margin: 0 0 4px; font-size: 1.15rem; }
   .when { margin: 0 0 8px; color: var(--muted); font-weight: 600; }
@@ -84,7 +95,7 @@ const link = c.registration_url ?? c.source_url;
     display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
   }
   summary { cursor: pointer; color: var(--leaf); font-weight: 700; padding: 8px 0; }
-  summary::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); }
+  article > details > summary::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); }
   summary:hover, summary:focus-visible { text-decoration: underline; }
   details[open] .more, details:not([open]) .less { display: none; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

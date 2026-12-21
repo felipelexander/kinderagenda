@@ -12,7 +12,8 @@ import type { DcLang } from "./site";
 export const IS_DEMO = import.meta.env.DEMO === "1" || process.env.DEMO === "1";
 export const MIN_PER_PAGE = Number(import.meta.env.MIN_EVENTS_PER_PAGE ?? 3);
 
-export type DayCamp = EventItem & {
+export type DayCamp = Omit<EventItem,"dates"> & {
+  dates?: DayCamp[];
   camp_kind: "day" | "overnight" | "family" | null;
   day_start: string | null;
   day_end: string | null;
@@ -79,18 +80,46 @@ async function fromSupabase(): Promise<DayCamp[]> {
   return groupDayCamps(rows, now);
 }
 
-// A single card must not mask different prices, age ranges or care times.
+// Remove only known session markers. Keep the original name on every option.
+function program(c: DayCamp) {
+  const title = c.title.trim();
+  switch (c.organizer_name) {
+    case "Ecolint": return title.replace(/ - (Half Day|\d+ to \d+ years old)$/i, "");
+    case "TechLabs": return title.replace(/ \| Age \d+-\d+ \| .*$/, "");
+    case "filmkids": return title.replace(/ am (Morgen|Nachmittag)$/, "");
+    case "Helvetic Institute": return title.replace(/ - Week \d+$/, "");
+    case "CAMP4you": return title.replace(/Sommerwoche \d+$/, "Sommerwoche");
+    case "friLingue / Family Hostel": return title.replace(/ – (Frühling|Sommer|Herbst|Winter)$/, "");
+    case "CPV Genève": return title.replace(/(Petits Lapins|Chasse aux Oeufs) \d+$/, "$1");
+    case "Tchouk Loisir": return title.replace(/ pour les \d+ à \d+ ans$/, "");
+    default: return title;
+  }
+}
+
 export function groupDayCamps(rows: DayCamp[], now: string): DayCamp[] {
-  const camps = rows.filter(isDayCamp);
-  const bySlug = new Map(camps.map(c=>[c.slug,c]));
-  const { upcoming } = groupSeries(camps, now);
-  return (upcoming as DayCamp[]).flatMap(c=>{
-    if (!c.dates || !c.aliases) return [c];
-    const members = c.aliases.map(slug=>bySlug.get(slug)!);
-    const variants = new Set(members.map(m=>JSON.stringify([
-      m.price_chf,m.price_note,m.age_min,m.age_max,m.day_start,m.day_end,m.lunch_included,m.half_day,
-    ])));
-    return variants.size>1 ? members : [c];
+  const camps = rows.filter(c => isDayCamp(c) && (c.ends_at ?? c.starts_at) >= now);
+  // Retain previously published series URLs as well as individual links.
+  const legacy = new Map<string,string>();
+  for (const series of groupSeries(camps,now).upcoming) {
+    if (series.aliases?.length) legacy.set(series.aliases[0],series.slug);
+  }
+  const groups = new Map<string,DayCamp[]>();
+  for (const c of camps) {
+    const venue = c.venue_name?.replace(/^BASEL \| /i,"") || "";
+    const key = JSON.stringify([c.organizer_name || new URL(c.source_url).hostname,
+      program(c),c.canton,c.organizer_name==="Tchouk Loisir" && venue ? venue : c.locality,venue,c.address || ""]).toLowerCase();
+    if (!groups.has(key)) groups.set(key,[]);
+    groups.get(key)!.push(c);
+  }
+  return [...groups.values()].map(group=>{
+    group.sort((a,b)=>a.starts_at.localeCompare(b.starts_at) || a.slug.localeCompare(b.slug));
+    const first=group[0];
+    const urls=group.flatMap(c=>[legacy.get(c.slug),c.slug].filter((x):x is string=>!!x));
+    const slug=urls[0];
+    return {...first, slug, aliases:urls.slice(1),
+      title:group.length>1 ? program(first) : first.title,
+      dates:group.length>1 ? group : undefined,
+      categories:[...new Set(group.flatMap(c=>c.categories))]};
   }).sort((a,b)=>a.starts_at.localeCompare(b.starts_at));
 }
 
@@ -102,5 +131,5 @@ export const inLang = (xs: DayCamp[], lang: DcLang) => xs.filter((e) => hasLang(
 export const inCanton = (xs: DayCamp[], code: string, lang: DcLang) => inLang(xs, lang).filter((e) => e.canton === code);
 export function cantonsWithPage(xs: DayCamp[], lang: DcLang) {
   const codes = [...new Set(inLang(xs, lang).map((e) => e.canton).filter(Boolean) as string[])];
-  return codes.filter((c) => inCanton(xs, c, lang).length >= MIN_PER_PAGE).sort();
+  return codes.filter((c) => inCanton(xs, c, lang).reduce((n,x)=>n+(x.dates?.length ?? 1),0) >= MIN_PER_PAGE).sort();
 }

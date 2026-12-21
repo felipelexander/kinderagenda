@@ -2,7 +2,8 @@
 import CampPage from "../../../components/CampPage.astro";
 import { loadDayCamps, inLang } from "../../../lib/data";
 export async function getStaticPaths() {
-  return inLang(await loadDayCamps(), "fr").map(camp => ({params:{slug:camp.slug},props:{camp}}));
+  return inLang(await loadDayCamps(), "fr").flatMap(camp =>
+    [camp.slug,...(camp.aliases ?? [])].map(slug=>({params:{slug},props:{camp}})));
 }
 ---
 <CampPage lang="fr" camp={Astro.props.camp} />

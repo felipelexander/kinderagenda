@@ -24,6 +24,8 @@ const paths=PATHS[lang];
   <input autofocus type="search" required maxlength="180" autocomplete="off" aria-label={t("Frage","Question","Question","Domanda")} placeholder={t("Ort, Alter, Thema, CHF …","Lieu, âge, thème, CHF …","Town, age, topic, CHF …","Luogo, età, tema, CHF …")}/>
   <button aria-label={t("Senden","Envoyer","Send","Invia")}>➜</button>
  </form>
+ <p class="ask-ai"><button type="button" id="campy-ai" data-welcome={t("Hallo! Ich helfe dir, ein Daycamp für die Schulferien zu finden. In welcher Region sucht ihr, und wie alt ist dein Kind?","Bonjour ! Je t'aide à trouver un camp de jour pour les vacances. Dans quelle région cherchez-vous et quel âge a ton enfant ?","Hi! I can help you find a day camp for the school holidays. Which region are you looking in, and how old is your child?","Ciao! Ti aiuto a trovare un campo diurno per le vacanze. In quale regione cercate e quanti anni ha tuo figlio?")}>{t("Frag den Assistenten","Demande à l'assistant","Ask the assistant","Chiedi all'assistente")}</button>
+ <small>{t("KI-Chat. Das Gespräch wird gespeichert, damit unser Team helfen kann.","Chat IA. La conversation est enregistrée pour que notre équipe puisse aider.","AI chat. The conversation is stored so our team can help.","Chat IA. La conversazione viene salvata perché il nostro team possa aiutare.")}</small></p>
  <nav><a href={paths.advisor}>{t("Campberater","Conseiller","Camp advisor","Consulente")}</a>
  <a href={paths.calendar}>{t("Schulferien","Vacances","Holidays","Vacanze")}</a>
  <a href="mailto:info@frilingue.ch">{t("Kontakt","Contact","Contact","Contatto")}</a></nav>
@@ -38,6 +40,24 @@ const paths=PATHS[lang];
    dialog.showModal();
  };
  dialog.querySelector("header button")!.addEventListener("click",()=>dialog.close());
+ // Hub guest-chatbot (Config c0a1b001-…-00000000000a): lädt erst auf Klick; Gespräche → Inbox-App.
+ const ai=dialog.querySelector<HTMLButtonElement>("#campy-ai")!;
+ const openAi=()=>{dialog.close();(window as any).AccoManagerChatbot?.open();};
+ ai.onclick=()=>{
+   if((window as any).AccoManagerChatbot){openAi();return;}
+   ai.disabled=true;
+   const s=document.createElement("script");
+   s.src="https://accommodations-hub.lovable.app/guest-chatbot-widget.js";
+   s.dataset.configId="c0a1b001-0000-4000-8000-00000000000a";
+   s.dataset.propertyName="daycamp.ch";
+   s.dataset.welcomeMessage=ai.dataset.welcome!;
+   s.dataset.primaryColor="#1f7a52";
+   s.dataset.position="bottom-right";
+   s.dataset.language=dialog.dataset.lang!;
+   s.onload=openAi;
+   s.onerror=()=>{ai.disabled=false;};
+   document.body.append(s);
+ };
 </script>
 <style>
  #ask-campy:not([hidden]) {display:flex;align-items:center;gap:7px;position:fixed;right:14px;bottom:max(14px,env(safe-area-inset-bottom));z-index:20;background:#ffda54;color:#102737;border:2px solid #102737;border-radius:32px;box-shadow:3px 3px #102737;font:bold 16px var(--body);padding:9px 14px;cursor:pointer}
@@ -52,9 +72,17 @@ const paths=PATHS[lang];
  #campy input {min-width:0;flex:1;font-size:16px}
  #campy nav,.prompts {flex-wrap:wrap;font-size:.9rem;padding-top:0}
  .prompts {justify-content:flex-start;padding:0}
+ .ask-ai {display:flex;flex-direction:column;gap:4px;margin:0;padding:0 12px 10px}
+ .ask-ai button {background:#ffda54 !important}
+ .ask-ai small {font-size:.8rem;opacity:.8}
  .thread {padding:14px;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
  .thread p {margin:0 0 12px}
  .thread :global(.message){white-space:pre-line;padding:12px;border-radius:16px;margin-top:12px;background:#e0f2ea}
  .thread :global(.question){background:#ffecac;margin-left:16%}
  .thread :global(a){display:block;font-weight:700;margin-top:12px}
+</style>
+<style is:global>
+ /* Knopf des Hub-Assistenten über Campy statt darauf */
+ .accomanager-chatbot-toggle{bottom:calc(76px + env(safe-area-inset-bottom,0px)) !important;right:14px !important}
+ @media(max-width:720px){.accomanager-chatbot-window{left:8px !important;right:8px !important;width:auto !important;max-width:none !important}}
 </style>

@@ -31,7 +31,7 @@ const mapUrl = c.lat != null && c.lon != null
 const otherDates = c.dates?.slice(1) ?? [];
 const link = c.registration_url ?? c.source_url;
 ---
-<article class="camp" data-camp={c.slug} data-aliases={c.aliases?.join(" ")}>
+<article class:list={["camp", {preview: !full}]} data-camp={c.slug} data-aliases={c.aliases?.join(" ")}>
   <div class="art">
     <Panorama seed={c.slug} />
     <span>{topic(c, lang)}</span>
@@ -80,6 +80,7 @@ const link = c.registration_url ?? c.source_url;
   .options li[data-match] { background:var(--card); border-radius:10px; }
   .options a { display:inline-block; margin-top:6px; }
 
+  .preview { content-visibility: auto; contain-intrinsic-size: auto 480px; }
   .camp { position: relative; isolation: isolate; overflow-wrap: anywhere; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
   h3 { margin: 0 0 4px; font-size: 1.15rem; }
   .when { margin: 0 0 8px; color: var(--muted); font-weight: 600; }

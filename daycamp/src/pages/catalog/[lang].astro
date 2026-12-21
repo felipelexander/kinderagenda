@@ -1,0 +1,24 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Finder from "../../components/Finder.astro";
+import CampCard from "../../components/CampCard.astro";
+import { loadDayCamps, inLang } from "../../lib/data";
+import { DC_LANGS, T, type DcLang } from "../../lib/site";
+import { tr } from "../../lib/translate";
+
+export function getStaticPaths() {
+  return DC_LANGS.map(lang => ({params: {lang}}));
+}
+const lang = Astro.params.lang as DcLang;
+const camps = inLang(await loadDayCamps(), lang);
+const alternates = Object.fromEntries(DC_LANGS.map(l => [l, "/catalog/"+l]));
+const title = tr(lang, "Alle Daycamps in der Schweiz", "Tous les camps de jour en Suisse", "All day camps in Switzerland", "Tutti i campi diurni in Svizzera");
+---
+<Layout {lang} {title} description={T[lang].description} {alternates}>
+  <h1 id="camps">{title}</h1>
+  {camps.length > 0 && <Finder {lang} {camps} />}
+  <div id="catalog-cards">{camps.map(c => <CampCard camp={c} lang={lang} />)}</div>
+</Layout>
+<style>
+  #catalog-cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr)); gap:16px; }
+</style>

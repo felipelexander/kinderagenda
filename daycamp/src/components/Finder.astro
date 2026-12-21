@@ -5,7 +5,7 @@ import type { DayCamp } from "../lib/data";
 import type { DcLang } from "../lib/site";
 import { entry } from "../lib/discover";
 import { activityThemes, activityName, activityLabel, activityIcon } from "../lib/topics";
-interface Props { camps: DayCamp[]; lang: DcLang; starts?: string[]; mode?:"advisor"|"saved"|"soon" }
+interface Props { deferred?: boolean; camps: DayCamp[]; lang: DcLang; starts?: string[]; mode?:"advisor"|"saved"|"soon" }
 const {camps,lang,starts,mode} = Astro.props;
 const data = camps.map(c => entry(c,lang));
 const present = new Set(data.map(c=>c.topic));
@@ -22,7 +22,7 @@ const allTopics = tr(lang,"Alle Themen","Tous les thèmes","All activities","Tut
 const codes = [...new Set(camps.flatMap(c=>c.canton ? [c.canton] : []))].sort((a,b)=>cantonName(lang,a).localeCompare(cantonName(lang,b),lang));
 ---
 <section id="finder" data-mode={mode} hidden>
-  <script is:inline id="camp-data" type="application/json" set:html={JSON.stringify(data).replace(/</g, "\\u003c")} />
+  {!Astro.props.deferred && <script is:inline id="camp-data" type="application/json" set:html={JSON.stringify(data).replace(/</g, "\\u003c")} />}
   {mode==="advisor" ? <form class="advisor">
     <fieldset>
       <legend>1 · {tr(lang,"Was passt zu deinem Kind?", "Qu’est-ce qui lui plaît ?", "What does your child enjoy?", "Cosa piace a tuo figlio?")}</legend>
@@ -103,18 +103,35 @@ const codes = [...new Set(camps.flatMap(c=>c.canton ? [c.canton] : []))].sort((a
   </dialog>
 </section>
 <script>
-  const rest = document.getElementById("remaining-camps");
+  const link = document.querySelector<HTMLAnchorElement>("#catalog-link a");
   async function activate() {
-    if (rest) {
-      // Keep the full static list available even when scripting is disabled.
-      const block = document.createElement("template");
-      block.innerHTML = rest.textContent ?? "";
-      rest.replaceWith(block.content);
+    if (link) {
+      // A regular HTML catalog doubles as the no-JS and network-error fallback.
+      const grid = document.querySelector<HTMLElement>(".grid")!;
+      grid.setAttribute("aria-busy", "true");
+      try {
+        const response = await fetch(link.href, {mode:"same-origin", redirect:"error"});
+        if (!response.ok) return;
+        const doc = new DOMParser().parseFromString(await response.text(), "text/html");
+        const data = doc.querySelector<HTMLScriptElement>('script#camp-data[type="application/json"]');
+        const cards = doc.getElementById("catalog-cards");
+        if (!data || !cards || !cards.childElementCount ||
+            JSON.parse(data.textContent ?? "[]").length !== cards.childElementCount) return;
+        document.getElementById("finder")!.prepend(data);
+        grid.replaceChildren(...Array.from(cards.children));
+        await import("../lib/finder");
+        link.parentElement!.hidden = true;
+      } catch (error) {
+        console.warn("Camp catalog unavailable", error);
+      } finally {
+        grid.removeAttribute("aria-busy");
+      }
+    } else {
+      await import("../lib/finder");
     }
-    await import("../lib/finder");
   }
   const heading = document.getElementById("camps");
-  if (rest && heading && !location.search && !location.hash && "IntersectionObserver" in window) {
+  if (link && heading && !new URLSearchParams(location.search).has("holiday") && location.hash !== "#camps" && "IntersectionObserver" in window) {
     const observer = new IntersectionObserver(entries => {
       if (entries.some(entry => entry.isIntersecting)) {
         observer.disconnect();

@@ -38,8 +38,8 @@ const description = theme ? (lang==="en" ? `${heading} · ${dateCount} sessions 
   : `${topicName(theme,lang)} · ${dateCount} Termine, unter anderem in ${places}. Vergleiche Alter, Betreuungszeiten und Kosten der Camps ohne Übernachtung.`) : name ? L.cantonDesc(name) : L.description;
 const jsonLd = camps.length ? {
   "@context": "https://schema.org", "@type": "ItemList",
-  name: title, numberOfItems: camps.length,
-  itemListElement: camps.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.title, url: new URL(pathFor(c,lang), Astro.site).href })),
+  name: title, numberOfItems: initial,
+  itemListElement: camps.slice(0, initial).map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.title, url: new URL(pathFor(c,lang), Astro.site).href })),
 } : undefined;
 ---
 <Layout lang={lang} title={title} description={description} alternates={alternates} noindex={dateCount < MIN_PER_PAGE} jsonLd={jsonLd}>
@@ -81,9 +81,12 @@ const jsonLd = camps.length ? {
   {dateCount > camps.length && <p class="total">{lang==="en" ? `${dateCount} sessions across ${camps.length} camps. Open a card for all dates.` : lang==="it" ? `${dateCount} turni in ${camps.length} campi. Apri la scheda per vedere tutte le date.` : lang === "fr"
     ? `${dateCount} sessions dans ${camps.length} offres. Ouvrez une fiche pour voir toutes les dates.`
     : `${dateCount} Termine in ${camps.length} Angeboten. Öffne eine Karte, um alle Termine zu sehen.`}</p>}
-  {camps.length > 0 && <Finder camps={camps} lang={lang} />}
+  {camps.length > 0 && <Finder deferred={initial < camps.length} camps={camps} lang={lang} />}
   {camps.length ? <div class="grid">{camps.slice(0,initial).map(c => <CampCard camp={c} lang={lang} />)}
-    {initial < camps.length && <noscript id="remaining-camps">{camps.slice(initial).map(c => <CampCard camp={c} lang={lang} />)}</noscript>}</div> : <p>{L.none}</p>}
+  </div> : <p>{L.none}</p>}
+  {initial < camps.length && <p id="catalog-link">
+    <a class="btn" href={"/catalog/"+lang}>{tr(lang,"Alle Camps anzeigen","Voir tous les camps","Show all camps","Mostra tutti i campi")} ({camps.length})</a>
+  </p>}
 </Layout>
 <style>
   .partners {background:#103648;padding:18px;border-radius:20px;color:white;margin-top:22px}
@@ -106,7 +109,7 @@ const jsonLd = camps.length ? {
   .cantons { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
   .cantons a { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; text-decoration: none; color: var(--ink); font-weight: 600; font-size: .92rem; }
   .cantons a[aria-current] { background: var(--ink); color: #fff; border-color: var(--ink); }
-  @media (scripting: none) { #remaining-camps { display: contents; } }
+
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px,100%), 1fr)); gap: 16px; }
   .submit { display:inline-block; margin:10px 16px; }
   .guides { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr)); gap:12px; margin-top:22px; }

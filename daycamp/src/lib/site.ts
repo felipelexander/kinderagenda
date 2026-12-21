@@ -22,8 +22,8 @@ export const OPERATOR = {
 };
 
 export const PATHS = {
-  de: { home: "/", about: "/ueber-uns", legal: "/impressum" },
-  fr: { home: "/fr", about: "/fr/a-propos", legal: "/fr/mentions-legales" },
+  de: { home: "/", blog:"/blog", advisor:"/campberater", saved:"/merkliste", about: "/ueber-uns", legal: "/impressum" },
+  fr: { home: "/fr", blog:"/fr/blog", advisor:"/fr/conseiller", saved:"/fr/favoris", about: "/fr/a-propos", legal: "/fr/mentions-legales" },
 } as const;
 
 export const T = {

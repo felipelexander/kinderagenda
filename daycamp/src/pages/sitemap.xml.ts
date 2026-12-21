@@ -15,6 +15,7 @@ export const GET: APIRoute = async ({ site }) => {
   const groups: Record<string, string>[] = [
     Object.fromEntries(DC_LANGS.map((l) => [l, PATHS[l].home])),
     Object.fromEntries(DC_LANGS.map((l) => [l, PATHS[l].about])),
+    ...(["blog","advisor"] as const).map(key=>({de:PATHS.de[key],fr:PATHS.fr[key]})),
   ];
   const places = new Map<string,Record<string,string>>();
   for (const lang of DC_LANGS) for (const page of localPages(all,lang)) {

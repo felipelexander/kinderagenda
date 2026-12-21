@@ -185,6 +185,7 @@ function update() {
     if (focus instanceof HTMLElement && grid.contains(focus) && !focus.closest("[hidden]")) focus.focus({preventScroll:true});
   }
   root.querySelector("[role=status]")!.textContent = invalidTime ? t("Betreuungszeiten prüfen","Vérifiez les horaires") : invalid ? t("Datumsbereich prüfen","Vérifiez les dates")
+    : !matches.length && form.classList.contains("saved") ? t("Noch keine Camps gemerkt. Tippe auf das Herz einer Karte.","Aucun favori. Touchez le cœur sur une fiche.")
     : matches.length ? matches.length+(matches.length===1 ? " Camp" : " Camps") : t("Keine Treffer – Filter ändern","Aucun résultat – ajustez les filtres");
   renderMap(visible.filter((_,i)=>!cards[i].hidden)).catch(()=>{ coverage.textContent=t("Karte konnte nicht geladen werden","Carte indisponible"); });
 }
@@ -194,7 +195,10 @@ toggle.onclick = () => {
   update();
 };
 form.oninput = update;
-form.onsubmit = e => e.preventDefault();
+form.onsubmit = e => {
+  e.preventDefault();
+  if (form.classList.contains("advisor")) document.getElementById("results")?.focus();
+};
 form.onreset = () => setTimeout(() => {
   checks.forEach(box => box.checked = false);
   selection();

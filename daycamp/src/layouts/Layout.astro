@@ -27,6 +27,7 @@ const P = PATHS[lang];
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     {Astro.url.pathname === P.home && <link rel="preload" as="image" href="/comic-mobile.webp" media="(max-width: 700px)" fetchpriority="high" />}
+    <link rel="icon" type="image/svg+xml" href="/daycamp-icon.svg" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />

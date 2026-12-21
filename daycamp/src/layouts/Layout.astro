@@ -1,4 +1,5 @@
 ---
+import Campy from "../components/Campy.astro";
 import { brands,brandPath,brandName,brandOf,tagline,disclosure } from "../lib/brands";
 import { tr } from "../lib/translate";
 import "@fontsource-variable/bricolage-grotesque/opsz.css";
@@ -128,5 +129,6 @@ const P = PATHS[lang];
           <a href={SITE.submitUrl}>{L.submit}</a></div>
       </div>
     </footer>
+    <Campy {lang}/>
   </body>
 </html>

@@ -1,4 +1,5 @@
 ---
+import { tr } from "../lib/translate";
 import "@fontsource-variable/bricolage-grotesque/opsz.css";
 import "@fontsource-variable/figtree";
 import { SITE, PATHS, T, type DcLang } from "../lib/site";
@@ -72,6 +73,11 @@ const P = PATHS[lang];
         .main-menu { display:grid; grid-template-columns:1fr 1fr; text-align:center; }
         .main-menu a { font-size:.9rem; }
       }
+      .extras { background:#123648; color:white; display:flex; justify-content:center; flex-wrap:wrap; gap:0 clamp(12px,4vw,40px); }
+      .extras a { color:inherit; font-weight:700; padding:9px 0; text-decoration:none; font-size:clamp(.8rem,3.3vw,.96rem); }
+      .extras a:hover { text-decoration:underline; }
+      @media(max-width:960px){header.top .wrap {height:auto; min-height:60px; flex-wrap:wrap; gap:6px; padding-block:8px;} .main-menu { order:3; width:100%;justify-content:space-around; }}
+      @media(max-width:420px){.main-menu {display:grid;grid-template-columns:1fr 1fr;text-align:center;} .brand {font-size:1.08rem;} nav.lang a {margin-left:6px;} }
     </style>
   </head>
   <body>
@@ -79,16 +85,21 @@ const P = PATHS[lang];
     <header class="top">
       <div class="wrap">
         <a class="brand" href={P.home}>daycamp<span>.ch</span></a>
-        <nav class="main-menu" aria-label={lang==="fr"?"Navigation principale":"Hauptmenü"}>
-          <a href={P.home+"#camps"}>{lang==="fr"?"Trouver un camp":"Camps finden"}</a>
-          <a href={P.advisor} aria-current={Astro.url.pathname===P.advisor?"page":undefined}>{lang==="fr"?"Conseiller":"Campberater"}</a>
+        <nav class="main-menu" aria-label={tr(lang,"Hauptmenü", "Navigation principale", "Main menu", "Menu principale")}>
+          <a href={P.home+"#camps"}>{tr(lang,"Camps finden", "Trouver un camp", "Find camps", "Cerca campi")}</a>
+          <a href={P.advisor} aria-current={Astro.url.pathname===P.advisor?"page":undefined}>{tr(lang,"Campberater", "Conseiller", "Camp advisor", "Scegli il campo")}</a>
           <a href={P.blog} aria-current={Astro.url.pathname===P.blog?"page":undefined}>Blog</a>
-          <a href={P.saved} aria-current={Astro.url.pathname===P.saved?"page":undefined}>♡ {lang==="fr"?"Favoris":"Merkliste"}</a>
+          <a href={P.saved} aria-current={Astro.url.pathname===P.saved?"page":undefined}>♡ {tr(lang,"Merkliste", "Favoris", "Favourites", "Preferiti")}</a>
         </nav>
         <nav class="lang">
           {langs.length > 1 && langs.map(([l, p]) => <a href={p} hreflang={l} aria-current={l === lang ? "true" : undefined}>{l.toUpperCase()}</a>)}
         </nav>
       </div>
+      <nav class="extras">
+        <a href={P.calendar}>{tr(lang,"Ferienkalender","Vacances scolaires","School holidays","Vacanze scolastiche")}</a>
+        <a href={P.soon}>Last Minute</a>
+        <a href={P.quiz}>{tr(lang,"Camp-Quiz","Quiz des camps","Camp quiz","Quiz dei campi")}</a>
+      </nav>
     </header>
     <main class="wrap"><slot /></main>
     <footer>

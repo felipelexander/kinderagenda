@@ -15,7 +15,7 @@ export const GET: APIRoute = async ({ site }) => {
   const groups: Record<string, string>[] = [
     Object.fromEntries(DC_LANGS.map((l) => [l, PATHS[l].home])),
     Object.fromEntries(DC_LANGS.map((l) => [l, PATHS[l].about])),
-    ...(["blog","advisor"] as const).map(key=>({de:PATHS.de[key],fr:PATHS.fr[key]})),
+    ...(["blog","advisor","calendar","quiz"] as const).map(key=>({de:PATHS.de[key],fr:PATHS.fr[key],en:PATHS.en[key],it:PATHS.it[key]})),
   ];
   const places = new Map<string,Record<string,string>>();
   for (const lang of DC_LANGS) for (const page of localPages(all,lang)) {
@@ -29,7 +29,7 @@ export const GET: APIRoute = async ({ site }) => {
     const variants=sets.filter(([,list])=>list.includes(t));
     if (variants.length) groups.push(Object.fromEntries(variants.map(([l])=>[l,topicPath(t,l)])));
   }
-  for (const g of guides) groups.push({de: guidePath(g,"de"), fr: guidePath(g,"fr")});
+  for (const g of guides) groups.push({de: guidePath(g,"de"), fr: guidePath(g,"fr"),en:guidePath(g,"en"),it:guidePath(g,"it")});
   for (const camp of all) {
     const langs = DC_LANGS.filter(l => hasLang(camp, l));
     groups.push(Object.fromEntries(langs.map(l => [l, pathFor(camp, l)])));

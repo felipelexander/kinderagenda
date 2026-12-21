@@ -1,3 +1,4 @@
+import { tr } from "./translate";
 import type { Entry } from "./discover";
 import { saved } from "./favorites";
 import "leaflet/dist/leaflet.css";
@@ -5,9 +6,16 @@ import "leaflet/dist/leaflet.css";
 const root = document.querySelector<HTMLElement>("#finder")!;
 const entries: Entry[] = JSON.parse(root.dataset.entries!);
 const visible = entries.slice();
-const fr = document.documentElement.lang.startsWith("fr");
-const t = (de:string, french:string) => fr ? french : de;
+const lang = document.documentElement.lang.split("-")[0] as import("./site").DcLang;
 const form = root.querySelector("form")!;
+const query = new URLSearchParams(location.search);
+if (query.has("holiday") && !root.dataset.mode) {
+  for (const key of ["canton","from","until","q"]) {
+    const field = form.elements.namedItem(key);
+    if (field instanceof HTMLInputElement || field instanceof HTMLSelectElement) field.value=query.get(key) || "";
+  }
+  form.querySelector<HTMLInputElement>("[name=inside]")!.checked=true;
+}
 const cards = Array.from(document.querySelectorAll<HTMLElement>("[data-camp]"));
 const toggle = root.querySelector<HTMLButtonElement>("#toggle-map")!;
 const panel = root.querySelector<HTMLElement>("#map-panel")!;
@@ -69,7 +77,7 @@ async function renderMap(matches: Entry[]) {
   const current = ++generation;
   if (panel.hidden) return;
   const located = matches.filter(c => Number.isFinite(c.lat) && Number.isFinite(c.lon));
-  coverage.textContent = t(`${located.length} von ${matches.length} mit Standort`,`${located.length} sur ${matches.length} avec coordonnées`);
+  coverage.textContent = tr(lang,`${located.length} von ${matches.length} mit Standort`,`${located.length} sur ${matches.length} avec coordonnées`,`${located.length} of ${matches.length} mapped`,`${located.length} di ${matches.length} sulla mappa`);
   mapBox.hidden = !located.length;
   if (!located.length) return;
   const L = await import("leaflet");
@@ -121,9 +129,12 @@ function update() {
   const invalid = invalidTime || !!(from && until && from > until);
   const age = Number(get("age"));
   const dates:string[] = [];
+  const today=new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Zurich"}).format(new Date());
+  const cutoff=new Date(Date.parse(today)+30*86400000).toISOString().slice(0,10);
   const matches = entries.filter((c,i) => {
     // All filters must hold for the same session, including same-day variants.
     const eligible = c.periods.filter(({start,end,variant}) => {
+      if (root.dataset.mode==="soon" && (start<today || start>=cutoff)) return false;
       const v=variant ?? c;
       const year = Number(start.slice(0,4))-age;
       const ageFits = !get("age") || (v.years ? year>=v.years[0] && year<=v.years[1]
@@ -152,8 +163,8 @@ function update() {
       card.querySelector<HTMLAnchorElement>(".btn")!.href = match.href;
       card.querySelector<HTMLAnchorElement>("[data-source]")!.href=v.source;
       card.querySelector(".intro")!.textContent=v.intro || "";
-      const facts=[v.rows[2][1],v.rows[3][1],v.rows[4][1],v.half && t("Halbtags","Demi-journée"),
-        v.lunch==null ? null : v.lunch ? t("Mit Mittagessen","Repas inclus") : t("Ohne Mittagessen","Repas non inclus")];
+      const facts=[v.rows[2][1],v.rows[3][1],v.rows[4][1],v.half && tr(lang,"Halbtags", "Demi-journée", "Half day", "Mezza giornata"),
+        v.lunch==null ? null : v.lunch ? tr(lang,"Mit Mittagessen", "Repas inclus", "Lunch included", "Pranzo incluso") : tr(lang,"Ohne Mittagessen", "Repas non inclus", "Lunch not included", "Pranzo non incluso")];
       card.querySelector(".facts")!.replaceChildren(...facts.flatMap(value=>{
         if (!value) return [];
         const li=document.createElement("li");
@@ -174,7 +185,7 @@ function update() {
       if (delta) return delta;
     }
     if (get("sort")==="place") {
-      const delta=(a.rows[0][1] || "").localeCompare(b.rows[0][1] || "",fr?"fr":"de");
+      const delta=(a.rows[0][1] || "").localeCompare(b.rows[0][1] || "",tr(lang,"de", "fr", "en", "it"));
       if (delta) return delta;
     }
     return dates[i].localeCompare(dates[j]);
@@ -184,10 +195,11 @@ function update() {
     grid.append(...order.map(id=>cards[id]));
     if (focus instanceof HTMLElement && grid.contains(focus) && !focus.closest("[hidden]")) focus.focus({preventScroll:true});
   }
-  root.querySelector("[role=status]")!.textContent = invalidTime ? t("Betreuungszeiten prüfen","Vérifiez les horaires") : invalid ? t("Datumsbereich prüfen","Vérifiez les dates")
-    : !matches.length && form.classList.contains("saved") ? t("Noch keine Camps gemerkt. Tippe auf das Herz einer Karte.","Aucun favori. Touchez le cœur sur une fiche.")
-    : matches.length ? matches.length+(matches.length===1 ? " Camp" : " Camps") : t("Keine Treffer – Filter ändern","Aucun résultat – ajustez les filtres");
-  renderMap(visible.filter((_,i)=>!cards[i].hidden)).catch(()=>{ coverage.textContent=t("Karte konnte nicht geladen werden","Carte indisponible"); });
+  root.querySelector("[role=status]")!.textContent = invalidTime ? tr(lang,"Betreuungszeiten prüfen", "Vérifiez les horaires", "Check care hours", "Verifica gli orari") : invalid ? tr(lang,"Datumsbereich prüfen", "Vérifiez les dates", "Check dates", "Verifica le date")
+    : !matches.length && form.classList.contains("saved") ? tr(lang,"Noch keine Camps gemerkt. Tippe auf das Herz einer Karte.", "Aucun favori. Touchez le cœur sur une fiche.", "No saved camps yet. Tap the heart on a card.", "Nessun preferito. Tocca il cuore su una scheda.")
+    : !matches.length && root.dataset.mode==="soon" ? tr(lang,"Keine passenden Starts in den nächsten 30 Tagen.","Aucun départ correspondant dans les 30 jours.","No matching starts within 30 days.","Nessun inizio corrispondente nei prossimi 30 giorni.")
+    : matches.length ? matches.length+(lang==="it" ? (matches.length===1?" campo":" campi") : matches.length===1 ? " Camp" : " Camps") : tr(lang,"Keine Treffer – Filter ändern", "Aucun résultat – ajustez les filtres", "No matches. Try changing the filters.", "Nessun risultato. Prova a cambiare i filtri.");
+  renderMap(visible.filter((_,i)=>!cards[i].hidden)).catch(()=>{ coverage.textContent=tr(lang,"Karte konnte nicht geladen werden", "Carte indisponible", "Map unavailable", "Mappa non disponibile"); });
 }
 toggle.onclick = () => {
   panel.hidden = !panel.hidden;

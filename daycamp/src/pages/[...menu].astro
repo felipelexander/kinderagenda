@@ -1,41 +1,46 @@
 ---
+import { tr } from "../lib/translate";
+import Explore from "../components/Explore.astro";
 import Layout from "../layouts/Layout.astro";
 import Finder from "../components/Finder.astro";
 import CampCard from "../components/CampCard.astro";
 import { DC_LANGS, PATHS, type DcLang } from "../lib/site";
 import { guides, guidePath } from "../lib/guides";
 import { inLang, loadDayCamps } from "../lib/data";
-type Mode="blog"|"advisor"|"saved";
+type Mode="blog"|"advisor"|"saved"|"calendar"|"quiz"|"soon";
 interface Props {lang:DcLang; mode:Mode}
 export function getStaticPaths(){
-  return DC_LANGS.flatMap(lang=>(["blog","advisor","saved"] as const).map(mode=>({
+  return DC_LANGS.flatMap(lang=>(["blog","advisor","saved","calendar","quiz","soon"] as const).map(mode=>({
     params:{menu:PATHS[lang][mode].slice(1)},props:{mode,lang}
   })));
 }
 const {lang,mode}=Astro.props;
-const t=(de:string,fr:string)=>lang==="fr"?fr:de;
 const [title,description]={
-  blog:[t("Daycamp-Blog","Le blog des camps"),t("Vom ersten Vergleich bis zum gepackten Rucksack. Tipps für Familien in der Schweiz.","Du choix du camp au sac à dos, des conseils pour les familles en Suisse.")],
-  advisor:[t("Welches Daycamp passt zu uns?","Quel camp choisir ?"),t("Wählt aus, was euch wichtig ist. Ihr könnt Fragen offenlassen. Die Treffer unten passen sich sofort an und liegen ganz im gewählten Zeitraum.","Indiquez vos préférences ou laissez des champs libres. Les résultats s’actualisent aussitôt et les dates sont entièrement comprises dans la période choisie.")],
-  saved:[t("Meine Merkliste","Mes favoris"),t("Hier findest du die Camps, die du in diesem Browser mit dem Herz markiert hast. Wähle zwei bis vier zum Vergleichen aus.","Retrouvez les camps marqués d’un cœur dans ce navigateur. Sélectionnez deux à quatre offres pour les comparer.")]
+  calendar:[tr(lang,"Schulferien Schweiz 2027","Vacances scolaires en Suisse 2027","Swiss school holidays 2027","Vacanze scolastiche in Svizzera 2027"),tr(lang,"Ausgewählte Ferien nach Kanton und Ort mit passenden Daycamps. Die Daten können je nach Schule und Gemeinde abweichen.","Sélection de vacances par canton et localité avec camps de jour. Les dates peuvent varier selon la commune et l’école.","Selected holidays by canton and town with matching day camps. Dates may vary by municipality and school.","Vacanze selezionate per cantone e località con campi diurni. Le date possono variare per scuola e comune.")],
+  quiz:[tr(lang,"Welcher Camp-Typ bist du?","Quel camp est fait pour toi ?","What’s your camp style?","Quale campo fa per te?"),tr(lang,"Wähle bei jeder Frage ein Bild und entdecke deine Campidee.","Choisis une image par question pour découvrir ton camp.","Pick one picture per question to find your camp idea.","Scegli un’immagine per ogni domanda e scopri il tuo campo.")],
+  soon:["Last Minute",tr(lang,"Diese Camps starten in den nächsten 30 Tagen. Freie Plätze bitte direkt beim Anbieter prüfen.","Ces camps commencent dans les 30 prochains jours. Vérifiez les places auprès de l’organisateur.","These camps start within 30 days. Check availability with the provider.","Questi campi iniziano nei prossimi 30 giorni. Verifica i posti con l’organizzatore.")],
+  blog:[tr(lang,"Daycamp-Blog", "Le blog des camps", "Day camp blog", "Blog dei campi diurni"),tr(lang,"Vom ersten Vergleich bis zum gepackten Rucksack. Tipps für Familien in der Schweiz.", "Du choix du camp au sac à dos, des conseils pour les familles en Suisse.", "From choosing a camp to packing a bag. Tips for families in Switzerland.", "Dalla scelta del campo allo zaino pronto. Consigli per le famiglie in Svizzera.")],
+  advisor:[tr(lang,"Welches Daycamp passt zu uns?", "Quel camp choisir ?", "Which camp suits us?", "Quale campo fa per noi?"),tr(lang,"Wählt aus, was euch wichtig ist. Ihr könnt Fragen offenlassen. Die Treffer unten passen sich sofort an und liegen ganz im gewählten Zeitraum.", "Indiquez vos préférences ou laissez des champs libres. Les résultats s’actualisent aussitôt et les dates sont entièrement comprises dans la période choisie.", "Choose what matters to you. Leave any question blank. Results update instantly and fit entirely within your dates.", "Scegliete ciò che conta per voi. Potete saltare le domande. I risultati si aggiornano subito e rientrano nel periodo scelto.")],
+  saved:[tr(lang,"Meine Merkliste", "Mes favoris", "My favourites", "I miei preferiti"),tr(lang,"Hier findest du die Camps, die du in diesem Browser mit dem Herz markiert hast. Wähle zwei bis vier zum Vergleichen aus.", "Retrouvez les camps marqués d’un cœur dans ce navigateur. Sélectionnez deux à quatre offres pour les comparer.", "Camps you marked with a heart on this browser. Select two to four to compare.", "Qui trovi i campi salvati con il cuore in questo browser. Selezionane da due a quattro per confrontarli.")]
 }[mode];
 const camps=mode==="blog"?[]:inLang(await loadDayCamps(),lang);
 ---
-<Layout lang={lang} title={title+" | daycamp.ch"} description={description} alternates={{de:PATHS.de[mode],fr:PATHS.fr[mode]}} noindex={mode==="saved"}>
+<Layout lang={lang} title={title+" | daycamp.ch"} description={description} alternates={{de:PATHS.de[mode],fr:PATHS.fr[mode],en:PATHS.en[mode],it:PATHS.it[mode]}} noindex={mode==="saved" || mode==="soon"}>
   <header><h1>{title}</h1><p>{description}</p></header>
-  {mode==="blog" ? <>
+  {mode==="calendar" || mode==="quiz" ? <Explore {lang} {mode} {camps}/> : mode==="blog" ? <>
     <div class="posts">{guides.map((guide,i)=>
       <a href={guidePath(guide,lang)}>
         <div class={"art pic"+i}></div>
-        <section><h2>{guide[lang].title}</h2><p>{guide[lang].intro}</p><strong>{t("Weiterlesen","Lire la suite")} →</strong></section>
+        <section><h2>{guide[lang].title}</h2><p>{guide[lang].intro}</p><strong>{tr(lang,"Weiterlesen", "Lire la suite", "Read more", "Leggi")} →</strong></section>
       </a>
     )}</div>
-    <a class="btn" href={PATHS[lang].advisor}>{t("Zum Campberater","Choisir un camp")} →</a>
+    <a class="btn" href={PATHS[lang].advisor}>{tr(lang,"Zum Campberater", "Choisir un camp", "Find your match", "Scegli il campo")} →</a>
   </> : camps.length ? <>
     <Finder camps={camps} lang={lang} mode={mode}/>
-    <noscript>{t("Bitte aktiviere JavaScript für diese Funktion.","Activez JavaScript pour cette fonction.")}</noscript>
+    {mode==="soon" && <a href={PATHS[lang].home+"#camps"}>{tr(lang,"Alle Termine","Toutes les dates","All dates","Tutte le date")} →</a>}
+    <noscript>{tr(lang,"Bitte aktiviere JavaScript für diese Funktion.", "Activez JavaScript pour cette fonction.", "Enable JavaScript to use this feature.", "Attiva JavaScript per questa funzione.")}</noscript>
     <div class="grid">{camps.map(camp=><CampCard camp={camp} lang={lang}/>)}</div>
-  </> : <p>{t("Zurzeit keine Termine","Aucune date pour le moment")}</p>}
+  </> : <p>{tr(lang,"Zurzeit keine Termine", "Aucune date pour le moment", "No upcoming camps", "Nessun campo in programma")}</p>}
 </Layout>
 <style>
   header { margin:26px 0; background:#ffda54; border-radius:20px; padding:clamp(16px,3vw,32px); border:2px solid var(--ink); box-shadow:4px 4px var(--ink); }

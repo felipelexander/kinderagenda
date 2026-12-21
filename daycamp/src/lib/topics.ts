@@ -19,8 +19,11 @@ export const themes = [
   ["sport","sport","Sport","Sport",/sport|ball|tennis|schwimm|natation|kletter|climbing|gymnastics|escalade|bike|velo|ski|hockey|surf/i],
 ] as const;
 export type Theme = typeof themes[number];
-export const topicName = (t:Theme, lang:DcLang) => t[lang==="fr"?3:2];
-export const topicPath = (t:Theme, lang:DcLang) => lang==="fr" ? "/fr/theme/"+t[1] : "/thema/"+t[0];
+const labels:Record<Theme[0],[string,string]>={
+  computercamps:["Computer camps","Campi di informatica"],bike:["Cycling","Ciclismo"],padel:["Padel","Padel"],racketsport:["Racket sports","Sport di racchetta"],"gaming-sport":["Gaming and sport","Videogiochi e sport"],fussball:["Football","Calcio"],reiten:["Horse riding","Equitazione"],tanz:["Dance","Danza"],technik:["Technology","Tecnologia"],sprachen:["Languages","Lingue"],schwimmen:["Swimming","Nuoto"],kreativ:["Creative arts","Creatività"],natur:["Nature","Natura"],sport:["Sport","Sport"]
+};
+export const topicName = (t:Theme, lang:DcLang) => lang==="en"?labels[t[0]][0]:lang==="it"?labels[t[0]][1]:t[lang==="fr"?3:2];
+export const topicPath = (t:Theme, lang:DcLang) => lang==="en"||lang==="it" ? "/"+lang+(lang==="en"?"/theme/":"/tema/")+topicName(t,lang).toLowerCase().replaceAll(" ","-").replace("à","a") : lang==="fr" ? "/fr/theme/"+t[1] : "/thema/"+t[0];
 export const themeOf = (c:DayCamp) => themes.find(t=>t[4].test(c.title)) ??
   themes.find(t=>t[4].test(c.categories.join(" ")));
 export function available(all: DayCamp[], lang: DcLang, min: number) {

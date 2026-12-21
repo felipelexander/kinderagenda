@@ -1,4 +1,5 @@
 ---
+import { tr } from "../lib/translate";
 import Layout from "../layouts/Layout.astro";
 import Panorama from "./Panorama.astro";
 import { PATHS, type DcLang } from "../lib/site";
@@ -7,19 +8,18 @@ interface Props { lang: DcLang; index: number }
 const {lang,index} = Astro.props;
 const guide = guides[index];
 const article = guide[lang];
-const fr = lang === "fr";
-const alternates = { de:guidePath(guide,"de"), fr:guidePath(guide,"fr") };
+const alternates = { de:guidePath(guide,"de"), fr:guidePath(guide,"fr"),en:guidePath(guide,"en"),it:guidePath(guide,"it") };
 ---
 <Layout lang={lang} title={article.title+" | daycamp.ch"} description={article.intro} alternates={alternates}>
   <article>
-    <a href={PATHS[lang].home}>← {fr ? "Tous les camps" : "Alle Camps"}</a>
+    <a href={PATHS[lang].home}>← {tr(lang,"Alle Camps", "Tous les camps", "All camps", "Tutti i campi")}</a>
     <div><Panorama seed={article.slug} /></div>
-    <strong>{fr ? "Conseils aux parents" : "Ratgeber für Eltern"}</strong>
+    <strong>{tr(lang,"Ratgeber für Eltern", "Conseils aux parents", "For parents", "Per i genitori")}</strong>
     <h1>{article.title}</h1>
     <p class="intro">{article.intro}</p>
     {article.sections.map(([heading,body]) => <section><h2>{heading}</h2><p>{body}</p></section>)}
     <aside>{article.tip}</aside>
-    <a class="btn" href={PATHS[lang].home+"#camps"}>{fr ? "Trouver un camp" : "Daycamp finden"} →</a>
+    <a class="btn" href={PATHS[lang].home+"#camps"}>{tr(lang,"Daycamp finden", "Trouver un camp", "Find a day camp", "Trova un campo diurno")} →</a>
     <nav>{guides.filter(g=>g!==guide).map(g=><a href={guidePath(g,lang)}>{g[lang].title} →</a>)}</nav>
   </article>
 </Layout>

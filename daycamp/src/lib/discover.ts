@@ -1,16 +1,17 @@
+import { tr } from "./translate";
 import type { DayCamp } from "./data";
 import type { DcLang } from "./site";
 import { formatAge, formatPrice, summary } from "../../../src/lib/i18n";
 
 export const pathFor = (c: DayCamp, lang: DcLang) =>
-  (lang === "fr" ? "/fr" : "") + "/camp/" + encodeURIComponent(c.slug);
+  (tr(lang,"", "/fr", "/en", "/it")) + "/camp/" + encodeURIComponent(c.slug);
 
 import { themeOf, topicName } from "./topics";
 import { cantonName } from "../../../src/lib/i18n";
 
 export function topic(c:DayCamp,lang:DcLang) {
   const theme=themeOf(c);
-  return theme ? topicName(theme,lang) : lang==="fr" ? "Autres" : "Weitere";
+  return theme ? topicName(theme,lang) : tr(lang,"Weitere", "Autres", "Other", "Altro");
 }
 
 // Swiss providers often specify eligibility by birth year instead of exact age.
@@ -20,7 +21,7 @@ export function cohorts(c:DayCamp) {
 }
 export function ageLabel(c:DayCamp,lang:DcLang) {
   const years=cohorts(c);
-  return years ? (lang==="fr" ? "Nés en " : "Jg. ")+years.join("–") : formatAge(lang,c.age_min,c.age_max);
+  return years ? (tr(lang,"Jg. ", "Nés en ", "Born ", "Nati nel "))+years.join("–") : formatAge(lang,c.age_min,c.age_max);
 }
 export function dateLabel(lang:DcLang,start:string,end:string|null) {
   const fmt = new Intl.DateTimeFormat(lang+"-CH",{timeZone:"Europe/Zurich",year:"numeric",month:"short",day:"numeric"});
@@ -45,24 +46,23 @@ const synonyms: [RegExp,string][] = [
   [/sciences/i,"Naturwissenschaften"],
 ];
 function option(c: DayCamp, lang: DcLang) {
-  const fr = lang === "fr";
   const dates = c.dates?.length ? c.dates : [c];
   return {
     id: c.slug, title: c.title, url: pathFor(c, lang), topic: topic(c, lang),
     lat: c.lat, lon: c.lon, min: c.age_min, max: c.age_max, price: c.price_chf,
     lunch: c.lunch_included, half: c.half_day,
     canton:c.canton, years:cohorts(c), startTime:c.day_start, endTime:c.day_end,
-    search: [c.title, topic(c,"de"),topic(c,"fr"),c.canton && cantonName("de",c.canton),c.canton && cantonName("fr",c.canton), c.organizer_name==="Futurekids" && "Future Kids Computer Camp Computercamp Informatik Informatique Feriencamp Stage",
+    search: [c.title, topic(c,lang), c.canton && cantonName(lang,c.canton),topic(c,"de"),topic(c,"fr"),c.canton && cantonName("de",c.canton),c.canton && cantonName("fr",c.canton), c.organizer_name==="Futurekids" && "Future Kids Computer Camp Computercamp Informatik Informatique Feriencamp Stage",
       c.locality==="Lancy" && "Genève Genf Geneva", c.zip, c.locality, c.canton, c.venue_name, c.organizer_name, ...synonyms.filter(([pattern])=>pattern.test(c.title)).map(([,words])=>words)].join(" "),
     source:c.source_url, intro:summary(c,lang),
     rows: [
-      [fr ? "Lieu" : "Ort", [c.locality, c.canton].filter(Boolean).join(" · ")],
-      [fr ? "Dates" : "Termine", dates.map(d => dateLabel(lang,d.starts_at,d.ends_at)).join(" / ")],
-      [fr ? "Âge" : "Alter", ageLabel(c,lang)],
-      [fr ? "Prix" : "Preis", formatPrice(lang,c.price_chf,c.price_note)],
-      [fr ? "Horaires" : "Zeiten", c.day_start && c.day_end && c.day_start.slice(0,5)+"–"+c.day_end.slice(0,5)],
-      [fr ? "Repas inclus" : "Mittagessen inklusive", c.lunch_included == null ? null : c.lunch_included ? (fr ? "Oui" : "Ja") : (fr ? "Non" : "Nein")],
-      [fr ? "Organisation" : "Anbieter", c.organizer_name],
+      [tr(lang,"Ort", "Lieu", "Location", "Località"), [c.locality, c.canton].filter(Boolean).join(" · ")],
+      [tr(lang,"Termine", "Dates", "Dates", "Date"), dates.map(d => dateLabel(lang,d.starts_at,d.ends_at)).join(" / ")],
+      [tr(lang,"Alter", "Âge", "Age", "Età"), ageLabel(c,lang)],
+      [tr(lang,"Preis", "Prix", "Price", "Prezzo"), formatPrice(lang,c.price_chf,c.price_note)],
+      [tr(lang,"Zeiten", "Horaires", "Hours", "Orari"), c.day_start && c.day_end && c.day_start.slice(0,5)+"–"+c.day_end.slice(0,5)],
+      [tr(lang,"Mittagessen inklusive", "Repas inclus", "Lunch included", "Pranzo incluso"), c.lunch_included == null ? null : c.lunch_included ? (tr(lang,"Ja", "Oui", "Yes", "Sì")) : (tr(lang,"Nein", "Non", "No", "No"))],
+      [tr(lang,"Anbieter", "Organisation", "Provider", "Organizzatore"), c.organizer_name],
     ]
   };
 }

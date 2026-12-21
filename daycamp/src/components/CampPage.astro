@@ -34,9 +34,9 @@ const jsonLd = {
 <Layout lang={lang} title={title} description={[camp.title,dateLabel(lang,camp.starts_at,camp.ends_at),camp.locality,desc].filter(Boolean).join(" · ")} jsonLd={jsonLd} alternates={alternates}>
   <section>
     <nav>
-      <a href={PATHS[lang].home}>← {lang==="de" ? "Alle Camps" : "Tous les camps"}</a>
+      <a href={PATHS[lang].home}>← {lang==="it"?"Tutti i campi":lang==="en"?"All camps":lang==="de" ? "Alle Camps" : "Tous les camps"}</a>
       <a target="_blank" rel="noopener noreferrer" href={"https://wa.me/?text="+encodeURIComponent(camp.title+" "+url)}>
-        {lang==="de" ? "Per WhatsApp teilen" : "Partager sur WhatsApp"}</a>
+        {lang==="it"?"Condividi su WhatsApp":lang==="en"?"Share on WhatsApp":lang==="de" ? "Per WhatsApp teilen" : "Partager sur WhatsApp"}</a>
     </nav>
     <CampCard camp={camp} lang={lang} full />
   </section>

@@ -3,6 +3,7 @@ import type { DcLang } from "./site";
 import { hasLang } from "../../../src/lib/i18n";
 
 export const themes = [
+  ["computercamps","camps-informatique","Computercamps","Camps informatiques",/futurekids|computercamp|camp informatique|techlabs|minecraft|roblox|videospiel mit candli/i],
   ["bike","velo","Velo & Bike","Vélo et VTT",/\b(bike|velo|vélo|vtt)\b/i],
   ["padel","padel","Padel","Padel",/\bpadel\b/i],
   ["racketsport","raquettes","Racketsport","Sports de raquette",/racket|raquette|tennis|badminton|squash/i],

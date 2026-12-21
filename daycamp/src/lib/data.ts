@@ -84,6 +84,7 @@ async function fromSupabase(): Promise<DayCamp[]> {
 function program(c: DayCamp) {
   const title = c.title.trim();
   switch (c.organizer_name) {
+    case "Futurekids": return title.split(" · ")[0];
     case "Ecolint": return title.replace(/ - (Half Day|\d+ to \d+ years old)$/i, "");
     case "TechLabs": return title.replace(/ \| Age \d+-\d+ \| .*$/, "");
     case "filmkids": return title.replace(/ am (Morgen|Nachmittag)$/, "");

@@ -30,6 +30,9 @@ const swiss = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Zurich" });
 export const day = (s: string) => swiss.format(new Date(s));
 
 const synonyms: [RegExp,string][] = [
+  [/AI Studio/i,"KI künstliche Intelligenz IA intelligence artificielle"],
+  [/SPIKE/i,"Robotik Robotique LEGO Roboter"],
+  [/Minecraft|Roblox/i,"Coding Programmieren Programmierung jeux vidéo programmation codage"],
   [/bike camp/i,"Velo Fahrrad VTT vélo"],
   [/fashion design/i,"Mode Modedesign création"],
   [/visual arts/i,"Kunst arts visuels"],
@@ -49,7 +52,8 @@ function option(c: DayCamp, lang: DcLang) {
     lat: c.lat, lon: c.lon, min: c.age_min, max: c.age_max, price: c.price_chf,
     lunch: c.lunch_included, half: c.half_day,
     canton:c.canton, years:cohorts(c), startTime:c.day_start, endTime:c.day_end,
-    search: [c.title, topic(c,"de"),topic(c,"fr"),c.canton && cantonName("de",c.canton),c.canton && cantonName("fr",c.canton), c.zip, c.locality, c.canton, c.venue_name, c.organizer_name, synonyms.find(([pattern])=>pattern.test(c.title))?.[1]].join(" "),
+    search: [c.title, topic(c,"de"),topic(c,"fr"),c.canton && cantonName("de",c.canton),c.canton && cantonName("fr",c.canton), c.organizer_name==="Futurekids" && "Future Kids Computer Camp Computercamp Informatik Informatique Feriencamp Stage",
+      c.locality==="Lancy" && "Genève Genf Geneva", c.zip, c.locality, c.canton, c.venue_name, c.organizer_name, ...synonyms.filter(([pattern])=>pattern.test(c.title)).map(([,words])=>words)].join(" "),
     source:c.source_url, intro:summary(c,lang),
     rows: [
       [fr ? "Lieu" : "Ort", [c.locality, c.canton].filter(Boolean).join(" · ")],

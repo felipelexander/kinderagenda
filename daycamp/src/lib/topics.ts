@@ -3,12 +3,17 @@ import type { DcLang } from "./site";
 import { hasLang } from "../../../src/lib/i18n";
 
 export const themes = [
+  ["bike","velo","Velo & Bike","Vélo et VTT",/\b(bike|velo|vélo|vtt)\b/i],
+  ["padel","padel","Padel","Padel",/\bpadel\b/i],
+  ["racketsport","raquettes","Racketsport","Sports de raquette",/racket|raquette|tennis|badminton|squash/i],
+  ["gaming-sport","jeux-video-sport","Gaming & Sport","Jeux vidéo et sport",/gaming (?:&|and) sport/i],
   ["fussball","football","Fussball","Football",/football|fussball|foot kids|soccer/i],
   ["reiten","equitation","Reiten","Équitation",/pferde|reitcamp|pony|cheval|équitation/i],
   ["tanz","danse","Tanz","Danse",/dance|tanz|danse/i],
   ["technik","technologie","Technik","Technologie",/lego|candli|videospiel|retro arcade|robot|techni|cod(e|ing)|programm|informat|digital|science|minecraft/i],
   ["sprachen","langues","Sprachen","Langues",/tasis|sprach|language|langue|englisch|anglais|französisch|français|allemand|german camp/i],
-  ["kreativ","creation","Kreativität","Création",/multi-activity|creative play|film|hörspiel|cotillons|réveillon enchanté|kreativ|créati|kunst|mus[ií]|theat|théât|zirkus|cirque|malen|dessin/i],
+  ["schwimmen","natation","Schwimmen","Natation",/swimming|schwimm|natation/i],
+  ["kreativ","creation","Kreativität","Création",/multi-activity|visual arts|fashion design|creative play|film|hörspiel|cotillons|réveillon enchanté|kreativ|créati|kunst|mus[ií]|theat|théât|zirkus|cirque|malen|dessin/i],
   ["natur","nature","Natur","Nature",/natur|wald|forêt|outdoor|bauern|ferme|animal|tier|montagne|abenteuer/i],
   ["sport","sport","Sport","Sport",/sport|ball|tennis|schwimm|natation|kletter|climbing|gymnastics|escalade|bike|velo|ski|hockey|surf/i],
 ] as const;

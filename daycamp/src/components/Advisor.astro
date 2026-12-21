@@ -1,0 +1,102 @@
+---
+import {tr} from "../lib/translate";
+import {PATHS,type DcLang} from "../lib/site";
+import type {DayCamp} from "../lib/data";
+import {ageLabel,cohorts,dateLabel,day,pathFor,topic} from "../lib/discover";
+import {brandOf,disclosure} from "../lib/brands";
+import {cantonName} from "../../../src/lib/i18n";
+interface Props { lang:DcLang; camps:DayCamp[] }
+const {lang,camps}=Astro.props;
+const t=(...args:[string,string,string,string])=>tr(lang,...args);
+const sessions=camps.flatMap(c=>(c.dates?.length?c.dates:[c]).map(d=>({
+  group:c.slug,url:pathFor(c,lang),title:d.title,topic:topic(d,lang),
+  town:d.locality,zip:d.zip,canton:d.canton,start:day(d.starts_at),end:day(d.ends_at||d.starts_at),
+  dates:dateLabel(lang,d.starts_at,d.ends_at),ages:ageLabel(d,lang),years:cohorts(d),
+  min:d.age_min,max:d.age_max,price:d.price_chf,half:d.half_day,lunch:d.lunch_included,
+  own:brandOf(c)?disclosure(lang):null
+})));
+const topics=[...new Set(sessions.map(d=>d.topic))].sort((a,b)=>a.localeCompare(b,lang));
+const places=[...new Set(sessions.flatMap(d=>d.town?[d.town]:[]))].sort();
+const codes=[...new Set(sessions.flatMap(d=>d.canton?[d.canton]:[]))].sort();
+const labels=[
+ t("Wie alt wird dein Kind im Campjahr?","Quel âge aura votre enfant cette année-là ?","How old will your child turn in the camp year?","Quanti anni compirà nell’anno del campo?"),
+ t("Wo soll das Camp sein?","Où cherchez-vous un camp ?","Where should the camp be?","Dove cercate il campo?"),
+ t("Wann habt ihr Zeit?","Quand êtes-vous libres ?","When are you free?","Quando siete liberi?"),
+ t("Was macht deinem Kind Spass?","Qu’est-ce qui lui plaît ?","What does your child enjoy?","Cosa piace a tuo figlio?"),
+ t("Was passt ins Budget?","Quel est votre budget ?","What fits your budget?","Qual è il vostro budget?")
+];
+const half=t("Halbtags","Demi-journée","Half day","Mezza giornata");
+const lunch=t("Mit Mittagessen","Repas inclus","Lunch included","Pranzo incluso");
+---
+<section id="match" hidden>
+ <script is:inline id="sessions" type="application/json" set:html={JSON.stringify(sessions).replace(/</g,"\\u003c")} />
+ <form>
+  <div class="progress"><b id="step"></b><progress max="5" value="1" aria-label={t("Fortschritt","Progression","Progress","Progresso")}></progress></div>
+  {labels.map((label,i)=><fieldset hidden={i!==0}>
+   <legend tabindex="-1"><span class="badge" aria-hidden="true">{["🎂","📍","📅","🎨","💰"][i]}</span>{label}</legend>
+   {i===0 && <label>{t("Alter in Jahren","Âge en années","Age in years","Età in anni")}<input name="age" type="number" inputmode="numeric" min="0" max="18" placeholder="8"/></label>}
+   {i===1 && <>
+    <label>{t("Kanton","Canton","Canton","Cantone")}<select name="canton"><option value="">{t("Alle","Tous","All","Tutti")}</option>
+    {codes.map(code=><option value={code}>{code==="LI"?"Liechtenstein":cantonName(lang,code)}</option>)}</select></label>
+    <label>{t("Ort oder PLZ","Lieu ou NPA","Town or postcode","Località o CAP")}<input name="q" type="search" list="towns"/></label>
+    <datalist id="towns">{places.map(place=><option value={place}/>)}</datalist>
+   </>}
+   {i===2 && <>
+    <p>{t("Das ganze Camp muss in diesen Zeitraum passen.","Le camp entier doit tenir dans cette période.","The full session must fit within these dates.","L’intero turno deve rientrare in queste date.")}</p>
+    <label>{t("Von","Du","From","Dal")}<input name="from" type="date"/></label>
+    <label>{t("Bis","Au","Until","Al")}<input name="until" type="date"/></label>
+   </>}
+   {i===3 && <>
+    <p>{t("Mehrfachauswahl möglich. Leer lassen für alle Themen.","Plusieurs choix possibles. Aucune sélection pour tout voir.","Pick any number or leave blank for all activities.","Più scelte possibili. Lascia vuoto per tutti i temi.")}</p>
+    <div class="choices">{topics.map(v=><label><input type="checkbox" name="topic" value={v}/>{v}</label>)}</div>
+   </>}
+   {i===4 && <>
+    <label>{t("Maximaler Angebotspreis in CHF","Prix maximum en CHF","Maximum listed price in CHF","Prezzo massimo in CHF")}<input type="number" name="price" min="0" step="any" inputmode="decimal"/></label>
+    <div class="choices"><label><input type="checkbox" name="half"/>{half}</label><label><input type="checkbox" name="lunch"/>{lunch}</label></div>
+   </>}
+  </fieldset>)}
+  <p role="status"><b id="count"></b> {t("passende Camps","camps compatibles","matching camps","campi compatibili")}</p>
+  <div class="actions">
+   <button type="button" id="back">← {t("Zurück","Retour","Back","Indietro")}</button>
+   <button class="btn" type="submit"><span id="next">{t("Weiter","Suivant","Next","Avanti")}</span><span id="finish" hidden>{t("Empfehlungen","Suggestions","Recommendations","Consigli")}</span> →</button>
+  </div>
+ </form>
+ <div id="picks" hidden>
+  <h2 tabindex="-1">{t("Eure Campauswahl","Votre sélection","Your camp picks","La vostra selezione")}</h2>
+  <p id="empty" hidden>{t("Kein Termin erfüllt alle Wünsche. Probiert einen grösseren Zeitraum oder lasst ein Feld frei.","Aucune session ne convient. Élargissez les dates ou retirez un critère.","No session meets every requirement. Widen your dates or clear a field.","Nessun turno corrisponde. Ampliate il periodo o togliete un criterio.")}</p>
+  <p id="order">{t("Pro Camp ein passender Termin. Mit Preislimit zuerst die günstigsten Angebote, sonst die nächsten Termine. Verfügbarkeit beim Anbieter prüfen.","Une session par camp. Avec un budget, les moins chers en premier, sinon par date. Vérifiez les places auprès de l’organisateur.","One session per camp. Lowest prices first with a budget, otherwise earliest first. Check availability with the organiser.","Un turno per campo. Con un budget prima i prezzi più bassi, altrimenti le date più vicine. Verificate i posti con l’organizzatore.")}</p>
+  <div id="cards"></div>
+  <button id="more" type="button">{t("Weitere Treffer","Autres résultats","More matches","Altri risultati")}</button>
+  <button id="edit" type="button">{t("Antworten ändern","Modifier mes réponses","Edit answers","Modifica risposte")}</button>
+ </div>
+ <button id="restart" type="button">{t("Neu starten","Recommencer","Start over","Ricomincia")}</button>
+ <template id="choice"><article>
+  <small></small><h3><a></a></h3><p class="when"></p>
+  <strong>{t("Darum passt es","Pourquoi ce choix","Why it fits","Perché è adatto")}</strong><p class="why"></p>
+  <a class="btn">{t("Camp ansehen","Voir le camp","View camp","Vedi il campo")} →</a>
+ </article></template>
+ <span hidden id="extras" data-half={half} data-lunch={lunch}></span>
+</section>
+<p><a href={PATHS[lang].home+"#camps"}>{t("Alle Camps und Filter","Tous les camps et filtres","All camps and filters","Tutti i campi e filtri")} →</a></p>
+<script>import "../lib/advisor";</script>
+<style>
+ .badge {display:inline-block;background:#ffda54;padding:6px;border:2px solid var(--ink);border-radius:50%;margin:0 10px 6px 0;transform:rotate(-8deg)}
+ #match {max-width:780px;margin:auto;padding:clamp(14px,4vw,32px);background:var(--card);border-radius:24px;border:2px solid var(--ink);box-shadow:5px 5px var(--ink)}
+ .progress,.actions,.choices {display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+ .actions {justify-content:space-between}
+ progress {flex:1;min-width:80px;accent-color:var(--leaf)}
+ fieldset {border:0;margin:24px 0;padding:0;min-width:0}
+ legend,h3 {font:800 clamp(1.3rem,4vw,1.8rem)/1.2 var(--display);margin:8px 0;overflow-wrap:anywhere}
+ label {display:block;margin:12px 0;font-weight:700}
+ input,select,button {font:inherit;color:inherit;background:white;padding:12px;border-radius:12px;border:1px solid var(--ink)}
+ input:not([type=checkbox]),select {display:block;width:100%;min-width:0;box-sizing:border-box;margin-top:6px}
+ .choices label {display:flex;gap:6px;align-items:center;margin:0;border:1px solid var(--line);padding:10px;border-radius:16px;cursor:pointer}
+ .choices label:has(:checked) {background:#ffda54;border-color:var(--ink)}
+ input[type=checkbox] {width:18px;height:18px;accent-color:var(--leaf)}
+ button {cursor:pointer;font-weight:bold;min-height:44px;margin:4px 0}
+ button.btn,a.btn {background:var(--leaf);color:white}
+ #restart {border:none;text-decoration:underline;background:transparent}
+ article {background:var(--leaf-soft);border-radius:18px;padding:18px;margin:16px 0}
+ small {font-weight:700}
+ #count {background:#ffda54;padding:5px 10px;border-radius:20px}
+</style>

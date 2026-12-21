@@ -1,5 +1,6 @@
 ---
 import { tr } from "../lib/translate";
+import Advisor from "../components/Advisor.astro";
 import Explore from "../components/Explore.astro";
 import Layout from "../layouts/Layout.astro";
 import Finder from "../components/Finder.astro";
@@ -20,7 +21,7 @@ const [title,description]={
   quiz:[tr(lang,"Welcher Camp-Typ bist du?","Quel camp est fait pour toi ?","What’s your camp style?","Quale campo fa per te?"),tr(lang,"Wähle bei jeder Frage ein Bild und entdecke deine Campidee.","Choisis une image par question pour découvrir ton camp.","Pick one picture per question to find your camp idea.","Scegli un’immagine per ogni domanda e scopri il tuo campo.")],
   soon:["Last Minute",tr(lang,"Diese Camps starten in den nächsten 30 Tagen. Freie Plätze bitte direkt beim Anbieter prüfen.","Ces camps commencent dans les 30 prochains jours. Vérifiez les places auprès de l’organisateur.","These camps start within 30 days. Check availability with the provider.","Questi campi iniziano nei prossimi 30 giorni. Verifica i posti con l’organizzatore.")],
   blog:[tr(lang,"Daycamp-Blog", "Le blog des camps", "Day camp blog", "Blog dei campi diurni"),tr(lang,"Vom ersten Vergleich bis zum gepackten Rucksack. Tipps für Familien in der Schweiz.", "Du choix du camp au sac à dos, des conseils pour les familles en Suisse.", "From choosing a camp to packing a bag. Tips for families in Switzerland.", "Dalla scelta del campo allo zaino pronto. Consigli per le famiglie in Svizzera.")],
-  advisor:[tr(lang,"Welches Daycamp passt zu uns?", "Quel camp choisir ?", "Which camp suits us?", "Quale campo fa per noi?"),tr(lang,"Wählt aus, was euch wichtig ist. Ihr könnt Fragen offenlassen. Die Treffer unten passen sich sofort an und liegen ganz im gewählten Zeitraum.", "Indiquez vos préférences ou laissez des champs libres. Les résultats s’actualisent aussitôt et les dates sont entièrement comprises dans la période choisie.", "Choose what matters to you. Leave any question blank. Results update instantly and fit entirely within your dates.", "Scegliete ciò che conta per voi. Potete saltare le domande. I risultati si aggiornano subito e rientrano nel periodo scelto.")],
+  advisor:[tr(lang,"Welches Daycamp passt zu uns?", "Quel camp choisir ?", "Which camp suits us?", "Quale campo fa per noi?"),tr(lang,"Fünf Fragen, bis zu fünf Empfehlungen. Ihr könnt Fragen überspringen. Eure Antworten bleiben im Browser.","Cinq questions, jusqu’à cinq suggestions. Chaque question est facultative. Vos réponses restent dans votre navigateur.","Five optional questions, up to five recommendations. Your answers stay in your browser.","Cinque domande facoltative, fino a cinque proposte. Le risposte restano nel browser.")],
   saved:[tr(lang,"Meine Merkliste", "Mes favoris", "My favourites", "I miei preferiti"),tr(lang,"Hier findest du die Camps, die du in diesem Browser mit dem Herz markiert hast. Wähle zwei bis vier zum Vergleichen aus.", "Retrouvez les camps marqués d’un cœur dans ce navigateur. Sélectionnez deux à quatre offres pour les comparer.", "Camps you marked with a heart on this browser. Select two to four to compare.", "Qui trovi i campi salvati con il cuore in questo browser. Selezionane da due a quattro per confrontarli.")]
 }[mode];
 const camps=mode==="blog"?[]:inLang(await loadDayCamps(),lang);
@@ -35,7 +36,7 @@ const camps=mode==="blog"?[]:inLang(await loadDayCamps(),lang);
       </a>
     )}</div>
     <a class="btn" href={PATHS[lang].advisor}>{tr(lang,"Zum Campberater", "Choisir un camp", "Find your match", "Scegli il campo")} →</a>
-  </> : camps.length ? <>
+  </> : mode==="advisor" && camps.length ? <Advisor {lang} {camps}/> : camps.length ? <>
     <Finder camps={camps} lang={lang} mode={mode}/>
     {mode==="soon" && <a href={PATHS[lang].home+"#camps"}>{tr(lang,"Alle Termine","Toutes les dates","All dates","Tutte le date")} →</a>}
     <noscript>{tr(lang,"Bitte aktiviere JavaScript für diese Funktion.", "Activez JavaScript pour cette fonction.", "Enable JavaScript to use this feature.", "Attiva JavaScript per questa funzione.")}</noscript>

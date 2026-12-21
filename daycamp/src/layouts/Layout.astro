@@ -1,4 +1,5 @@
 ---
+import { brands,brandPath,brandName,brandOf,tagline,disclosure } from "../lib/brands";
 import { tr } from "../lib/translate";
 import "@fontsource-variable/bricolage-grotesque/opsz.css";
 import "@fontsource-variable/figtree";
@@ -78,6 +79,11 @@ const P = PATHS[lang];
       .extras a:hover { text-decoration:underline; }
       @media(max-width:960px){header.top .wrap {height:auto; min-height:60px; flex-wrap:wrap; gap:6px; padding-block:8px;} .main-menu { order:3; width:100%;justify-content:space-around; }}
       @media(max-width:420px){.main-menu {display:grid;grid-template-columns:1fr 1fr;text-align:center;} .brand {font-size:1.08rem;} nav.lang a {margin-left:6px;} }
+      footer {background:#103648;color:white;border-top:6px solid #ffda54;padding:36px 0}
+      .bottom {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:24px}
+      .bottom a {display:block;color:white;margin:6px 0;text-underline-offset:4px}
+      .bottom strong,.bottom a:hover,.bottom span {color:#ffda54}
+      .bottom p {margin:6px 0}
     </style>
   </head>
   <body>
@@ -103,10 +109,19 @@ const P = PATHS[lang];
     </header>
     <main class="wrap"><slot /></main>
     <footer>
-      <div class="wrap">
-        <a href={P.about}>{L.about}</a>
-        <a href={P.legal}>{L.legal}</a>
-        <a href={SITE.submitUrl}>{L.submit}</a>
+      <div class="wrap bottom">
+        <div><a class="brand" href={P.home}>daycamp<span>.ch</span></a>
+          <p>{L.h1}</p><a href="mailto:info@frilingue.ch">info@frilingue.ch</a></div>
+        <div><strong>{tr(lang,"Entdecken","Découvrir","Explore","Scopri")}</strong>
+          <a href={P.home+"#camps"}>{L.upcoming}</a>
+          <a href={P.calendar}>{tr(lang,"Ferienkalender","Vacances scolaires","School holidays","Vacanze scolastiche")}</a>
+          <a href={P.advisor}>{tr(lang,"Campberater","Conseiller","Camp advisor","Scegli il campo")}</a>
+          <a href={P.blog}>Blog</a></div>
+        <div><strong>{disclosure(lang)}</strong>
+          {brands.map(b=><a href={brandPath(b,lang)}>{brandName(b)} ↗</a>)}</div>
+        <div><strong>frilingue GmbH</strong>
+          <a href={P.about}>{L.about}</a><a href={P.legal}>{L.legal}</a>
+          <a href={SITE.submitUrl}>{L.submit}</a></div>
       </div>
     </footer>
   </body>

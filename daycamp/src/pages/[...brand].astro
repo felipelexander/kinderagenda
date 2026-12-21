@@ -1,0 +1,36 @@
+---
+import Layout from "../layouts/Layout.astro";
+import {brands,brandName,brandOf,brandPath,tagline,disclosure,type Brand} from "../lib/brands";
+import {DC_LANGS,PATHS,T,type DcLang} from "../lib/site";
+import {loadDayCamps,inLang} from "../lib/data";
+import {tr} from "../lib/translate";
+import {pathFor} from "../lib/discover";
+import Finder from "../components/Finder.astro";
+import CampCard from "../components/CampCard.astro";
+export function getStaticPaths(){
+ return DC_LANGS.flatMap(lang=>brands.map(brand=>({params:{brand:brandPath(brand,lang).slice(1)},props:{brand,lang}})));
+}
+interface Props {brand:Brand;lang:DcLang}
+const {brand,lang}=Astro.props;
+const camps=inLang(await loadDayCamps(),lang).filter(c=>brandOf(c)===brand);
+const title=brandName(brand)+" · "+tagline(brand,lang);
+const description=brand==="futurekids"
+ ?tr(lang,"Kinder bauen Roboter, programmieren Spiele und entdecken KI. Vergleicht die Workshops nach Alter, Ort und Tageszeit.","Les enfants construisent des robots, programment des jeux et découvrent l’IA. Comparez les ateliers par âge, lieu et horaire.","Children build robots, code games and explore AI. Compare workshops by age, location and time of day.","I bambini costruiscono robot, programmano giochi e scoprono l’IA. Confronta i laboratori per età, luogo e orario.")
+ :tr(lang,"Sprachen lernen und die Schweizer Alpen entdecken. Vergleicht die Saisonangebote in Braunwald und Liddes und prüft die einzelnen Wochen beim Anbieter.","Apprendre des langues et explorer les Alpes suisses. Comparez les saisons à Braunwald et Liddes et vérifiez les semaines auprès de l’organisateur.","Learn languages and explore the Swiss Alps. Compare seasons in Braunwald and Liddes and check individual weeks with the provider.","Imparare le lingue ed esplorare le Alpi svizzere. Confronta le stagioni a Braunwald e Liddes e verifica le singole settimane con l’organizzatore.");
+const alternates=Object.fromEntries(DC_LANGS.map(l=>[l,brandPath(brand,l)]));
+const jsonLd={"@context":"https://schema.org","@type":"ItemList",name:title,numberOfItems:camps.length,itemListElement:camps.map((c,i)=>({"@type":"ListItem",position:i+1,url:new URL(pathFor(c,lang),Astro.site).href,name:c.title}))};
+---
+<Layout {lang} title={title+" | daycamp.ch"} {description} {alternates} {jsonLd} noindex={!camps.length}>
+ <section>
+  <a href={PATHS[lang].about}>{disclosure(lang)} ↗</a>
+  <h1>{title}</h1><p>{description}</p>
+ </section>
+ {camps.length ? <><Finder {lang} {camps}/><div class="grid">{camps.map(camp=><CampCard {lang} {camp}/>)}</div></> : <p>{T[lang].none}</p>}
+</Layout>
+<style>
+ section {background:#ffda54;border:2px solid var(--ink);border-radius:20px;padding:24px;margin:24px 0;box-shadow:4px 4px var(--ink)}
+ section a {color:inherit;font-weight:bold}
+ h1 {margin:12px 0;font-size:clamp(1.75rem,4vw,2.8rem);overflow-wrap:anywhere}
+ p {max-width:65ch;margin:0}
+ .grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:16px}
+</style>

@@ -1,0 +1,59 @@
+---
+import {tr} from "../lib/translate";
+import {PATHS,type DcLang} from "../lib/site";
+interface Props {lang:DcLang}
+const {lang}=Astro.props;
+const t=(...args:[string,string,string,string])=>tr(lang,...args);
+const paths=PATHS[lang];
+---
+<button type="button" hidden id="ask-campy" aria-haspopup="dialog" aria-controls="campy"><img src="/daycamp-icon.svg" width="26" height="26" alt=""/> Campy</button>
+<dialog id="campy" aria-labelledby="campy-title" data-lang={lang}>
+ <header><strong id="campy-title">Campy · {t("Camp-Hilfe","Aide camps","Camp help","Aiuto campi")}</strong>
+ <button type="button" aria-label={t("Schliessen","Fermer","Close","Chiudi")}>×</button></header>
+ <div class="thread">
+  <p>{t("Hoi! Ich suche im Campkatalog und beantworte häufige Fragen mit festen Regeln. Deine Eingabe bleibt hier im Browser.","Salut ! Je recherche dans le catalogue et réponds aux questions fréquentes avec des règles simples. Ton texte reste dans ton navigateur.","Hi! I search the catalogue and use simple rules to answer common questions. Your text stays in this browser.","Ciao! Cerco nel catalogo e rispondo alle domande frequenti con regole semplici. Il testo resta nel browser.")}</p>
+  <div class="prompts">
+   <button type="button">{t("Bern für 10-Jährige","Berne pour 10 ans","Bern age 10","Berna per 10 anni")}</button>
+   <button type="button">{t("Computercamps","Informatique","Coding camps","Informatica")}</button>
+   <button type="button">{t("Wie buchen?","Comment réserver ?","How to book?","Come prenotare?")}</button>
+   <button type="button">{t("Freie Plätze?","Places libres ?","Available places?","Posti liberi?")}</button>
+  </div>
+  <div role="log" aria-live="polite"></div>
+ </div>
+ <form>
+  <input autofocus type="search" required maxlength="180" autocomplete="off" aria-label={t("Frage","Question","Question","Domanda")} placeholder={t("Ort, Alter, Thema, CHF …","Lieu, âge, thème, CHF …","Town, age, topic, CHF …","Luogo, età, tema, CHF …")}/>
+  <button aria-label={t("Senden","Envoyer","Send","Invia")}>➜</button>
+ </form>
+ <nav><a href={paths.advisor}>{t("Campberater","Conseiller","Camp advisor","Consulente")}</a>
+ <a href={paths.calendar}>{t("Schulferien","Vacances","Holidays","Vacanze")}</a>
+ <a href="mailto:info@frilingue.ch">{t("Kontakt","Contact","Contact","Contatto")}</a></nav>
+</dialog>
+<script>
+ const trigger=document.querySelector<HTMLButtonElement>("#ask-campy")!;
+ const dialog=document.querySelector<HTMLDialogElement>("#campy")!;
+ trigger.hidden=false;
+ trigger.onclick=async()=>{
+   dialog.showModal();
+   (await import("../lib/campy")).init(dialog);
+ };
+ dialog.querySelector("header button")!.addEventListener("click",()=>dialog.close());
+</script>
+<style>
+ #ask-campy:not([hidden]) {display:flex;align-items:center;gap:7px;position:fixed;right:14px;bottom:max(14px,env(safe-area-inset-bottom));z-index:20;background:#ffda54;color:#102737;border:2px solid #102737;border-radius:32px;box-shadow:3px 3px #102737;font:bold 16px var(--body);padding:9px 14px;cursor:pointer}
+ #campy {box-sizing:border-box;color:#102737;background:#fffaf0;width:min(410px,94vw);max-width:none;max-height:90dvh;padding:0;border:2px solid #102737;border-radius:22px;margin:auto 3vw 4dvh auto}
+ #campy[open]{display:flex;flex-direction:column}
+ #campy::backdrop{background:#10273755}
+ #campy header, #campy form, #campy nav,.prompts {display:flex;align-items:center;gap:8px;padding:12px;justify-content:space-between}
+ #campy header {background:#ffda54;font-size:1.15rem}
+ #campy button,#campy input {color:inherit;background:white;font:inherit;border:1px solid #102737;border-radius:18px;padding:9px 12px}
+ #campy button {cursor:pointer;font-weight:700;min-height:40px}
+ #campy form button {background:#135858;color:white}
+ #campy input {min-width:0;flex:1;font-size:16px}
+ #campy nav,.prompts {flex-wrap:wrap;font-size:.9rem;padding-top:0}
+ .prompts {justify-content:flex-start;padding:0}
+ .thread {padding:14px;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+ .thread p {margin:0 0 12px}
+ .thread :global(.message){white-space:pre-line;padding:12px;border-radius:16px;margin-top:12px;background:#e0f2ea}
+ .thread :global(.question){background:#ffecac;margin-left:16%}
+ .thread :global(a){display:block;font-weight:700;margin-top:12px}
+</style>

@@ -3,7 +3,7 @@ import type {DcLang} from "./site";
 import {day} from "./discover";
 
 interface Session {
-  group:string; title:string; url:string; topic:string; town:string|null; zip:string|null;
+  key:string;group:string; title:string; url:string; topic:string; town:string|null; zip:string|null;
   canton:string|null; start:string; end:string; dates:string; ages:string|null;
   years:number[]|null; min:number|null; max:number|null; price:number|null;
   lunch:boolean|null; half:boolean|null; own:string|null;
@@ -19,6 +19,7 @@ const normalize=(s:string)=>s.trim().toLowerCase().normalize("NFD").replace(/\p{
 let step=0;
 let matches:Session[]=[];
 let shown=0;
+let current:Session[]=[];
 function update(){
   until.min=from.value;
   const data=new FormData(form);
@@ -41,6 +42,7 @@ function update(){
       : (s.min!=null || s.max!=null) && age>=(s.min??0) && age<=(s.max??Infinity);
   });
   eligible.sort((a,b)=>(budget ? Number(a.price)-Number(b.price) : 0) || a.start.localeCompare(b.start) || a.title.localeCompare(b.title));
+  current=eligible;
   const seen=new Set<string>();
   matches=eligible.filter(s=>{
     if(seen.has(s.group)) return false;
@@ -102,11 +104,70 @@ function append(){
   if(first)el("#cards").children[first]?.querySelector("a")?.focus();
 }
 form.oninput=update;
+const watchKey="daycamp.watch.v1."+document.documentElement.lang;
+type Watch={answers:[string,string][];known:string[]};
+const sessionId=(s:Session)=>JSON.stringify([s.key,s.start,s.end]);
+let watch:Watch|null=null;
+let fresh=new Set<string>();
+function restore(){
+  if(!watch)return;
+  form.reset();
+  for(const [name,value] of watch.answers){
+    for(const field of form.querySelectorAll<HTMLInputElement|HTMLSelectElement>("input,select")){
+      if(field.name!==name)continue;
+      if(field instanceof HTMLInputElement && field.type==="checkbox"){
+        if(field.value===value)field.checked=true;
+      }else field.value=value;
+    }
+  }
+  update();
+}
+function refreshWatch(){
+  el("#watch").hidden=!watch;
+  fresh.clear();
+  if(!watch)return;
+  const known=new Set(watch.known);
+  fresh=new Set(current.filter(s=>!known.has(sessionId(s))).map(sessionId));
+  el("#fresh").textContent=String(fresh.size);
+}
+el("#save-watch").onclick=()=>{
+  try{
+    const next={answers:Array.from(new FormData(form),([k,v]):[string,string]=>[k,String(v)]),known:current.map(sessionId)};
+    localStorage.setItem(watchKey,JSON.stringify(next));
+    watch=next;
+    refreshWatch();
+    el("#open-watch").focus();
+  }catch{el("#storage-error").hidden=false}
+};
+el("#forget").onclick=()=>{
+  try{
+    localStorage.removeItem(watchKey);
+    watch=null;
+    refreshWatch();
+    form.reset();
+    showStep(0);
+  }catch{el("#storage-error").hidden=false}
+};
+el("#open-watch").onclick=()=>{
+  restore();
+  if(fresh.size){
+    const seen=new Set<string>();
+    matches=current.filter(s=>{
+      if(!fresh.has(sessionId(s))||seen.has(s.group))return false;
+      seen.add(s.group);
+      return true;
+    });
+  }
+  results();
+};
 form.onsubmit=event=>{
   event.preventDefault();
   update();
   if(!form.reportValidity())return;
   if(step<steps.length-1)return showStep(step+1);
+  results();
+};
+function results(){
   form.hidden=true;
   el("#picks").hidden=false;
   el("#empty").hidden=matches.length>0;
@@ -120,5 +181,14 @@ el("#back").onclick=()=>showStep(step-1);
 el("#edit").onclick=()=>showStep(0);
 el("#restart").onclick=()=>{form.reset();showStep(0)};
 el("#more").onclick=append;
+try{
+  const raw=localStorage.getItem(watchKey);
+  if(raw){
+    watch=JSON.parse(raw);
+    restore();
+    refreshWatch();
+    form.reset();
+  }
+}catch{watch=null;el("#watch").hidden=true}
 panel.hidden=false;
 showStep(0,false);

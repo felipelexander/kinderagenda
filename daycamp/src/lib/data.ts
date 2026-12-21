@@ -97,8 +97,42 @@ function program(c: DayCamp) {
   }
 }
 
+// Grosse Kettenanbieter sollen die Übersicht nicht dominieren (Entscheid Philipp, 21.12.2026):
+// höchstens CAP_SHARE aller angezeigten Termine. Ausgewählt wird reihum nach Kanton, je Kanton die
+// nächsten Termine zuerst, damit jede Region einige behält. Die Daten in Supabase bleiben unverändert.
+const CAPPED = [/^ms ?sports\b/i];
+const CAP_SHARE = 0.2;
+const isCapped = (c: DayCamp) =>
+  CAPPED.some(re => re.test(c.organizer_name ?? "")) || /(^|\.)mssports\.ch$/i.test(safeHost(c.source_url));
+function safeHost(u: string) { try { return new URL(u).hostname; } catch { return ""; } }
+
+export function capLargeProviders(camps: DayCamp[]): DayCamp[] {
+  const capped = camps.filter(isCapped);
+  const rest = camps.filter(c => !isCapped(c));
+  const max = Math.floor(CAP_SHARE * rest.length / (1 - CAP_SHARE));
+  if (capped.length <= max) return camps;
+  const byCanton = new Map<string, DayCamp[]>();
+  for (const c of capped) {
+    const k = c.canton ?? "";
+    if (!byCanton.has(k)) byCanton.set(k, []);
+    byCanton.get(k)!.push(c);
+  }
+  const queues = [...byCanton.entries()].sort(([a],[b]) => a.localeCompare(b))
+    .map(([,xs]) => xs.sort((a,b) => a.starts_at.localeCompare(b.starts_at) || a.slug.localeCompare(b.slug)));
+  const keep = new Set<DayCamp>();
+  for (let i = 0; keep.size < max; i++) {
+    let added = false;
+    for (const q of queues) {
+      if (keep.size >= max) break;
+      if (q[i]) { keep.add(q[i]); added = true; }
+    }
+    if (!added) break;
+  }
+  return camps.filter(c => !isCapped(c) || keep.has(c));
+}
+
 export function groupDayCamps(rows: DayCamp[], now: string): DayCamp[] {
-  const camps = rows.filter(c => isDayCamp(c) && (c.ends_at ?? c.starts_at) >= now).map(localCopy);
+  const camps = capLargeProviders(rows.filter(c => isDayCamp(c) && (c.ends_at ?? c.starts_at) >= now)).map(localCopy);
   // Retain previously published series URLs as well as individual links.
   const legacy = new Map<string,string>();
   for (const series of groupSeries(camps,now).upcoming) {

@@ -60,6 +60,28 @@ export const guides: Record<DcLang, Article>[] = [
       ],
       tip: "Cochez « Comparer » pour deux à quatre offres. Un tiret dans le tableau indique une information manquante. Vérifiez ces points auprès de l’équipe avant de réserver."
     }
+  },
+  {
+    de: {
+      slug:"erster-camptag", title:"Der erste Camptag ohne Bauchkribbeln?",
+      intro:"Am Sonntagabend ist der Rucksack gepackt. Dann kommt die Frage «Was mache ich, wenn ich niemanden kenne?» Drei kleine Vorbereitungen helfen deinem Kind beim Ankommen.",
+      sections:[
+        ["Den Morgen einmal durchspielen","Schaut euch gemeinsam den Weg zum Treffpunkt an. Wer bringt dein Kind hin, wer holt es ab? Vereinbart einen gut sichtbaren Treffpunkt und klärt mit dem Team, wie die Übergabe läuft."],
+        ["Gemeinsam packen","Legt die Packliste des Camps neben den Rucksack. Dein Kind kann Trinkflasche und Regenjacke selbst einpacken. Prüft, ob es ein Mittagessen gibt. Bei Allergien klärt vorher mit der Betreuung, was möglich ist."],
+        ["Einen ersten Satz ausprobieren","«Darf ich mitbauen?» ist für viele Kinder leichter als «Willst du mein Freund sein?». Falls dein Kind lieber erst zuschaut, bitte die Betreuung beim Ankommen um eine kleine Aufgabe für den Einstieg."]
+      ],
+      tip:"Beim Abholen kannst du fragen «Was würdest du mir gerne zeigen?» So zählt auch der kleine Erfolg, den dein Kind heute erlebt hat."
+    },
+    fr: {
+      slug:"premier-jour", title:"Un peu de trac avant le premier jour ?",
+      intro:"Dimanche soir, le sac est prêt. Puis vient la question « Et si je ne connais personne ? » Voici trois gestes pour aider votre enfant à prendre ses repères.",
+      sections:[
+        ["Imaginer le matin ensemble","Repérez ensemble le trajet. Qui accompagne votre enfant et qui viendra le chercher ? Choisissez un point de rendez-vous facile à reconnaître et vérifiez les modalités d’accueil avec l’équipe."],
+        ["Faire le sac à deux","Posez la liste du matériel à côté du sac. Laissez votre enfant y ranger sa gourde et sa veste de pluie. Vérifiez si le repas est compris et parlez des allergies avec l’équipe avant le premier jour."],
+        ["Préparer une première phrase","« Je peux construire avec vous ? » est souvent plus facile à dire que « Tu veux être mon ami ? ». Si votre enfant préfère observer, demandez à l’équipe de lui confier une petite tâche à son arrivée."]
+      ],
+      tip:"Au retour, essayez cette question « Qu’est-ce que tu aimerais me montrer ? » Elle laisse de la place aux petites réussites de la journée."
+    }
   }
 ];
 

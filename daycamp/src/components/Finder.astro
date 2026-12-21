@@ -3,14 +3,41 @@ import { cantonName } from "../../../src/lib/i18n";
 import type { DayCamp } from "../lib/data";
 import type { DcLang } from "../lib/site";
 import { entry } from "../lib/discover";
-interface Props { camps: DayCamp[]; lang: DcLang; starts?: string[] }
-const {camps,lang,starts} = Astro.props;
+interface Props { camps: DayCamp[]; lang: DcLang; starts?: string[]; mode?:"advisor"|"saved" }
+const {camps,lang,starts,mode} = Astro.props;
 const data = camps.map(c => entry(c,lang));
 const codes = [...new Set(camps.flatMap(c=>c.canton ? [c.canton] : []))].sort((a,b)=>cantonName(lang,a).localeCompare(cantonName(lang,b),lang));
 const t = (de:string,fr:string) => lang === "fr" ? fr : de;
 ---
 <section id="finder" hidden data-entries={JSON.stringify(data)}>
-  <form>
+  {mode==="advisor" ? <form class="advisor">
+    <fieldset>
+      <legend>1 · {t("Was passt zu deinem Kind?","Qu’est-ce qui lui plaît ?")}</legend>
+      <label>{t("Alter im Campjahr","Âge dans l’année du camp")}<input name="age" type="number" min="0" max="99" placeholder={t("z. B. 8","p. ex. 8")} /></label>
+      <label>{t("Lieblingsthema","Thème préféré")}<select name="topic"><option value="">{t("Offen für alles","Tous les thèmes")}</option>
+        {[...new Set(data.map(c=>c.topic))].sort().map(v=><option>{v}</option>)}</select></label>
+    </fieldset>
+    <fieldset>
+      <legend>2 · {t("Wo und wann?","Où et quand ?")}</legend>
+      <label>{t("Kanton","Canton")}<select name="canton"><option value="">{t("Alle","Tous")}</option>
+        {codes.map(code=><option value={code}>{code==="LI"?"Liechtenstein":cantonName(lang,code)}</option>)}</select></label>
+      <label>{t("Ort oder PLZ","Lieu ou NPA")}<input name="q" type="search" /></label>
+      <label>{t("Frühester Start","Début au plus tôt")}<input name="from" type="date"/></label>
+      <label>{t("Spätestes Ende","Fin au plus tard")}<input name="until" type="date"/></label>
+      <input type="hidden" name="inside" value="1"/>
+    </fieldset>
+    <fieldset>
+      <legend>3 · {t("Was ist euch wichtig?","Vos priorités ?")}</legend>
+      <label>{t("Max. Preis (CHF)","Prix max. (CHF)")}<input name="price" type="number" min="0" step="any"/></label>
+      <label class="check"><input type="checkbox" name="half"/>{t("Halbtags","Demi-journée")}</label>
+      <label class="check"><input type="checkbox" name="lunch"/>{t("Mit Mittagessen","Repas inclus")}</label>
+    </fieldset>
+    <div class="finish"><a class="btn" href="#results">{t("Passende Camps ansehen","Voir les camps")} ↓</a>
+      <button type="reset">{t("Neu starten","Recommencer")}</button></div>
+  </form> : mode==="saved" ? <form class="saved">
+    <input type="hidden" name="saved" value="1"/>
+    <a href={lang==="fr"?"/fr#camps":"/#camps"}>{t("Weitere Camps entdecken","Découvrir d’autres camps")} →</a>
+  </form> : <form>
     {starts && starts.length>1 && <label>{t("Campstart","Début du camp")}<select name="startDate">
       <option value="">{t("Alle Termine","Toutes les dates")}</option>
       {starts.map(d=><option value={d}>{new Date(d).toLocaleDateString(lang+"-CH",{timeZone:"Europe/Zurich",dateStyle:"medium"})}</option>)}
@@ -39,9 +66,9 @@ const t = (de:string,fr:string) => lang === "fr" ? fr : de;
     <label class="check"><input type="checkbox" name="half" />{t("Halbtags möglich","Demi-journée possible")}</label>
     <label class="check"><input type="checkbox" name="saved" />♥ {t("Favoriten","Favoris")}</label>
     <button type="reset">{t("Zurücksetzen","Réinitialiser")}</button>
-  </form>
+  </form>}
   <small>{t("Bei Jahrgängen zählt das Alter im Campjahr. Zeit- und Preisfilter zeigen nur Angebote mit entsprechenden Angaben.", "Pour les années de naissance, l’âge atteint dans l’année du camp compte. Les filtres de prix et d’horaires excluent les valeurs inconnues.")}</small>
-  <div class="tools">
+  <div class="tools" id="results" tabindex="-1">
     <strong role="status"></strong>
     <button id="toggle-map" aria-expanded="false" aria-controls="map-panel">{t("Karte","Carte")}</button>
     <button id="view" disabled>{t("Vergleichen","Comparer")} (<span>0</span>/4)</button>
@@ -61,6 +88,13 @@ const t = (de:string,fr:string) => lang === "fr" ? fr : de;
 </section>
 <script>import "../lib/finder";</script>
 <style>
+  #finder .advisor { grid-template-columns:1fr; border:2px solid var(--ink); box-shadow:4px 4px var(--ink); gap:22px; }
+  .advisor fieldset { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr)); gap:14px; border:0; padding:0; margin:0; min-width:0; }
+  .advisor legend { font:750 1.2rem/1.3 var(--display); padding:0; margin-bottom:10px; }
+  .finish { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .finish a { background:#ffda54; border:2px solid var(--ink); }
+  #finder .saved { background:var(--leaf-soft); }
+  #results { scroll-margin-top:14px; }
   #finder { margin-bottom:22px; }
   form:not([method]) { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(166px,100%),1fr)); gap:14px; padding:20px; background:white; border:1px solid var(--line); border-radius:18px; }
   label { font-size:.92rem; font-weight:650; min-width:0; }

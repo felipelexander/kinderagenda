@@ -3,6 +3,7 @@
 import { available, themes, themeOf, topicName, topicPath } from "../lib/topics";
 import { localPages } from "../lib/local";
 import { guides, guidePath } from "../lib/guides";
+import CampIntro from "./CampIntro.astro";
 import Finder from "./Finder.astro";
 import { pathFor } from "../lib/discover";
 import Layout from "../layouts/Layout.astro";
@@ -39,18 +40,18 @@ const jsonLd = camps.length ? {
 } : undefined;
 ---
 <Layout lang={lang} title={title} description={description} alternates={alternates} noindex={dateCount < MIN_PER_PAGE} jsonLd={jsonLd}>
-  <section class="hero">
+  {(!theme && !canton) ? <CampIntro lang={lang} count={dateCount} links={links} /> : <section class="hero">
     <h1>{heading}</h1>
     <p class="lead">{theme || name ? description : L.lead}</p>
     <a class="btn" href="#camps">{lang==="fr" ? "Trouver un camp" : "Daycamp finden"} ↓</a>
     <a class="submit" href={SITE.submitUrl}>{L.submit}</a>
+  </section>}
     <nav class="guides" aria-label={lang==="fr" ? "Conseils" : "Ratgeber"}>
       {guides.map((guide,i)=><a href={guidePath(guide,lang)}>
         <small>{lang==="fr" ? "Conseils aux parents" : "Ratgeber für Eltern"} · 0{i+1}</small>
         {guide[lang].title} →
       </a>)}
     </nav>
-  </section>
 
   {!canton && <nav class="cantons" aria-label={lang==="fr" ? "Thèmes" : "Themen"}>
     {theme && <a href={PATHS[lang].home}>{lang==="fr" ? "Tous les thèmes" : "Alle Themen"}</a>}
@@ -87,7 +88,7 @@ const jsonLd = camps.length ? {
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px,100%), 1fr)); gap: 16px; }
   .submit { display:inline-block; margin:10px 16px; }
   .guides { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr)); gap:12px; margin-top:22px; }
-  .guides a { padding:16px 20px; background:var(--card); color:var(--ink); border-radius:14px; font:700 1.15rem/1.3 var(--display); text-decoration:none; }
+  .guides a { border:2px solid var(--ink); padding:16px 20px; background:var(--card); color:var(--ink); border-radius:14px; font:700 1.15rem/1.3 var(--display); text-decoration:none; }
   .guides a:hover { text-decoration:underline; }
   .guides small { display:block; color:var(--leaf); margin-bottom:6px; font:650 .85rem var(--body); }
   .regions { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 18px; }

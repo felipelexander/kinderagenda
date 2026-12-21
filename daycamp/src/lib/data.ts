@@ -41,7 +41,28 @@ async function fromSupabase(): Promise<DayCamp[]> {
   }
   const sb = createClient(url, key, { db: { schema: "kinderagenda" } });
   const now = new Date().toISOString();
-  const query = (cols: string) => sb.from("events").select(cols).eq("status", "published").gte("starts_at", now).order("starts_at");
+  // Alle Kategorien teilen sich das API-Limit. Erst nach dem Abruf filtern.
+  async function query(cols: string) {
+    const rows: Record<string, unknown>[] = [];
+    let total = Infinity;
+    const pageSize = 500;
+    for (;;) {
+      const { data, error, count } = await sb.from("events")
+        .select(cols, rows.length ? {} : { count: "exact" })
+        .eq("status", "published").gte("starts_at", now)
+        .order("starts_at").order("id")
+        .range(rows.length, rows.length + pageSize - 1);
+      if (error) return { data: null, error };
+      if (count != null) total = count;
+      if (!data.length) {
+        if (Number.isFinite(total) && rows.length < total) throw new Error("Unvollständiger Daycamp-Abruf");
+        break;
+      }
+      rows.push(...data);
+      if (rows.length >= total) break;
+    }
+    return { data: rows, error: null };
+  }
   let r = await query(`${BASE},${EXTRA}`);
   // Solange Migration 0026 nicht eingespielt ist, fehlen die neuen Spalten: dann ohne sie bauen.
   if (r.error && /column/i.test(r.error.message)) {

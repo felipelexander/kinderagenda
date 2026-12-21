@@ -1,5 +1,6 @@
 ---
 import { tr } from "../lib/translate";
+import {collections} from "../lib/collections";
 import Layout from "../layouts/Layout.astro";
 import CampCard from "./CampCard.astro";
 import Finder from "./Finder.astro";
@@ -68,6 +69,7 @@ const jsonLd = {"@context":"https://schema.org","@graph":[listing,{"@type":"FAQP
     </p>}
     <a class="btn" href="#camps">{tr(lang,"Camps vergleichen", "Comparer les camps", "Compare camps", "Confronta i campi")} ↓</a>
   </section>
+  {page.town && <nav class="near">{collections(all,lang).filter(p=>p.kind==="place"&&p.town===page.town&&p.camps[0].canton===canton).map(p=><a href={p.path}>{p.title} →</a>)}</nav>}
   {related.length>0 && <nav class="near">
     {related.map(p=><a href={p.path}>{p.name}{p.season && " · "+p.season}</a>)}
   </nav>}

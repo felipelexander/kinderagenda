@@ -1,0 +1,85 @@
+---
+import Layout from "../layouts/Layout.astro";
+import {DC_LANGS,PATHS,type DcLang} from "../lib/site";
+import {loadDayCamps,inLang} from "../lib/data";
+import {collections,directory,variants,art,type Collection} from "../lib/collections";
+import {brandName,brandPath,brands,brandOf,disclosure} from "../lib/brands";
+import {pathFor,dateLabel,ageLabel,topic} from "../lib/discover";
+import {activityOf,activityArt} from "../lib/topics";
+import {tr} from "../lib/translate";
+export async function getStaticPaths(){
+ const all=await loadDayCamps();
+ return DC_LANGS.flatMap(lang=>[undefined,...collections(all,lang)].map(page=>({
+   params:{selection:(page?.path??directory(lang)).slice(1)},props:{lang,page}
+ })));
+}
+interface Props {lang:DcLang;page?:Collection}
+const {lang,page}=Astro.props;
+const all=await loadDayCamps();
+const t=(...v:[string,string,string,string])=>tr(lang,...v);
+const pages=collections(all,lang);
+const directoryTitle=t("Camps nach Alter, Ort und Anbieter","Camps par âge, lieu et organisateur","Camps by age, town and provider","Campi per età, luogo e organizzatore");
+const sections=[
+ ["age",t("Alter im Campjahr","Âge dans l’année du camp","Age in the camp year","Età nell’anno del campo")],
+ ["place",t("Aktivitäten nach Ort","Activités par lieu","Activities by town","Attività per località")],
+ ["provider",t("Veranstalter","Organisateurs","Providers","Organizzatori")]
+];
+const camps=page?.camps??[];
+const title=page?.kind==="provider"?page.title+" · "+t("Tagescamps","Camps de jour","Day camps","Campi diurni"):page?.title??directoryTitle;
+const places=[...new Set(camps.map(c=>c.locality).filter(Boolean))];
+const topics=[...new Set(camps.map(c=>topic(c,lang)))];
+const dates=camps.flatMap(c=>c.dates?.length?c.dates:[c]);
+const starts=dates.map(d=>d.starts_at).sort();
+const ages=[...new Set(dates.map(d=>ageLabel(d,lang)).filter(Boolean))];
+const prices=dates.flatMap(d=>d.price_chf==null?[]:[d.price_chf]);
+const facts=[camps.length+" "+t("Angebote","offres","programmes","offerte"),dates.length+" "+t("Termine","dates","sessions","turni"),prices.length?t("ab CHF ","dès CHF ","from CHF ","da CHF ")+Math.min(...prices):""].filter(Boolean).join(" · ");
+const intro=page?title+" · "+facts+". "+(page.kind==="place"?[...new Set(camps.map(c=>c.organizer_name))]:places).filter(Boolean).slice(0,5).join(", "):directoryTitle+" · "+t("Ferienbetreuung in der Schweiz","Vacances en Suisse","School holidays in Switzerland","Vacanze in Svizzera");
+const alternates=variants(all,page);
+const url=new URL(alternates[lang],Astro.site).href;
+const jsonLd=page?{"@context":"https://schema.org","@type":"CollectionPage",name:title,url,
+ about:page.provider?{"@type":"Organization",name:page.provider}:undefined,
+ mainEntity:{"@type":"ItemList",numberOfItems:camps.length,itemListElement:camps.map((c,i)=>({"@type":"ListItem",position:i+1,name:c.title,url:new URL(pathFor(c,lang),Astro.site).href}))}}:undefined;
+const artId=camps.length?activityArt[activityOf(camps[0])?.[0]??"other"]:15;
+---
+<Layout {lang} title={title+" | daycamp.ch"} description={intro} {alternates} {jsonLd} preview={page?.kind==="place"?artId:undefined}>
+ <header>
+  <a href={page?directory(lang):PATHS[lang].home}>← {page?directoryTitle:"daycamp.ch"}</a>
+  <h1>{title}</h1>
+  {page && <>
+    <strong>{facts}</strong>
+    {page.kind==="age" && <p>{t("Das Alter bezieht sich auf das Campjahr. Bei Jahrgangsgrenzen zählt das Geburtsjahr. Prüft vor der Anmeldung den Stichtag.","L’âge correspond à l’année du camp. Vérifiez les années de naissance et la date limite.","Age refers to the camp year. Check birth-year rules and cut-off dates before booking.","L’età si riferisce all’anno del campo. Verificate gli anni di nascita e la data di riferimento.")}</p>}
+    {page.kind==="provider" && <dl>
+      <dt>{t("Aktivitäten","Activités","Activities","Attività")}</dt><dd>{topics.join(" · ")}</dd>
+      {places.length>0 && <><dt>{t("Standorte","Lieux","Locations","Sedi")} ({places.length})</dt><dd>{places.slice(0,10).join(" · ")}{places.length>10?" …":""}</dd></>}
+      {ages.length>0 && <><dt>{t("Altersgruppen","Groupes d’âge","Age groups","Fasce di età")}</dt><dd>{ages.slice(0,6).join(" · ")}{ages.length>6?" …":""}</dd></>}
+      <dt>{t("Campstarts","Départs","Start dates","Inizi")}</dt><dd>{dateLabel(lang,starts[0],starts.at(-1)!)}</dd>
+    </dl>}
+    {page.kind==="place" && <p>{[...new Set(camps.map(c=>c.organizer_name).filter(Boolean))].join(" · ")}</p>}
+    <p>{t("Angezeigt wird jeweils der erste passende Termin. Weitere Wochen und Varianten findest du auf der Campseite.","La première date correspondante est affichée. Consultez la fiche pour les autres semaines.","The first matching date is shown. Open the camp for other dates and options.","È indicato il primo turno adatto. Apri la scheda per le altre settimane.")}</p>
+  </>}
+ </header>
+ {!page ? <>
+   <nav><strong>{disclosure(lang)}</strong>{brands.filter(b=>inLang(all,lang).some(c=>brandOf(c)===b)).map(b=><a href={brandPath(b,lang)}>{brandName(b)} →</a>)}</nav>
+   {sections.map(([key,label])=><section><h2>{label}</h2><nav>{pages.filter(p=>p.kind===key).sort((a,b)=>a.title.localeCompare(b.title,lang,{numeric:true})).map(p=><a href={p.path}>{p.title} ({p.camps.length})</a>)}</nav></section>)}
+ </> : <div class="results">{camps.map(c=><a href={pathFor(c,lang)}>
+   <img loading="lazy" decoding="async" width="360" height="270" src={art(activityArt[activityOf(c)?.[0]??"other"])} alt={topic(c,lang)}/>
+   <div>{brandOf(c)&&<small>{disclosure(lang)}</small>}<h2>{c.title}</h2>
+   <p>{[dateLabel(lang,c.starts_at,c.ends_at),c.locality].filter(Boolean).join(" · ")}</p>
+   <strong>{[ageLabel(c,lang),c.price_chf!=null?"CHF "+c.price_chf:null].filter(Boolean).join(" · ")} →</strong></div>
+ </a>)}</div>}
+ <p><a class="btn" href={PATHS[lang].advisor}>{t("Zum Campberater","Choisir un camp","Camp advisor","Consulente")} →</a></p>
+</Layout>
+<style>
+ header{margin:24px 0;background:#ffda54;border:2px solid var(--ink);border-radius:22px;box-shadow:4px 4px var(--ink);padding:clamp(16px,4vw,36px);overflow-wrap:anywhere}
+ h1{font-size:clamp(1.8rem,4vw,3rem);margin:.4em 0}
+ dt{font-weight:700;margin-top:10px}dd{margin:0}
+ nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+ nav a{background:var(--leaf-soft);padding:10px 14px;border-radius:15px;overflow-wrap:anywhere}
+ .results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(285px,100%),1fr));gap:18px}
+ .results a{display:grid;grid-template-columns:86px 1fr;background:var(--card);border:1px solid var(--line);padding:14px;border-radius:18px;gap:14px;color:inherit;text-decoration:none;overflow-wrap:anywhere}
+ .results a:hover{border-color:var(--leaf)}
+ img{width:100%;height:auto;border-radius:12px}
+ .results h2{font-size:1.18rem;margin:0}
+ .results p{margin:7px 0}
+ strong{color:var(--leaf)}
+</style>

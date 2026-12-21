@@ -8,7 +8,7 @@ export const themes = [
   ["padel","padel","Padel","Padel",/\bpadel\b/i],
   ["racketsport","raquettes","Racketsport","Sports de raquette",/racket|raquette|tennis|badminton|squash/i],
   ["gaming-sport","jeux-video-sport","Gaming & Sport","Jeux vidéo et sport",/gaming (?:&|and) sport/i],
-  ["fussball","football","Fussball","Football",/football|fussball|foot kids|soccer/i],
+  ["fussball","football","Fussball","Football",/football|fu(?:ss|ß)ball|foot kids|soccer|calcio/i],
   ["reiten","equitation","Reiten","Équitation",/pferde|reitcamp|pony|cheval|équitation/i],
   ["tanz","danse","Tanz","Danse",/groove|dance|tanz|danse/i],
   ["technik","technologie","Technik","Technologie",/lego|candli|videospiel|retro arcade|robot|techni|cod(e|ing)|programm|informat|digital|science|minecraft/i],
@@ -29,3 +29,38 @@ export const themeOf = (c:DayCamp) => themes.find(t=>t[4].test(c.title)) ??
 export function available(all: DayCamp[], lang: DcLang, min: number) {
   return themes.filter(t=>all.filter(c=>hasLang(c,lang) && themeOf(c)===t).reduce((n,c)=>n+(c.dates?.length ?? 1),0)>=min);
 }
+
+/* More specific browsing activities; keep the established SEO theme pages intact. */
+export const specificActivities = [
+  ["basketball","basketball","Basketball","Basketball",/basket[- ]?ball|\bbasket(?:camp|s)?\b|pallacanestro/i],
+  ["ski","ski","Ski & Snowboard","Ski et snowboard",/\bski(?:ing|s|camp|camps|lager|ferien|kurs|woche)?\b|snowboard|sports? d['’]hiver|wintersport|\bschisport\b|\bsci(?:are|stico)?\b/i],
+] as const;
+export type Activity = Theme | typeof specificActivities[number];
+export const activityThemes: readonly Activity[] = [...specificActivities,...themes];
+const specificNames: Record<typeof specificActivities[number][0],[string,string]> = {
+  basketball:["Basketball","Pallacanestro"], ski:["Ski & snowboard","Sci e snowboard"],
+};
+export function activityName(t: Activity, lang: DcLang) {
+  if (t[0]==="basketball" || t[0]==="ski")
+    return lang==="en" ? specificNames[t[0]][0] : lang==="it" ? specificNames[t[0]][1] : t[lang==="fr"?3:2];
+  return topicName(t,lang);
+}
+export const activityLabel = (t:Activity|undefined,lang:DcLang) =>
+  t ? activityName(t,lang) : lang==="fr"?"Autres":lang==="en"?"Other":lang==="it"?"Altro":"Weitere";
+export const activityOf = (c:DayCamp):Activity|undefined =>
+  specificActivities.find(t=>t[4].test(c.title)) ??
+  themes.find(t=>t[4].test(c.title)) ??
+  specificActivities.find(t=>t[4].test(c.categories.join(" "))) ??
+  themeOf(c);
+
+export const activityIcon: Record<Activity[0] | "other",string> = {
+  basketball:"🏀", ski:"⛷️", fussball:"⚽", bike:"🚲", padel:"🎾", racketsport:"🏸",
+  reiten:"🐴", tanz:"💃", schwimmen:"🏊", computercamps:"💻", technik:"🤖",
+  "gaming-sport":"🎮", sprachen:"💬", kreativ:"🎨", natur:"🌿", sport:"🏃", other:"✨",
+};
+export const activityArt: Record<Activity[0] | "other",number> = {
+  basketball:0, ski:1, fussball:2, bike:3, padel:4, racketsport:4,
+  reiten:5, tanz:6, schwimmen:7, computercamps:8, technik:9,
+  "gaming-sport":10, sprachen:11, kreativ:12, natur:13, sport:14, other:15,
+};
+

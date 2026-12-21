@@ -4,9 +4,21 @@ import { cantonName } from "../../../src/lib/i18n";
 import type { DayCamp } from "../lib/data";
 import type { DcLang } from "../lib/site";
 import { entry } from "../lib/discover";
+import { activityThemes, activityName, activityLabel, activityIcon } from "../lib/topics";
 interface Props { camps: DayCamp[]; lang: DcLang; starts?: string[]; mode?:"advisor"|"saved"|"soon" }
 const {camps,lang,starts,mode} = Astro.props;
 const data = camps.map(c => entry(c,lang));
+const present = new Set(data.map(c=>c.topic));
+const primary = ["fussball","basketball","ski","sport","bike","schwimmen","computercamps","technik","kreativ","natur","sprachen","tanz","reiten","padel","racketsport","gaming-sport"];
+const quick = primary.flatMap(id=>{
+  const a=activityThemes.find(t=>t[0]===id)!;
+  const name=activityName(a,lang);
+  return present.has(name) || ["fussball","basketball","ski"].includes(id)
+    ? [{name,icon:activityIcon[a[0]]}] : [];
+});
+const other = activityLabel(undefined,lang);
+if (present.has(other)) quick.push({name:other,icon:activityIcon.other});
+const allTopics = tr(lang,"Alle Themen","Tous les thèmes","All activities","Tutte le attività");
 const codes = [...new Set(camps.flatMap(c=>c.canton ? [c.canton] : []))].sort((a,b)=>cantonName(lang,a).localeCompare(cantonName(lang,b),lang));
 ---
 <section id="finder" data-mode={mode} hidden>
@@ -39,6 +51,11 @@ const codes = [...new Set(camps.flatMap(c=>c.canton ? [c.canton] : []))].sort((a
     <input type="hidden" name="saved" value="1"/>
     <a href={tr(lang,"/#camps", "/fr#camps", "/en#camps", "/it#camps")}>{tr(lang,"Weitere Camps entdecken", "Découvrir d’autres camps", "Discover more camps", "Scopri altri campi")} →</a>
   </form> : <form>
+    <div class="quick-topics" role="group" aria-label={tr(lang,"Thema wählen","Choisir un thème","Choose an activity","Scegli un’attività")}>
+      <button type="button" class="topic-chip" data-topic="" aria-pressed="true">{allTopics}<span data-topic-count>{data.length}</span></button>
+      {quick.map(({name,icon})=><button type="button" class="topic-chip" data-topic={name} aria-pressed="false"><span aria-hidden="true" class="topic-icon">{icon}</span>{name}<span data-topic-count>{data.filter(c=>c.topic===name).length}</span></button>)}
+    </div>
+    <input type="hidden" name="topic" value="" />
     {starts && starts.length>1 && <label>{tr(lang,"Campstart", "Début du camp", "Start date", "Data di inizio")}<select name="startDate">
       <option value="">{tr(lang,"Alle Termine", "Toutes les dates", "All dates", "Tutte le date")}</option>
       {starts.map(d=><option value={d}>{new Date(d).toLocaleDateString(lang+"-CH",{timeZone:"Europe/Zurich",dateStyle:"medium"})}</option>)}
@@ -52,8 +69,6 @@ const codes = [...new Set(camps.flatMap(c=>c.canton ? [c.canton] : []))].sort((a
     <label>{tr(lang,"Von", "Du", "From", "Dal")}<input name="from" type="date" /></label>
     <label>{tr(lang,"Bis", "Au", "To", "Al")}<input name="until" type="date" /></label>
     <label>{tr(lang,"Alter in Jahren", "Âge en années", "Age in years", "Età in anni")}<input name="age" type="number" min="0" max="99" placeholder="–" /></label>
-    <label>{tr(lang,"Thema", "Thème", "Theme", "Tema")}<select name="topic"><option value="">{tr(lang,"Alle", "Tous", "All", "Tutti")}</option>
-      {[...new Set(data.map(c=>c.topic))].sort().map(v=><option>{v}</option>)}</select></label>
     <label>{tr(lang,"Max. Preis (CHF)", "Prix max. (CHF)", "Max. price (CHF)", "Prezzo massimo (CHF)")}<input type="number" min="0" step="any" name="price" placeholder="–" /></label>
     <label>{tr(lang,"Betreuung ab", "Accueil dès", "Care from", "Accoglienza dalle")}<input name="drop" type="time" /></label>
     <label>{tr(lang,"Betreuung bis", "Accueil jusqu’à", "Care until", "Custodia fino alle")}<input name="pickup" type="time" /></label>
@@ -101,6 +116,15 @@ const codes = [...new Set(camps.flatMap(c=>c.canton ? [c.canton] : []))].sort((a
   label { font-size:.92rem; font-weight:650; min-width:0; }
   input,select,button { font:inherit; font-size:1rem; background:white; color:var(--ink); border:1px solid #acbcb6; padding:9px; border-radius:10px; min-height:44px; }
   input:not([type=checkbox]),select { display:block; width:100%; min-width:0; margin-top:5px; font-weight:400; }
+  input[type=hidden] { display:none; }
+  .quick-topics { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:9px; padding:0 0 16px; border-bottom:1px solid var(--line); margin-bottom:3px; }
+  .topic-chip { display:inline-flex; align-items:center; gap:7px; border:1.5px solid #b3c2bb; border-radius:999px; background:#fff; min-height:44px; font-size:.95rem; font-weight:700; white-space:nowrap; padding:8px 13px; }
+  .topic-icon { font-size:1.22rem; line-height:1; }
+  .topic-chip [data-topic-count] { font-size:.78rem; font-weight:700; background:var(--leaf-soft); color:var(--leaf); min-width:24px; text-align:center; border-radius:999px; padding:2px 6px; }
+  .topic-chip[data-empty]:not([aria-pressed=true]) { color:var(--muted); background:#f7f7f4; }
+  #finder .topic-chip:hover, #finder .topic-chip[aria-pressed=true] { background:#ffda54; color:var(--ink); border-color:var(--ink); box-shadow:2px 2px var(--ink); }
+  #finder .topic-chip:focus-visible { outline:3px solid var(--leaf); outline-offset:3px; }
+  @media(max-width:600px) { .quick-topics { gap:8px; } .topic-chip { padding:7px 10px; font-size:.9rem; } }
   .check,.tools { display:flex; align-items:center; gap:7px; }
   input[type=checkbox] { accent-color:var(--leaf); width:20px; flex:none; }
   .tools { margin-top:16px; flex-wrap:wrap; }
@@ -117,3 +141,4 @@ const codes = [...new Set(camps.flatMap(c=>c.canton ? [c.canton] : []))].sort((a
   table :global(:is(td,th)) { min-width:150px; border-bottom:1px solid var(--line); padding:12px; vertical-align:top; }
   table :global(th:first-child) { position:sticky; left:0; background:var(--leaf-soft); min-width:90px; }
 </style>
+

@@ -1,7 +1,7 @@
 ---
 import { brands,brandPath,brandName,brandOf,tagline,disclosure } from "../lib/brands";
 import { tr } from "../lib/translate";
-import Panorama from "./Panorama.astro";
+import { activityOf, activityArt } from "../lib/topics";
 import { pathFor, topic, ageLabel, dateLabel } from "../lib/discover";
 import { isOwn, type DayCamp } from "../lib/data";
 import { T, type DcLang } from "../lib/site";
@@ -11,6 +11,7 @@ interface Props { camp: DayCamp; lang: DcLang; full?: boolean }
 const { camp: c, lang, full = false } = Astro.props;
 const L = T[lang];
 const provider=brandOf(c);
+const artIndex=activityArt[activityOf(c)?.[0] ?? "other"];
 function factsOf(c:DayCamp) {
 const hours = c.day_start && c.day_end ? `${c.day_start.slice(0, 5)}–${c.day_end.slice(0, 5)}` : null;
 // Unbekannt bleibt leer: nur zeigen, was belegt ist.
@@ -33,7 +34,7 @@ const link = c.registration_url ?? c.source_url;
 ---
 <article class:list={["camp", {preview: !full}]} data-camp={c.slug} data-aliases={c.aliases?.join(" ")}>
   <div class="art">
-    <Panorama seed={c.slug} />
+    <img class="activity-art" src={`/camp-activities/activity-${String(artIndex).padStart(2,"0")}.webp`} alt="" loading="lazy" decoding="async" width="360" height="270" />
     <span>{topic(c, lang)}</span>
     <button hidden type="button" data-save aria-pressed="false" aria-label={(tr(lang,"Merken: ", "Favori : ", "Save: ", "Salva: ")) + c.title}>♡</button>
   </div>
@@ -107,8 +108,9 @@ const link = c.registration_url ?? c.source_url;
   .info { background: var(--leaf-soft); border-radius: 12px; padding: 14px; }
   .info p, .info ul { margin: 0 0 10px; }
   .art { margin: -18px -20px 16px; position: relative; border-radius: 13px 13px 0 0; overflow: hidden; }
+  .activity-art { display:block; width:100%; height:auto; aspect-ratio:16/10; object-fit:cover; object-position:center; background-color:#ffda54; border-bottom:2px solid var(--ink); }
   .art span, button { position:absolute; top:12px; background:white; border-radius:30px; font-weight:700; }
-  .art span { left:12px; padding:4px 12px; font-size:.85rem; }
+  .art span { left:12px; top:auto; bottom:12px; padding:4px 12px; font-size:.85rem; }
   button { right:12px; border:none; width:44px; height:44px; font-size:26px; color:var(--ink); }
   button[aria-pressed=true] { color:#b8244a; }
   .title { color:inherit; text-decoration:none; }
@@ -121,3 +123,4 @@ const link = c.registration_url ?? c.source_url;
   h1 { font-size:clamp(1.6rem,4vw,2.4rem); }
   [hidden] { display:none!important; }
 </style>
+

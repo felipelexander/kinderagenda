@@ -122,6 +122,7 @@ async function renderMap(matches: Entry[]) {
 
 const grid = cards[0].parentElement!;
 const originalOrder = entries.map((_,i)=>i);
+const topicButtons = Array.from(form.querySelectorAll<HTMLButtonElement>("[data-topic]"));
 function update() {
   const values = new FormData(form);
   const get = (name:string) => String(values.get(name) || "");
@@ -131,6 +132,8 @@ function update() {
   const invalid = invalidTime || !!(from && until && from > until);
   const age = Number(get("age"));
   const dates:string[] = [];
+  const topicCounts = new Map<string,number>();
+  let allCount=0;
   const today=new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Zurich"}).format(new Date());
   const cutoff=new Date(Date.parse(today)+30*86400000).toISOString().slice(0,10);
   const matches = entries.filter((c,i) => {
@@ -155,9 +158,13 @@ function update() {
       (a.variant?.price ?? Infinity)-(b.variant?.price ?? Infinity));
     const period=eligible[0];
     dates.push(period?.start || "9999");
-    const match = !invalid && (!get("topic") || get("topic")===c.topic)
-      && (!get("canton") || c.canton===get("canton"))
+    const eligibleCamp = !invalid && (!get("canton") || c.canton===get("canton"))
       && (!get("saved") || saved.has(c.id)) && period;
+    if (eligibleCamp) {
+      allCount++;
+      topicCounts.set(c.topic,(topicCounts.get(c.topic)??0)+1);
+    }
+    const match = eligibleCamp && (!get("topic") || get("topic")===c.topic) && period;
     if (match && match.variant) {
       const card=cards[i], v=match.variant;
       visible[i]={...c,rows:v.rows,price:v.price};
@@ -180,6 +187,13 @@ function update() {
     cards[i].hidden = !match;
     return match;
   });
+  for(const button of topicButtons) {
+    const name=button.dataset.topic ?? "";
+    const count=name ? topicCounts.get(name)??0 : allCount;
+    button.setAttribute("aria-pressed",String(get("topic")===name));
+    button.toggleAttribute("data-empty",count===0);
+    button.querySelector("[data-topic-count]")!.textContent=String(count);
+  }
   const order = [...originalOrder].sort((i,j)=>{
     const a=visible[i], b=visible[j];
     if (get("sort")==="price") {
@@ -208,6 +222,13 @@ toggle.onclick = () => {
   toggle.setAttribute("aria-expanded",String(!panel.hidden));
   update();
 };
+topicButtons.forEach(button=>button.addEventListener("click",()=>{
+  const field=form.elements.namedItem("topic");
+  if (!(field instanceof HTMLInputElement)) return;
+  const value=button.dataset.topic ?? "";
+  field.value = field.value===value ? "" : value;
+  update();
+}));
 form.oninput = update;
 form.onsubmit = e => {
   e.preventDefault();
@@ -223,3 +244,4 @@ window.addEventListener("pageshow",event=>{if(event.persisted){selection();updat
 root.hidden = false;
 selection();
 update();
+

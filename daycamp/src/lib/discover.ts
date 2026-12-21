@@ -6,12 +6,11 @@ import { formatAge, formatPrice, summary } from "../../../src/lib/i18n";
 export const pathFor = (c: DayCamp, lang: DcLang) =>
   (tr(lang,"", "/fr", "/en", "/it")) + "/camp/" + encodeURIComponent(c.slug);
 
-import { themeOf, topicName } from "./topics";
+import { activityOf, activityLabel } from "./topics";
 import { cantonName } from "../../../src/lib/i18n";
 
 export function topic(c:DayCamp,lang:DcLang) {
-  const theme=themeOf(c);
-  return theme ? topicName(theme,lang) : tr(lang,"Weitere", "Autres", "Other", "Altro");
+  return activityLabel(activityOf(c),lang);
 }
 
 // Swiss providers often specify eligibility by birth year instead of exact age.
@@ -76,3 +75,4 @@ export function entry(c:DayCamp,lang:DcLang) {
   }))};
 }
 export type Entry = ReturnType<typeof entry>;
+

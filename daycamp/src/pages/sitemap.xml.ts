@@ -1,3 +1,4 @@
+import {collections,variants} from "../lib/collections";
 import { brands,brandPath,brandName,brandOf,tagline,disclosure } from "../lib/brands";
 import { localPages } from "../lib/local";
 import { themes, available, topicPath } from "../lib/topics";
@@ -18,6 +19,9 @@ export const GET: APIRoute = async ({ site }) => {
     Object.fromEntries(DC_LANGS.map((l) => [l, PATHS[l].about])),
     ...(["blog","advisor","calendar","quiz"] as const).map(key=>({de:PATHS.de[key],fr:PATHS.fr[key],en:PATHS.en[key],it:PATHS.it[key]})),
   ];
+  groups.push(variants(all));
+  const collectionsById=new Map(DC_LANGS.flatMap(l=>collections(all,l).map(p=>[p.id,p] as const)));
+  for(const p of collectionsById.values())groups.push(variants(all,p));
   for(const b of brands) if(all.some(c=>brandOf(c)===b)) groups.push(Object.fromEntries(DC_LANGS.map(l=>[l,brandPath(b,l)])));
   const places = new Map<string,Record<string,string>>();
   for (const lang of DC_LANGS) for (const page of localPages(all,lang)) {
@@ -43,3 +47,4 @@ export const GET: APIRoute = async ({ site }) => {
   const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${urls.join("")}</urlset>`;
   return new Response(body, { headers: { "Content-Type": "application/xml" } });
 };
+

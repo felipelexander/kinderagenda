@@ -1,3 +1,4 @@
+import {extraHolidays} from "./extraHolidays";
 import { tr } from "./translate";
 import { cantonName, slugify } from "../../../src/lib/i18n";
 import { inLang, MIN_PER_PAGE, type DayCamp } from "./data";
@@ -8,12 +9,13 @@ const edk="https://edudoc.ch/record/240657/files/Schulferien_2027.pdf";
 const geneva="https://www.ge.ch/vacances-scolaires-jours-feries/vacances-scolaires-2026-2027";
 const vaud="https://www.vd.ch/formation/jours-feries-et-vacances-scolaires/jours-feries-et-vacances-scolaires-2027";
 export const seasons = {
+  christmas:["Weihnachtsferien","Vacances de Noël","Christmas holidays","Vacanze di Natale"],
   winter:["Sportferien","Vacances de février","Winter break","Vacanze invernali"],
   spring:["Frühlingsferien","Vacances de printemps","Spring break","Vacanze di primavera"],
   summer:["Sommerferien","Vacances d’été","Summer holidays","Vacanze estive"],
   autumn:["Herbstferien","Vacances d’automne","Autumn break","Vacanze autunnali"],
 };
-export type Period = { canton:string; town?:string; season:keyof typeof seasons; start:string; end:string; source:string };
+export type Period = { region?:string; canton:string; town?:string; season:keyof typeof seasons; start:string; end:string; source:string };
 function period(canton:string,season:Period["season"],start:string,end:string,source=edk,town?:string):Period {
   return {canton,season,start:"2027-"+start,end:"2027-"+end,source,town};
 }
@@ -81,7 +83,7 @@ export const periods = [
   period("BE","summer","07-03","08-15"),
 ];
 // Regional school systems and recommended dates are shown with scope notes only in the calendar.
-export const schoolCalendar:Period[]=[...periods,
+export const schoolCalendar:Period[]=[...periods,...extraHolidays,
   period("AG","spring","04-10","04-25"),
   period("AG","summer","07-17","08-08"),
   period("AG","autumn","10-02","10-17"),
@@ -129,7 +131,7 @@ const names:Record<string,[string,string]> = {
   "Genève":["Genf","Genève"],"Zürich":["Zürich","Zurich"],"Basel":["Basel","Bâle"],
   "Bern":["Bern","Berne"],"Zug":["Zug","Zoug"],"Luzern":["Luzern","Lucerne"],
 };
-function townName(town:string,lang:DcLang) {
+export function townName(town:string,lang:DcLang) {
   if(lang==="it"||lang==="en") return (lang==="en"?{"Genève":"Geneva","Zürich":"Zurich"}:{"Genève":"Ginevra","Zürich":"Zurigo","Bern":"Berna","Basel":"Basilea","Zug":"Zugo","Luzern":"Lucerna"})[town] || town;
   return names[town]?.[lang==="fr"?1:0] || town;
 }

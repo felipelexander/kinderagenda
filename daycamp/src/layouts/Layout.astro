@@ -1,4 +1,5 @@
 ---
+import {directory} from "../lib/collections";
 import Campy from "../components/Campy.astro";
 import { brands,brandPath,brandName,brandOf,tagline,disclosure } from "../lib/brands";
 import { tr } from "../lib/translate";
@@ -14,6 +15,8 @@ interface Props {
   alternates: Partial<Record<DcLang, string>>; // echte Sprachversionen dieser Seite, die eigene muss dabei sein
   noindex?: boolean;
   jsonLd?: object;
+  preview?: number;
+  previewAlt?: string;
 }
 const { lang, title, description, alternates, noindex, jsonLd } = Astro.props;
 const abs = (p: string) => new URL(p, Astro.site!).href;
@@ -21,6 +24,8 @@ const canonical = abs(alternates[lang]!);
 const langs = Object.entries(alternates) as [DcLang, string][];
 const L = T[lang];
 const P = PATHS[lang];
+const image=abs("/share/"+(Astro.props.preview??"home")+".jpg");
+const imageLabel=Astro.props.previewAlt??tr(lang,"Illustrierte Campaktivitäten","Activités de camp illustrées","Illustrated camp activities","Attività illustrate del campo");
 ---
 <!doctype html>
 <html lang={`${lang}-CH`}>
@@ -35,6 +40,17 @@ const P = PATHS[lang];
     {langs.length > 1 && langs.map(([l, p]) => <link rel="alternate" hreflang={`${l}-CH`} href={abs(p)} />)}
     {langs.length > 1 && alternates.de && <link rel="alternate" hreflang="x-default" href={abs(alternates.de)} />}
     {(IS_DEMO || noindex) && <meta name="robots" content="noindex, follow" />}
+    <meta property="og:image" content={image} />
+    <meta property="og:image:alt" content={imageLabel} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:locale" content={lang+"_CH"} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="daycamp.ch" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={image} />
+    <meta name="twitter:image:alt" content={imageLabel} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -97,6 +113,7 @@ const P = PATHS[lang];
       <div class="wrap">
         <a class="brand" href={P.home}>daycamp<span>.ch</span></a>
         <nav class="main-menu" aria-label={tr(lang,"Hauptmenü", "Navigation principale", "Main menu", "Menu principale")}>
+          <a href={directory(lang)}>{tr(lang,"Alter, Orte & Anbieter","Âge, lieux et organisateurs","Age, towns and providers","Età, luoghi e organizzatori")}</a>
           <a href={P.home+"#camps"}>{tr(lang,"Camps finden", "Trouver un camp", "Find camps", "Cerca campi")}</a>
           <a href={P.advisor} aria-current={Astro.url.pathname===P.advisor?"page":undefined}>{tr(lang,"Campberater", "Conseiller", "Camp advisor", "Scegli il campo")}</a>
           <a href={P.blog} aria-current={Astro.url.pathname===P.blog?"page":undefined}>Blog</a>
@@ -118,6 +135,7 @@ const P = PATHS[lang];
         <div><a class="brand" href={P.home}>daycamp<span>.ch</span></a>
           <p>{L.h1}</p><a href="mailto:info@frilingue.ch">info@frilingue.ch</a></div>
         <div><strong>{tr(lang,"Entdecken","Découvrir","Explore","Scopri")}</strong>
+          <a href={directory(lang)}>{tr(lang,"Alter, Orte & Anbieter","Âge, lieux et organisateurs","Age, towns and providers","Età, luoghi e organizzatori")}</a>
           <a href={P.home+"#camps"}>{L.upcoming}</a>
           <a href={P.calendar}>{tr(lang,"Ferienkalender","Vacances scolaires","School holidays","Vacanze scolastiche")}</a>
           <a href={P.advisor}>{tr(lang,"Campberater","Conseiller","Camp advisor","Scegli il campo")}</a>

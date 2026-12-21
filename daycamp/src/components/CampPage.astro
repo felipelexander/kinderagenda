@@ -2,7 +2,10 @@
 import Layout from "../layouts/Layout.astro";
 import CampCard from "./CampCard.astro";
 import { PATHS, DC_LANGS, type DcLang } from "../lib/site";
-import type { DayCamp } from "../lib/data";
+import { loadDayCamps, inLang, type DayCamp } from "../lib/data";
+import {activityArt,activityOf,activityLabel} from "../lib/topics";
+import {tr} from "../lib/translate";
+import {collections,providerUrl,art} from "../lib/collections";
 import { day, pathFor, dateLabel } from "../lib/discover";
 import { summary } from "../../../src/lib/i18n";
 interface Props { camp: DayCamp; lang: DcLang }
@@ -15,23 +18,36 @@ const title=[camp.title,camp.locality && !camp.title.includes(camp.locality) ? c
   camp.organizer_name==="Ecolint" ? camp.venue_name : null,
   camp.dates?.length ? day(camp.starts_at).slice(0,4) : dateLabel(lang,camp.starts_at,camp.ends_at),"daycamp.ch"].filter(Boolean).join(" · ");
 const dates=camp.dates?.length ? camp.dates : [camp];
+const all=await loadDayCamps();
+const organizer=providerUrl(camp,all,lang);
+const activity=activityOf(camp);
+const image=activityArt[activity?.[0]??"other"];
+const regional=collections(all,lang).find(p=>p.kind==="place"&&p.camps.some(c=>c.slug===camp.slug));
+const related=inLang(all,lang).filter(c=>c.slug!==camp.slug).map(c=>{
+  const sameTopic=activity&&activityOf(c)===activity;
+  const sameTown=c.locality&&c.locality===camp.locality;
+  const sameRegion=c.canton&&c.canton===camp.canton;
+  const ageOverlap=(c.age_min??0)<=(camp.age_max??99)&&(camp.age_min??0)<=(c.age_max??99);
+  const score=(sameTopic?8:0)+(sameTown?6:sameRegion?3:0)+(ageOverlap?2:0);
+  return {c,score};
+}).filter(x=>x.score>2).sort((a,b)=>b.score-a.score||a.c.starts_at.localeCompare(b.c.starts_at)).slice(0,3);
 const jsonLd = {
   "@context":"https://schema.org",
   "@graph":dates.map(d=>({
     "@type":"Event", "@id":url+"#"+encodeURIComponent(d.slug), url,
-    name:d.title, description:summary(d,lang) || desc, startDate:day(d.starts_at),
+    image:new URL("/share/"+image+".jpg",Astro.site).href, name:d.title, description:summary(d,lang) || desc, startDate:day(d.starts_at),
     endDate:d.ends_at ? day(d.ends_at) : undefined,
     location:place ? { "@type":"Place", name:camp.venue_name || camp.locality || place,
       address:{ "@type":"PostalAddress", addressLocality:d.locality || undefined,
         streetAddress:camp.address || undefined, postalCode:camp.zip || undefined,
         addressRegion:camp.canton || undefined, addressCountry:camp.canton==="LI"?"LI":"CH" } } : undefined,
-    organizer:camp.organizer_name ? {"@type":"Organization",name:camp.organizer_name} : undefined,
+    organizer:camp.organizer_name ? {"@type":"Organization",name:camp.organizer_name,url:organizer?new URL(organizer,Astro.site).href:undefined} : undefined,
     offers:d.price_chf!=null ? {"@type":"Offer",price:d.price_chf,priceCurrency:"CHF",
       url:d.registration_url || d.source_url} : undefined,
   }))
 };
 ---
-<Layout lang={lang} title={title} description={[camp.title,dateLabel(lang,camp.starts_at,camp.ends_at),camp.locality,desc].filter(Boolean).join(" · ")} jsonLd={jsonLd} alternates={alternates}>
+<Layout lang={lang} preview={image} previewAlt={activityLabel(activity,lang)+" · "+camp.title} title={title} description={[camp.title,dateLabel(lang,camp.starts_at,camp.ends_at),camp.locality,desc].filter(Boolean).join(" · ")} jsonLd={jsonLd} alternates={alternates}>
   <section>
     <nav>
       <a href={PATHS[lang].home}>← {lang==="it"?"Tutti i campi":lang==="en"?"All camps":lang==="de" ? "Alle Camps" : "Tous les camps"}</a>
@@ -39,10 +55,24 @@ const jsonLd = {
         {lang==="it"?"Condividi su WhatsApp":lang==="en"?"Share on WhatsApp":lang==="de" ? "Per WhatsApp teilen" : "Partager sur WhatsApp"}</a>
     </nav>
     <CampCard camp={camp} lang={lang} full />
+    <nav>
+      {organizer && <a href={organizer}>{tr(lang,"Anbieter","Organisateur","Provider","Organizzatore")} · {camp.organizer_name} →</a>}
+      {regional && <a href={regional.path}>{regional.title} →</a>}
+    </nav>
+    {related.length>0 && <aside><h2>{tr(lang,"Ähnliche Camps","Camps similaires","Similar camps","Campi simili")}</h2>
+      {related.map(({c})=><a href={pathFor(c,lang)}>
+        <img loading="lazy" width="88" height="66" alt="" src={art(activityArt[activityOf(c)?.[0]??"other"])}/>
+        <span><strong>{c.title} →</strong><br/>{[c.locality,dateLabel(lang,c.starts_at,c.ends_at)].filter(Boolean).join(" · ")}</span>
+      </a>)}
+    </aside>}
   </section>
 </Layout>
 <script>import "../lib/favorites";</script>
 <style>
+  aside a {display:flex;align-items:center;gap:14px;padding:12px;margin-bottom:10px;background:var(--leaf-soft);border-radius:16px;text-decoration:none;overflow-wrap:anywhere}
+  aside img {border-radius:10px}
+  aside a:hover strong{text-decoration:underline}
   section { max-width:720px; margin:auto; }
   nav { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; margin:24px 0; }
 </style>
+

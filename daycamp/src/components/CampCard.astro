@@ -1,7 +1,7 @@
 ---
 import { brands,brandPath,brandName,brandOf,tagline,disclosure } from "../lib/brands";
 import { tr } from "../lib/translate";
-import { activityOf, activityArt } from "../lib/topics";
+import { activityOf, activityArt,activityLabel } from "../lib/topics";
 import { pathFor, topic, ageLabel, dateLabel } from "../lib/discover";
 import { isOwn, type DayCamp } from "../lib/data";
 import { T, type DcLang } from "../lib/site";
@@ -34,7 +34,7 @@ const link = c.registration_url ?? c.source_url;
 ---
 <article class:list={["camp", {preview: !full}]} data-camp={c.slug} data-aliases={c.aliases?.join(" ")}>
   <div class="art">
-    <img class="activity-art" src={`/camp-activities/activity-${String(artIndex).padStart(2,"0")}.webp`} alt="" loading="lazy" decoding="async" width="360" height="270" />
+    <img class="activity-art" src={`/camp-activities/activity-${String(artIndex).padStart(2,"0")}.webp`} alt={full ? tr(lang,"Illustration","Illustration","Illustration","Illustrazione")+" · "+activityLabel(activityOf(c),lang) : ""} loading={full?"eager":"lazy"} fetchpriority={full?"high":"auto"} decoding="async" width="360" height="270" />
     <span>{topic(c, lang)}</span>
     <button hidden type="button" data-save aria-pressed="false" aria-label={(tr(lang,"Merken: ", "Favori : ", "Save: ", "Salva: ")) + c.title}>♡</button>
   </div>
@@ -123,4 +123,3 @@ const link = c.registration_url ?? c.source_url;
   h1 { font-size:clamp(1.6rem,4vw,2.4rem); }
   [hidden] { display:none!important; }
 </style>
-

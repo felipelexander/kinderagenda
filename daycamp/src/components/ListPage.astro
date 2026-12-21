@@ -8,6 +8,7 @@ import { guides, guidePath } from "../lib/guides";
 import CampIntro from "./CampIntro.astro";
 import Finder from "./Finder.astro";
 import { pathFor } from "../lib/discover";
+import {directory} from "../lib/collections";
 import Layout from "../layouts/Layout.astro";
 import CampCard from "./CampCard.astro";
 import { loadDayCamps, inLang, inCanton, cantonsWithPage, MIN_PER_PAGE } from "../lib/data";
@@ -78,6 +79,7 @@ const jsonLd = camps.length ? {
     <summary>{tr(lang,"Nach Ort und Schulferien", "Par localité et vacances scolaires", "By town and school holidays", "Per località e vacanze scolastiche")}</summary>
     <nav>{regions.map(r=><a href={r.path}>{r.name}{r.season && " · "+r.season} ({r.count})</a>)}</nav>
   </details>}
+  <p><a href={directory(lang)}>{tr(lang,"Camps nach Alter, Ort und Anbieter entdecken","Camps par âge, lieu et organisateur","Browse camps by age, town and provider","Campi per età, luogo e organizzatore")} →</a></p>
   <h2 id="camps">{L.upcoming}</h2>
   {dateCount > camps.length && <p class="total">{lang==="en" ? `${dateCount} sessions across ${camps.length} camps. Open a card for all dates.` : lang==="it" ? `${dateCount} turni in ${camps.length} campi. Apri la scheda per vedere tutte le date.` : lang === "fr"
     ? `${dateCount} sessions dans ${camps.length} offres. Ouvrez une fiche pour voir toutes les dates.`
@@ -121,3 +123,4 @@ const jsonLd = camps.length ? {
   .regions summary { cursor:pointer; font-weight:700; }
   .regions nav { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr)); gap:10px; margin-top:16px; }
 </style>
+

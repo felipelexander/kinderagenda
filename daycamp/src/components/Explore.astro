@@ -12,6 +12,8 @@ const t=(de:string,fr:string,en:string,it:string)=>tr(lang,de,fr,en,it);
 const codes=[...new Set(periods.map(p=>p.canton))].sort((a,b)=>cantonName(lang,a).localeCompare(cantonName(lang,b),lang));
 const regional=mode==="calendar"?localPages(camps,lang):[];
 const scopes:Record<string,string>={
+ AI:t("Abweichungen in Oberegg","Exceptions à Oberegg","Exceptions in Oberegg","Eccezioni a Oberegg"),
+ OW:t("Ohne Engelberg","Hors Engelberg","Excluding Engelberg","Esclusa Engelberg"),
  FR:t("Primarschulen der Stadt","Écoles primaires de la ville","City primary schools","Scuole primarie della città"),
  SO:t("Mittel- und Berufsschulen","Écoles secondaires II et professionnelles","Upper secondary and vocational schools","Scuole medie superiori e professionali"),
  GR:t("Deutsch- und Romanischbünden","Régions germanophone et romanche","German and Romansh regions","Regioni tedesca e romancia"),
@@ -30,6 +32,7 @@ const profiles=[t("Du tüftelst gern!","Tu aimes inventer !","You love inventing
 const live=available(camps,lang,MIN_PER_PAGE);
 ---
 {mode==="calendar" ? <>
+  <p><strong>{t("Die EDK-Daten für 2028 sind provisorisch.","Les dates CDIP 2028 sont provisoires.","The EDK dates for 2028 are provisional.","Le date CDPE 2028 sono provvisorie.")}</strong> {t("Prüft die Daten eurer Schule vor der Buchung.","Vérifiez auprès de votre école avant de réserver.","Check with your school before booking.","Verificate con la scuola prima di prenotare.")}</p>
   <nav>{codes.map(code=><a href={"#"+code}>{code}</a>)}</nav>
   <div class="calendar">{codes.map(code=><section id={code}>
     <h2>{cantonName(lang,code)} · {code}</h2>
@@ -38,11 +41,11 @@ const live=available(camps,lang,MIN_PER_PAGE);
       const matches=during(camps.filter(c=>c.canton===code && (!p.town||c.locality===p.town)),p);
       const count=countDates(matches);
       const areas=regional.filter(r=>r.period===p);
-      const language=code==="VS" ? (["2027-02-20","2027-05-01","2027-06-30","2027-10-09"].includes(p.start)?"DE":"FR") :
-        code==="BE" && p.season!=="summer" ? (["2027-04-10","2027-09-25"].includes(p.start)?"DE":"FR") : "";
+      const language=p.region ?? (code==="VS" ? (["2027-02-20","2027-05-01","2027-06-30","2027-10-09"].includes(p.start)?"DE":"FR") :
+        code==="BE" && p.season!=="summer" ? (["2027-04-10","2027-09-25"].includes(p.start)?"DE":"FR") : "");
       const url=PATHS[lang].home+"?"+new URLSearchParams({holiday:"1",canton:code,from:p.start,until:p.end,q:p.town||""})+"#camps";
       return <div class="period">
-        <strong>{seasons[p.season][DC_LANGS.indexOf(lang)]} {p.town} {language}</strong>
+        <strong>{seasons[p.season][DC_LANGS.indexOf(lang)]} {p.start.slice(0,4)} {p.town} {language}</strong>
         <div><time datetime={p.start}>{dateLabel(lang,p.start,null)}</time> – <time datetime={p.end}>{dateLabel(lang,p.end,null)}</time></div>
         <a href={p.source}>{t("Quelle","Source","Source","Fonte")} ↗</a>
         {count>0 ? <a class="link" href={url}>{t("Termine","Dates","Sessions","Turni")} ({count}) →</a> : <small>{t("Noch keine Termine","Aucune date","No dates yet","Nessuna data")}</small>}

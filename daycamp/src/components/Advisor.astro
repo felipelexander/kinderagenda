@@ -1,4 +1,5 @@
 ---
+import MailAlert from "./MailAlert.astro";
 import {tr} from "../lib/translate";
 import {PATHS,type DcLang} from "../lib/site";
 import type {DayCamp} from "../lib/data";
@@ -77,6 +78,7 @@ const lunch=t("Mit Mittagessen","Repas inclus","Lunch included","Pranzo incluso"
     <p>{t("Camp-Alarm speichert eine Suche mit deinen Antworten in diesem Browser. Neue Termine siehst du beim nächsten Besuch des Beraters. Kein E-Mail-Versand.","Une recherche et tes réponses restent dans ce navigateur. Reviens ici pour voir les nouvelles dates. Aucun e-mail.","Save one search and its answers in this browser. Return to the advisor to see new dates. No email is sent.","Salva una ricerca con le risposte nel browser. Torna qui per vedere le nuove date. Nessuna e-mail.")}</p>
     <button type="button" id="save-watch">{t("Camp-Alarm speichern oder ersetzen","Enregistrer ou remplacer l’alerte","Save or replace alert","Salva o sostituisci avviso")}</button>
   </aside>
+  <MailAlert {lang}/>
   <button id="edit" type="button">{t("Antworten ändern","Modifier mes réponses","Edit answers","Modifica risposte")}</button>
  </div>
  <p role="alert" hidden id="storage-error">{t("Browserspeicher nicht verfügbar.","Stockage indisponible.","Browser storage unavailable.","Memoria non disponibile.")}</p>

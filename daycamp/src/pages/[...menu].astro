@@ -1,5 +1,6 @@
 ---
 import { tr } from "../lib/translate";
+import MailAction from "../components/MailAction.astro";
 import Advisor from "../components/Advisor.astro";
 import Explore from "../components/Explore.astro";
 import Layout from "../layouts/Layout.astro";
@@ -28,6 +29,7 @@ const camps=mode==="blog"?[]:inLang(await loadDayCamps(),lang);
 ---
 <Layout lang={lang} title={title+" | daycamp.ch"} description={description} alternates={{de:PATHS.de[mode],fr:PATHS.fr[mode],en:PATHS.en[mode],it:PATHS.it[mode]}} noindex={mode==="saved" || mode==="soon"}>
   <header><h1>{title}</h1><p>{description}</p></header>
+  {mode==="advisor" && <MailAction {lang}/>}
   {mode==="calendar" || mode==="quiz" ? <Explore {lang} {mode} {camps}/> : mode==="blog" ? <>
     <div class="posts">{guides.map((guide,i)=>
       <a href={guidePath(guide,lang)}>

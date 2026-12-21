@@ -1,0 +1,13 @@
+---
+import {tr} from "../lib/translate";
+import type {DcLang} from "../lib/site";
+interface Props {lang:DcLang}
+const {lang}=Astro.props;
+---
+<section id="mail-action" hidden data-lang={lang}>
+ <button type="button" class="btn"></button>
+ <p role="status" tabindex="-1"></p>
+</section>
+<noscript>{tr(lang,"Bitte aktiviere JavaScript für den E-Mail-Alarm.","Activez JavaScript pour les alertes.","Enable JavaScript for email alerts.","Attiva JavaScript per gli avvisi.")}</noscript>
+<script>import "../lib/mailAlert";</script>
+<style>#mail-action button[hidden] { display:none; }</style>

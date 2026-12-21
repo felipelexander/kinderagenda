@@ -1,0 +1,26 @@
+---
+import {tr} from "../lib/translate";
+import {PATHS,type DcLang} from "../lib/site";
+interface Props {lang:DcLang}
+const {lang}=Astro.props;
+const t=(...args:[string,string,string,string])=>tr(lang,...args);
+---
+<section id="email-alert" hidden>
+ <h3>{t("Neue Camptermine per E-Mail","Nouvelles dates par e-mail","New camp dates by email","Nuove date via e-mail")}</h3>
+ <p>{t("Wir prüfen diese Suche täglich. Nur bei neuen Treffern bekommst du höchstens eine Mail pro Tag. Nach 180 Tagen endet der Alarm. Eine neue Bestätigung ersetzt deine bisherige Suche für diese Adresse.","Chaque jour, nous vérifions cette recherche. Un e-mail par jour maximum en cas de nouveaux résultats. Fin après 180 jours. La confirmation remplace la recherche précédente pour cette adresse.","We check daily and send at most one email per day when there are new matches. The alert expires after 180 days. Confirming replaces the previous search for this address.","Verifichiamo ogni giorno. Riceverai al massimo una mail al giorno se ci sono novità. L’avviso scade dopo 180 giorni. La conferma sostituisce la precedente ricerca per questo indirizzo.")}</p>
+ <form>
+  <label>E-Mail<input type="email" required maxlength="254" autocomplete="email"/></label>
+  <label class="consent"><input type="checkbox" required/>{t("Ich möchte den Camp-Alarm von frilingue GmbH. Adresse und Suchfilter werden in Supabase gespeichert. SendFox erhält meine Adresse und den Mailinhalt für den Versand. Abmeldung über jede Alarm-Mail.","Je souhaite recevoir les alertes de frilingue GmbH. Mon adresse et mes critères sont stockés dans Supabase. SendFox reçoit mon adresse et le contenu pour l’envoi. Désabonnement dans chaque alerte.","I want alerts from frilingue GmbH. Supabase stores my email and filters. SendFox receives my address and the message for delivery. Unsubscribe in any alert.","Desidero gli avvisi di frilingue GmbH. Supabase conserva indirizzo e filtri. SendFox riceve indirizzo e contenuto per l’invio. Cancellazione in ogni avviso.")}</label>
+  <a href={PATHS[lang].legal}>{t("Datenschutz","Confidentialité","Privacy","Privacy")}</a>
+  <button class="btn">{t("Bestätigungslink anfordern","Recevoir le lien","Request confirmation link","Richiedi il link")}</button>
+ </form>
+ <p role="status"></p>
+</section>
+<style>
+ section {border:2px solid var(--leaf);padding:18px;border-radius:18px;margin:22px 0}
+ h3 {margin:0}
+ input[type=email] {display:block;width:100%;padding:12px;box-sizing:border-box;margin:6px 0 16px;border:1px solid var(--ink);border-radius:12px;font:inherit}
+ .consent {display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+ input[type=checkbox] {width:22px;height:22px;flex-shrink:0}
+ button {display:block;cursor:pointer;margin-top:12px;font:inherit}
+</style>

@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {match, identity} from '../functions/daycamp-alerts/match.ts';
+const s={url:'/camp/sport',title:'Sport',topic:'Sport',town:'Zürich',zip:'8000',canton:'ZH',min:8,max:12,start:'2027-07-05',end:'2027-07-09',price:390,lunch:true,half:false};
+const filters={age:'10',price:'400',q:'Zuerich',canton:'ZH',from:s.start,until:s.end,topic:['Sport'],lunch:'on'};
+const fits=(criteria,row=s)=>match([row],{...filters,...criteria},'2027-01-01').length;
+assert.equal(fits({}),1);
+for(const bad of [{age:'13'},{price:'380'},{q:'Bern'},{canton:'BE'},{until:'2027-07-08'},{from:'2027-07-06'},{topic:['Tanz']},{half:'on'}])assert.equal(fits(bad),0);
+assert.equal(fits({},{...s,years:[2018,2019]}),0);
+assert.equal(fits({},{...s,years:[2017,2019]}),1);
+assert.equal(fits({},{...s,price:null}),0);
+assert.equal(fits({},{...s,lunch:false}),0);
+const seen=new Set([identity(s)]);
+const next={...s,start:'2027-07-12',end:'2027-07-16'};
+assert.deepEqual(match([s,next],{...filters,until:''},'2027-01-01').filter(x=>!seen.has(identity(x))),[next]);
+console.log('filters + new sessions OK');

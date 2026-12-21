@@ -1,3 +1,4 @@
+import { brands,brandPath,brandName,brandOf,tagline,disclosure } from "../lib/brands";
 import { localPages } from "../lib/local";
 import { themes, available, topicPath } from "../lib/topics";
 import { pathFor } from "../lib/discover";
@@ -17,6 +18,7 @@ export const GET: APIRoute = async ({ site }) => {
     Object.fromEntries(DC_LANGS.map((l) => [l, PATHS[l].about])),
     ...(["blog","advisor","calendar","quiz"] as const).map(key=>({de:PATHS.de[key],fr:PATHS.fr[key],en:PATHS.en[key],it:PATHS.it[key]})),
   ];
+  for(const b of brands) if(all.some(c=>brandOf(c)===b)) groups.push(Object.fromEntries(DC_LANGS.map(l=>[l,brandPath(b,l)])));
   const places = new Map<string,Record<string,string>>();
   for (const lang of DC_LANGS) for (const page of localPages(all,lang)) {
     const pair=places.get(page.id) ?? {};

@@ -1,4 +1,5 @@
 ---
+import { brands,brandPath,brandName,brandOf,tagline,disclosure } from "../lib/brands";
 import { tr } from "../lib/translate";
 import Panorama from "./Panorama.astro";
 import { pathFor, topic, ageLabel, dateLabel } from "../lib/discover";
@@ -9,6 +10,7 @@ import { formatPrice, summary } from "../../../src/lib/i18n";
 interface Props { camp: DayCamp; lang: DcLang; full?: boolean }
 const { camp: c, lang, full = false } = Astro.props;
 const L = T[lang];
+const provider=brandOf(c);
 function factsOf(c:DayCamp) {
 const hours = c.day_start && c.day_end ? `${c.day_start.slice(0, 5)}–${c.day_end.slice(0, 5)}` : null;
 // Unbekannt bleibt leer: nur zeigen, was belegt ist.
@@ -35,7 +37,7 @@ const link = c.registration_url ?? c.source_url;
     <span>{topic(c, lang)}</span>
     <button hidden type="button" data-save aria-pressed="false" aria-label={(tr(lang,"Merken: ", "Favori : ", "Save: ", "Salva: ")) + c.title}>♡</button>
   </div>
-  {isOwn(c) && <p class="own">{L.own}</p>}
+  {isOwn(c) && <p class="own">{provider ? <a href={brandPath(provider,lang)}>{brandName(provider)} · {disclosure(lang)} ↗</a> : L.own}</p>}
   {full ? <h1>{c.title}</h1> : <h3><a class="title" href={pathFor(c,lang)}>{c.title}</a></h3>}
   <p class="when"><span data-date>{dateLabel(lang,c.starts_at,c.ends_at)}</span>{c.locality && ` · ${c.locality}`}{c.canton && ` (${c.canton})`}{c.venue_name && <span class="venue">{c.venue_name}</span>}</p>
   {(summary(c, lang) || c.dates) && <p class="intro">{summary(c, lang)}</p>}
@@ -82,6 +84,7 @@ const link = c.registration_url ?? c.source_url;
   h3 { margin: 0 0 4px; font-size: 1.15rem; }
   .when { margin: 0 0 8px; color: var(--muted); font-weight: 600; }
   .own { display: inline-block; margin: 0 0 8px; background: var(--sun-soft); color: #7a3300; font-size: .8rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; }
+  .own a {color:inherit;position:relative;z-index:2;text-underline-offset:3px}
   .facts { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 10px 0; }
   .facts li { background: var(--leaf-soft); color: var(--leaf); font-size: .85rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
   .foot { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 12px 0 0; }

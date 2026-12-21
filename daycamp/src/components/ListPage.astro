@@ -1,4 +1,5 @@
 ---
+import { brands,brandPath,brandName,brandOf,tagline,disclosure } from "../lib/brands";
 import { tr } from "../lib/translate";
 // Startseite und Kantonsseiten: gleiche Liste, unterschiedlicher Ausschnitt.
 import { available, themes, themeOf, topicName, topicPath } from "../lib/topics";
@@ -47,6 +48,12 @@ const jsonLd = camps.length ? {
     <a class="btn" href="#camps">{tr(lang,"Daycamp finden", "Trouver un camp", "Find a day camp", "Trova un campo diurno")} ↓</a>
     <a class="submit" href={SITE.submitUrl}>{L.submit}</a>
   </section>}
+  {!theme && !canton && <aside class="partners">
+    <a href={PATHS[lang].about}>{disclosure(lang)} ↗</a>
+    <div>{brands.map(b=><a class="offer" href={brandPath(b,lang)}>
+      <span class={b}></span><strong>{brandName(b)}<small>{tagline(b,lang)}</small></strong> →
+    </a>)}</div>
+  </aside>}
     <nav class="guides" aria-label={tr(lang,"Ratgeber", "Conseils", "Guides", "Guide")}>
       {guides.map((guide,i)=><a href={guidePath(guide,lang)}>
         <small>{tr(lang,"Ratgeber für Eltern", "Conseils aux parents", "For parents", "Per i genitori")} · 0{i+1}</small>
@@ -77,6 +84,17 @@ const jsonLd = camps.length ? {
   {camps.length ? <div class="grid">{camps.map((c) => <CampCard camp={c} lang={lang} />)}</div> : <p>{L.none}</p>}
 </Layout>
 <style>
+  .partners {background:#103648;padding:18px;border-radius:20px;color:white;margin-top:22px}
+  .partners>a {color:white;font-weight:bold;text-underline-offset:4px}
+  .partners div {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:14px;margin-top:12px}
+  .offer {display:flex;align-items:center;gap:12px;background:#ffda54;color:var(--ink);padding:10px 14px 10px 10px;border-radius:14px;font:800 1.45rem var(--display);text-decoration:none}
+  .offer:last-child {background:#b7efdf}
+  .offer:hover strong {text-decoration:underline}
+  .offer span {width:clamp(55px,8vw,88px);aspect-ratio:1;flex:none;border-radius:10px;background:url(/ferien-comic.webp) 0 0/200% 200%}
+  .offer .futurekids {background-position:100% 0}
+  .offer strong {flex:1;min-width:0;overflow-wrap:anywhere}
+  .offer small {display:block;font:600 .95rem/1.25 var(--body);margin-top:4px}
+
   .hero { margin:24px 0; padding:clamp(20px,4vw,44px); background:var(--leaf-soft); border-radius:26px; }
   .hero h1 { max-width:740px; color:#164d39; }
   .hero .lead { color:#34574b; }

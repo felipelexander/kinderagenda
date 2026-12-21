@@ -1,0 +1,1322 @@
+[
+  {
+    "de": {
+      "slug": "acht-jahre",
+      "title": "Welches Daycamp passt mit acht Jahren?",
+      "intro": "Mia liebt Fussball, spielt aber noch in keinem Verein. Zwei Camps nehmen Achtjährige auf. Welches passt besser?",
+      "sections": [
+        [
+          "Worauf es ankommt",
+          "Beim ersten Camp werden Teams nach Jahrgang gebildet, beim zweiten nach Spielerfahrung. Für Mia ist entscheidend, ob ihr jemand in Ruhe die Regeln erklärt und sie gleich mitspielen kann."
+        ],
+        [
+          "Vor der Buchung",
+          "Fragt nach der ersten Übung am Montag. Die Antwort verrät mehr über den Einstieg als die Bezeichnung «für alle»."
+        ]
+      ],
+      "tip": "Liegt der Geburtstag in der Campwoche, klärt den Stichtag vor der Anmeldung."
+    },
+    "fr": {
+      "slug": "huit-ans",
+      "title": "Quel camp à huit ans ?",
+      "intro": "Mia aime le foot mais débute. Deux camps acceptent les enfants de huit ans.",
+      "sections": [
+        [
+          "Le point clé",
+          "Le premier répartit les équipes par âge, le second par expérience. Mia a besoin de temps pour comprendre les règles."
+        ],
+        [
+          "Avant de réserver",
+          "Demandez comment se passe le premier exercice du lundi et qui accompagne les débutants."
+        ]
+      ],
+      "tip": "Vérifiez la date de référence pour l’âge."
+    },
+    "en": {
+      "slug": "age-eight",
+      "title": "Which camp suits an eight-year-old?",
+      "intro": "Mia loves football but has never played in a club. Two camps accept her age.",
+      "sections": [
+        [
+          "What matters",
+          "One groups by year of birth, the other by experience. Mia needs someone to explain the rules and help her join in."
+        ],
+        [
+          "Before booking",
+          "Ask the coach to describe Monday’s first drill and how beginners take part."
+        ]
+      ],
+      "tip": "Check which date determines eligibility."
+    },
+    "it": {
+      "slug": "otto-anni",
+      "title": "Quale campo scegliere a otto anni?",
+      "intro": "Mia ama il calcio ma non ha mai giocato in una squadra. Due campi accettano la sua età.",
+      "sections": [
+        [
+          "Il punto chiave",
+          "Uno divide i gruppi per anno di nascita, l’altro per esperienza. A Mia serve tempo per capire le regole."
+        ],
+        [
+          "Prima di prenotare",
+          "Chiedete chi aiuta i principianti e come si svolge il primo esercizio del lunedì."
+        ]
+      ],
+      "tip": "Verificate la data di riferimento per l’età."
+    }
+  },
+  {
+    "de": {
+      "slug": "computercamp",
+      "title": "Computercamp für Anfänger oder Fortgeschrittene?",
+      "intro": "Ein Kind spielt gern am Tablet und möchte ein eigenes Spiel bauen. Braucht es dafür schon Programmiererfahrung?",
+      "sections": [
+        [
+          "Worauf es ankommt",
+          "Lasst das Kind eine Spielregel erklären. «Wenn die Figur den Stern berührt, gibt es einen Punkt» ist schon eine Idee für ein erstes Projekt mit Programmierblöcken."
+        ],
+        [
+          "Vor der Buchung",
+          "Fragt, ob die Kinder eine Vorlage verändern oder selbst beginnen. Wer noch nie eine Maus benutzt hat, profitiert von einer Einführung am Gerät."
+        ]
+      ],
+      "tip": "Klären, ob ein Laptop gestellt wird und wie sich das Projekt zu Hause öffnen lässt."
+    },
+    "fr": {
+      "slug": "informatique",
+      "title": "Premier camp informatique",
+      "intro": "Votre enfant joue sur tablette et veut créer un jeu. Faut-il déjà coder ?",
+      "sections": [
+        [
+          "Le point clé",
+          "Inventez une règle comme « toucher une étoile rapporte un point ». C’est une première idée à traduire en blocs."
+        ],
+        [
+          "Avant de réserver",
+          "Demandez si les enfants adaptent un modèle et si une initiation à la souris est prévue."
+        ]
+      ],
+      "tip": "Vérifiez le prêt du matériel et l’accès au projet après le camp."
+    },
+    "en": {
+      "slug": "coding",
+      "title": "Is a coding camp right for a beginner?",
+      "intro": "Your child plays on a tablet and wants to make a game. Do they need experience?",
+      "sections": [
+        [
+          "What matters",
+          "Try inventing a rule together. Touching a star earns one point. That is a first idea to build with coding blocks."
+        ],
+        [
+          "Before booking",
+          "Ask if children adapt a starter project and whether staff teach beginners to use a mouse."
+        ]
+      ],
+      "tip": "Check laptop provision and how to reopen the project at home."
+    },
+    "it": {
+      "slug": "informatica",
+      "title": "Primo campo di programmazione",
+      "intro": "Chi gioca sul tablet e vuole creare un gioco deve già saper programmare?",
+      "sections": [
+        [
+          "Il punto chiave",
+          "Inventate una regola. Toccare una stella vale un punto. Ecco una prima idea da realizzare con i blocchi."
+        ],
+        [
+          "Prima di prenotare",
+          "Chiedete se si modifica un modello e se si impara a usare il mouse."
+        ]
+      ],
+      "tip": "Verificate la disponibilità del computer e come riaprire il progetto a casa."
+    }
+  },
+  {
+    "de": {
+      "slug": "sprachcamp",
+      "title": "Englischcamp ohne Vorkenntnisse?",
+      "intro": "Beim Bestellen eines Snacks traut sich Leo ein englisches Wort zu. Vor einer Gruppe sprechen möchte er noch nicht.",
+      "sections": [
+        [
+          "Worauf es ankommt",
+          "Ein Rollenspiel zu zweit mit Bildkarten bietet einen anderen Einstieg als ein Vortrag. Fragt die Leitung nach einem Beispiel für die erste Sprachaufgabe und nach der Gruppeneinteilung."
+        ],
+        [
+          "Vor der Buchung",
+          "Für die Pause ist wichtig, wie ein Kind um Hilfe bitten kann, wenn ihm die Wörter fehlen. Klärt, welche Sprache die Betreuung versteht."
+        ]
+      ],
+      "tip": "Probiert zu Hause eine Mini-Bestellung mit zwei echten Früchten aus."
+    },
+    "fr": {
+      "slug": "anglais",
+      "title": "Un camp d’anglais sans bases ?",
+      "intro": "Léo ose commander un fruit mais hésite à parler devant le groupe.",
+      "sections": [
+        [
+          "Le point clé",
+          "Un jeu à deux avec des images peut faciliter le premier échange. Demandez un exemple d’activité et la composition des groupes."
+        ],
+        [
+          "Avant de réserver",
+          "Vérifiez dans quelle langue Léo pourra demander de l’aide pendant la pause."
+        ]
+      ],
+      "tip": "Jouez au marchand avec deux fruits à la maison."
+    },
+    "en": {
+      "slug": "english",
+      "title": "English camp from scratch",
+      "intro": "Leo can ask for a fruit but feels shy speaking to a group.",
+      "sections": [
+        [
+          "What matters",
+          "A paired game with pictures can make speaking easier. Ask about the first activity and how groups are formed."
+        ],
+        [
+          "Before booking",
+          "Find out how Leo can ask for help at break if he cannot find the English words."
+        ]
+      ],
+      "tip": "Try a pretend fruit shop at home."
+    },
+    "it": {
+      "slug": "inglese",
+      "title": "Campo di inglese partendo da zero",
+      "intro": "Leo riesce a chiedere un frutto ma esita a parlare davanti al gruppo.",
+      "sections": [
+        [
+          "Il punto chiave",
+          "Un gioco a coppie con immagini facilita il primo scambio. Chiedete un esempio di attività e come si formano i gruppi."
+        ],
+        [
+          "Prima di prenotare",
+          "Verificate in quale lingua Leo può chiedere aiuto durante la pausa."
+        ]
+      ],
+      "tip": "Provate a giocare al mercato con due frutti."
+    }
+  },
+  {
+    "de": {
+      "slug": "randzeiten",
+      "title": "Passt der Camptag zum Arbeitsweg?",
+      "intro": "Um 17 Uhr ist Abholung. Der Arbeitstag endet um 16.30 Uhr und der Bus braucht 22 Minuten. Klingt machbar?",
+      "sections": [
+        [
+          "Worauf es ankommt",
+          "Von der Haltestelle bis zur Halle sind es nochmals zehn Minuten. Damit fehlen bereits zwei Minuten, selbst wenn der Bus pünktlich fährt. Rechnet auch den Weg aus dem Büro mit."
+        ],
+        [
+          "Vor der Buchung",
+          "Fragt nach einer betreuten Spätabholung, ihren Kosten und der letzten verbindlichen Abholzeit. Ein offener Sportplatz ist noch keine Anschlussbetreuung."
+        ]
+      ],
+      "tip": "Prüft den Freitagsplan separat. Eine Abschlussvorführung kann früher beginnen."
+    },
+    "fr": {
+      "slug": "horaires",
+      "title": "Le trajet après le travail",
+      "intro": "Vous finissez à 16 h 30. Le bus prend 22 minutes et la sortie est à 17 h.",
+      "sections": [
+        [
+          "Le point clé",
+          "Ajoutez dix minutes de marche jusqu’à la salle. Même à l’heure, vous arrivez deux minutes trop tard."
+        ],
+        [
+          "Avant de réserver",
+          "Demandez si une garde tardive existe, son tarif et l’heure limite."
+        ]
+      ],
+      "tip": "Vérifiez si le spectacle du vendredi commence plus tôt."
+    },
+    "en": {
+      "slug": "commute",
+      "title": "Can you make pick-up after work?",
+      "intro": "Work ends at 4.30 pm. The bus takes 22 minutes and pick-up is at five.",
+      "sections": [
+        [
+          "What matters",
+          "Add ten minutes from the stop to the hall. Even on time you are already two minutes late."
+        ],
+        [
+          "Before booking",
+          "Ask whether supervised late care is available, what it costs and when it ends."
+        ]
+      ],
+      "tip": "Check if Friday’s show starts earlier."
+    },
+    "it": {
+      "slug": "tragitto",
+      "title": "Si arriva in tempo dopo il lavoro?",
+      "intro": "Si esce alle 16.30. Il bus impiega 22 minuti e il ritiro è alle 17.",
+      "sections": [
+        [
+          "Il punto chiave",
+          "Aggiungete dieci minuti a piedi fino alla palestra. Anche in orario arriverete due minuti dopo."
+        ],
+        [
+          "Prima di prenotare",
+          "Chiedete se esiste un servizio di custodia prolungata, quanto costa e fino a quando."
+        ]
+      ],
+      "tip": "Controllate l’orario dello spettacolo di venerdì."
+    }
+  },
+  {
+    "de": {
+      "slug": "kosten",
+      "title": "Was kostet eine Campwoche wirklich?",
+      "intro": "Zwei erfundene Angebote kosten CHF 320 und CHF 380 für fünf Tage. Beim günstigeren kommen Mittagessen und Frühbetreuung dazu.",
+      "sections": [
+        [
+          "Worauf es ankommt",
+          "Bei CHF 12 fürs Essen und CHF 8 für die Betreuung pro Tag sind das CHF 100 extra. Das erste Angebot kostet damit CHF 420. Sind beide Leistungen im zweiten enthalten, spart ihr dort CHF 40."
+        ],
+        [
+          "Vor der Buchung",
+          "Rechnet nur mit den Tagen, an denen ihr die Zusatzleistung tatsächlich braucht und einzeln buchen könnt. Ergänzt noch Fahrt und Material."
+        ]
+      ],
+      "tip": "Lasst euch vor der Zahlung den Gesamtbetrag für eure konkrete Woche bestätigen."
+    },
+    "fr": {
+      "slug": "budget",
+      "title": "Calculer le vrai prix de la semaine",
+      "intro": "Exemple fictif pour cinq jours à CHF 320 ou CHF 380.",
+      "sections": [
+        [
+          "Le point clé",
+          "Ajoutez CHF 12 de repas et CHF 8 de garde par jour au premier prix. Il atteint CHF 420, soit CHF 40 de plus si le second inclut les deux."
+        ],
+        [
+          "Avant de réserver",
+          "Vérifiez si les suppléments se réservent à la journée. Ajoutez transport et matériel."
+        ]
+      ],
+      "tip": "Faites confirmer le total avant le paiement."
+    },
+    "en": {
+      "slug": "budget",
+      "title": "What does a week really cost?",
+      "intro": "Imagine two five-day offers at CHF 320 and CHF 380.",
+      "sections": [
+        [
+          "What matters",
+          "Add CHF 12 for lunch and CHF 8 for early care each day to the first. At CHF 420 it costs CHF 40 more if the second includes both."
+        ],
+        [
+          "Before booking",
+          "Check whether extras can be booked by day. Include fares and equipment."
+        ]
+      ],
+      "tip": "Get the final total before paying."
+    },
+    "it": {
+      "slug": "budget",
+      "title": "Quanto costa davvero una settimana?",
+      "intro": "Esempio ipotetico per cinque giorni a CHF 320 o CHF 380.",
+      "sections": [
+        [
+          "Il punto chiave",
+          "Aggiungete al primo CHF 12 per il pranzo e CHF 8 di custodia al giorno. Diventano CHF 420, ossia CHF 40 in più se il secondo include tutto."
+        ],
+        [
+          "Prima di prenotare",
+          "Verificate se gli extra si prenotano a giornata. Aggiungete viaggio e materiale."
+        ]
+      ],
+      "tip": "Fatevi confermare il totale prima del pagamento."
+    }
+  },
+  {
+    "de": {
+      "slug": "geschwister",
+      "title": "Zwei Geschwister, zwei Abholorte",
+      "intro": "Ein Kind möchte tanzen, das andere Roboter bauen. Beide Kurse enden um 16 Uhr in verschiedenen Gebäuden.",
+      "sections": [
+        [
+          "Worauf es ankommt",
+          "Zeichnet für jedes Kind ein Zeitfenster von der frühesten bis zur spätesten Abholung. Prüft, ob in die Überschneidung auch der Fussweg zwischen den Eingängen passt."
+        ],
+        [
+          "Vor der Buchung",
+          "Falls das knapp wird, fragt vor der Buchung nach einem gemeinsamen Übergabepunkt oder einer zweiten abholberechtigten Person."
+        ]
+      ],
+      "tip": "Markiert Treffpunkte auf einem Foto. Der Name der Schulanlage allein ist oft zu ungenau."
+    },
+    "fr": {
+      "slug": "fratrie",
+      "title": "Deux enfants, deux sorties",
+      "intro": "Danse et robotique finissent à 16 h dans deux bâtiments.",
+      "sections": [
+        [
+          "Le point clé",
+          "Tracez les plages de sortie autorisées. Le trajet entre les entrées tient-il dans le temps disponible ?"
+        ],
+        [
+          "Avant de réserver",
+          "Demandez un point commun ou faites autoriser une seconde personne avant la réservation."
+        ]
+      ],
+      "tip": "Marquez les entrées sur une photo."
+    },
+    "en": {
+      "slug": "siblings",
+      "title": "Two children, two pick-ups",
+      "intro": "Dance and robotics finish at four in different buildings.",
+      "sections": [
+        [
+          "What matters",
+          "Mark the earliest and latest collection times for each child. Can you walk between entrances in the overlap?"
+        ],
+        [
+          "Before booking",
+          "Arrange a common meeting point or authorise another adult before booking."
+        ]
+      ],
+      "tip": "Mark the right doors on a photo."
+    },
+    "it": {
+      "slug": "fratelli",
+      "title": "Due figli, due uscite",
+      "intro": "Danza e robotica finiscono alle 16 in due edifici.",
+      "sections": [
+        [
+          "Il punto chiave",
+          "Segnate gli intervalli di ritiro consentiti. C’è tempo per camminare tra le due entrate?"
+        ],
+        [
+          "Prima di prenotare",
+          "Chiedete un punto comune o autorizzate un secondo adulto prima di prenotare."
+        ]
+      ],
+      "tip": "Segnate le entrate su una foto."
+    }
+  },
+  {
+    "de": {
+      "slug": "halbtag",
+      "title": "Halbtags oder ganztags?",
+      "intro": "Nach dem Schwimmkurs ist Nila zufrieden, aber müde. Würde ein ganzer Tag im Camp sie überfordern?",
+      "sections": [
+        [
+          "Worauf es ankommt",
+          "Schaut euch die Zeit direkt nach dem Mittagessen an. Ein ruhiges Atelier mit freier Wahl kann weniger anstrengend sein als ein zweiter Trainingsblock mit Gruppenwechsel."
+        ],
+        [
+          "Vor der Buchung",
+          "Vergleicht auch den Heimweg. Ein halber Tag mit zwei langen Fahrten lässt manchmal wenig Zeit zum Ausruhen."
+        ]
+      ],
+      "tip": "Fragt, ob das Mittagessen beim Halbtag vor oder nach der Abholung stattfindet."
+    },
+    "fr": {
+      "slug": "demi-journee",
+      "title": "Matinée ou journée ?",
+      "intro": "Après la piscine, Nila est heureuse mais fatiguée.",
+      "sections": [
+        [
+          "Le point clé",
+          "Un atelier libre après le repas peut être plus calme qu’un deuxième entraînement."
+        ],
+        [
+          "Avant de réserver",
+          "Comptez aussi les trajets. Deux longs voyages réduisent le repos à la maison."
+        ]
+      ],
+      "tip": "Le repas précède-t-il la sortie de midi ?"
+    },
+    "en": {
+      "slug": "half-day",
+      "title": "Half day or full day?",
+      "intro": "Nila is happy but tired after swimming.",
+      "sections": [
+        [
+          "What matters",
+          "Check the hour after lunch. A quiet choice of crafts may feel different from another training session."
+        ],
+        [
+          "Before booking",
+          "Include both journeys when calculating time left to rest at home."
+        ]
+      ],
+      "tip": "Does the morning session include lunch?"
+    },
+    "it": {
+      "slug": "mezza-giornata",
+      "title": "Mezza giornata o intera?",
+      "intro": "Dopo la piscina Nila è felice ma stanca.",
+      "sections": [
+        [
+          "Il punto chiave",
+          "Un laboratorio libero dopo pranzo può essere più tranquillo di un secondo allenamento."
+        ],
+        [
+          "Prima di prenotare",
+          "Calcolate anche i viaggi per capire quanto riposo rimane a casa."
+        ]
+      ],
+      "tip": "Il pranzo precede il ritiro di mezzogiorno?"
+    }
+  },
+  {
+    "de": {
+      "slug": "ferienplan",
+      "title": "Schulferien und Campdaten abgleichen",
+      "intro": "Im Ferienkalender ist eine Woche markiert. Gilt sie auch für die Schule eures Kindes?",
+      "sections": [
+        [
+          "Worauf es ankommt",
+          "Beginnt beim Jahresplan der eigenen Schule. Übertragt den letzten und ersten Unterrichtstag in den Familienkalender. Kantonale Angaben dienen zur Orientierung, lokale Abweichungen sind möglich."
+        ],
+        [
+          "Vor der Buchung",
+          "Legt die einzelnen Camptage darüber. Prüft bei Feiertagen, ob der Anbieter an diesem Tag öffnet und ob die Woche entsprechend kürzer ist."
+        ]
+      ],
+      "tip": "Notiert ungedeckte Tage einzeln, bevor ihr Urlaub einreicht."
+    },
+    "fr": {
+      "slug": "calendrier",
+      "title": "Aligner vacances et camp",
+      "intro": "La semaine du calendrier correspond-elle à votre école ?",
+      "sections": [
+        [
+          "Le point clé",
+          "Reportez les deux jours de classe qui encadrent les vacances selon le plan de l’école. Les dates locales peuvent varier."
+        ],
+        [
+          "Avant de réserver",
+          "Superposez les jours du camp et vérifiez les fermetures les jours fériés."
+        ]
+      ],
+      "tip": "Listez les jours sans garde avant de poser congé."
+    },
+    "en": {
+      "slug": "calendar",
+      "title": "Match school and camp dates",
+      "intro": "Does the holiday calendar match your school?",
+      "sections": [
+        [
+          "What matters",
+          "Mark the last and first school days using your school’s own timetable. Local dates may differ."
+        ],
+        [
+          "Before booking",
+          "Overlay the camp days and check public holiday closures."
+        ]
+      ],
+      "tip": "List uncovered days before requesting leave."
+    },
+    "it": {
+      "slug": "calendario",
+      "title": "Confrontare vacanze e date",
+      "intro": "Il calendario coincide con quello della scuola?",
+      "sections": [
+        [
+          "Il punto chiave",
+          "Segnate ultimo e primo giorno di lezione dal piano scolastico locale. Le date possono variare."
+        ],
+        [
+          "Prima di prenotare",
+          "Sovrapponete i giorni del campo e verificate le chiusure festive."
+        ]
+      ],
+      "tip": "Elencate i giorni scoperti prima di chiedere ferie."
+    }
+  },
+  {
+    "de": {
+      "slug": "robotik",
+      "title": "Robotik oder Programmieren?",
+      "intro": "Ein Roboter fährt am Ziel vorbei. Was würde dein Kind lieber tun, die Räder umbauen oder die Fahrzeit im Code ändern?",
+      "sections": [
+        [
+          "Worauf es ankommt",
+          "Wer gern tüftelt und Teile in die Hand nimmt, kann nach einem Robotikkurs mit eigener Bauzeit suchen. Manche Workshops nutzen bereits fertige Modelle."
+        ],
+        [
+          "Vor der Buchung",
+          "Wer lieber Figuren zeichnet und Geschichten erfindet, findet vielleicht im Spieldesign mehr Raum dafür. Fragt, wie viel im Kurs frei gestaltet wird."
+        ]
+      ],
+      "tip": "Lasst euch ein typisches Abschlussprojekt beschreiben und fragt, was die Kinder daran selbst entscheiden."
+    },
+    "fr": {
+      "slug": "robotique",
+      "title": "Robotique ou programmation ?",
+      "intro": "Le robot va trop loin. Changer les roues ou modifier le code ?",
+      "sections": [
+        [
+          "Le point clé",
+          "Pour qui aime assembler, vérifiez si les enfants construisent le robot ou utilisent un modèle prêt."
+        ],
+        [
+          "Avant de réserver",
+          "Si votre enfant invente des histoires, demandez quelle place le jeu laisse à la création."
+        ]
+      ],
+      "tip": "Quelles décisions prend l’enfant dans le projet final ?"
+    },
+    "en": {
+      "slug": "robotics",
+      "title": "Robotics or coding?",
+      "intro": "A robot overshoots. Would your child change its wheels or edit the code?",
+      "sections": [
+        [
+          "What matters",
+          "For hands-on builders check whether children assemble the robot or receive a finished model."
+        ],
+        [
+          "Before booking",
+          "Storytellers might prefer game design. Ask how much creative freedom the course allows."
+        ]
+      ],
+      "tip": "Which parts of the final project does the child choose?"
+    },
+    "it": {
+      "slug": "robotica",
+      "title": "Robotica o programmazione?",
+      "intro": "Il robot va troppo lontano. Cambiare le ruote o il codice?",
+      "sections": [
+        [
+          "Il punto chiave",
+          "Per chi ama costruire verificate se il robot si monta o viene consegnato pronto."
+        ],
+        [
+          "Prima di prenotare",
+          "Chi inventa storie potrebbe preferire creare giochi. Quanto spazio è lasciato alla fantasia?"
+        ]
+      ],
+      "tip": "Quali decisioni prende il bambino nel progetto finale?"
+    }
+  },
+  {
+    "de": {
+      "slug": "mittagessen",
+      "title": "Mittagessen im Daycamp",
+      "intro": "«Verpflegung inklusive» lässt offen, was genau in die Tasche gehört. Plant den Tag vom ersten Znüni bis zur Heimfahrt.",
+      "sections": [
+        [
+          "Worauf es ankommt",
+          "Fragt, ob die Kinder am Ausflugstag ein Lunchpaket erhalten. Ein warmes Mittagessen am Standort sagt wenig über den Mittwoch im Wald aus."
+        ],
+        [
+          "Vor der Buchung",
+          "Falls ihr selbst einpackt, klärt Kühlung, erlaubte Lebensmittel und Trinkwasser vor Ort. Probiert gemeinsam, ob sich die Dose ohne Hilfe öffnen lässt."
+        ]
+      ],
+      "tip": "Beschriftet Flasche und Deckel einzeln, damit sie nach der Pause wieder zusammenfinden."
+    },
+    "fr": {
+      "slug": "repas",
+      "title": "Déjeuner au camp",
+      "intro": "Que couvre exactement la mention « repas compris » ?",
+      "sections": [
+        [
+          "Le point clé",
+          "Demandez si un pique-nique est fourni le jour de la sortie en forêt."
+        ],
+        [
+          "Avant de réserver",
+          "Pour une boîte maison, vérifiez la conservation au frais et les aliments permis. Testez l’ouverture ensemble."
+        ]
+      ],
+      "tip": "Marquez séparément gourde et bouchon."
+    },
+    "en": {
+      "slug": "lunch",
+      "title": "Lunch at day camp",
+      "intro": "What does “meals included” cover from morning break to pick-up?",
+      "sections": [
+        [
+          "What matters",
+          "Ask whether a packed lunch is provided on the forest outing day."
+        ],
+        [
+          "Before booking",
+          "If packing food, check refrigeration, permitted ingredients and water access. Try opening the box together."
+        ]
+      ],
+      "tip": "Label the bottle and lid separately."
+    },
+    "it": {
+      "slug": "pranzo",
+      "title": "Pranzo al campo",
+      "intro": "Cosa comprende la voce « pasti inclusi »?",
+      "sections": [
+        [
+          "Il punto chiave",
+          "Chiedete se il giorno della gita nel bosco è previsto un pranzo al sacco."
+        ],
+        [
+          "Prima di prenotare",
+          "Per il cibo da casa verificate refrigerazione, alimenti ammessi e acqua. Provate ad aprire il contenitore insieme."
+        ]
+      ],
+      "tip": "Etichettate borraccia e tappo separatamente."
+    }
+  },
+  {
+    "de": {
+      "slug": "allergien",
+      "title": "Allergien vor dem Camp besprechen",
+      "intro": "Das Anmeldeformular hat nur ein kleines Feld für Allergien. Wie erreicht die Information auch die Betreuung am Ausflugstag?",
+      "sections": [
+        [
+          "Worauf es ankommt",
+          "Vereinbart vor der Buchung ein Gespräch mit der verantwortlichen Person. Besprecht den individuellen ärztlichen Notfallplan und klärt, ob das Team ihn auch unterwegs umsetzen kann."
+        ],
+        [
+          "Vor der Buchung",
+          "Geht gemeinsam die Übergabe am Morgen, den Zugang zu verordneten Medikamenten und die Zuständigkeit bei einem Personalwechsel durch."
+        ]
+      ],
+      "tip": "Lasst euch die Vereinbarung bestätigen und aktualisiert die erreichbaren Notfallkontakte."
+    },
+    "fr": {
+      "slug": "allergies",
+      "title": "Parler des allergies avant le camp",
+      "intro": "Qui reçoit les informations lors d’une excursion ?",
+      "sections": [
+        [
+          "Le point clé",
+          "Avant de réserver, revoyez le plan médical individuel avec la personne responsable et vérifiez sa mise en œuvre en sortie."
+        ],
+        [
+          "Avant de réserver",
+          "Clarifiez la remise des médicaments prescrits et le relais entre adultes."
+        ]
+      ],
+      "tip": "Confirmez l’accord et actualisez les contacts d’urgence."
+    },
+    "en": {
+      "slug": "allergies",
+      "title": "Discussing allergies before camp",
+      "intro": "Who receives the allergy information on trip days?",
+      "sections": [
+        [
+          "What matters",
+          "Before booking, review the child’s medical emergency plan with the lead and check they can follow it off site."
+        ],
+        [
+          "Before booking",
+          "Agree how prescribed medication is handed over and who takes responsibility at shift changes."
+        ]
+      ],
+      "tip": "Confirm arrangements and update emergency contacts."
+    },
+    "it": {
+      "slug": "allergie",
+      "title": "Allergie prima del campo",
+      "intro": "Chi riceve le informazioni in gita?",
+      "sections": [
+        [
+          "Il punto chiave",
+          "Prima di prenotare esaminate il piano medico individuale con il responsabile e verificate che sia applicabile fuori sede."
+        ],
+        [
+          "Prima di prenotare",
+          "Chiarite la consegna dei farmaci prescritti e le responsabilità al cambio di turno."
+        ]
+      ],
+      "tip": "Confermate gli accordi e aggiornate i contatti di emergenza."
+    }
+  },
+  {
+    "de": {
+      "slug": "regen",
+      "title": "Was passiert bei Regen?",
+      "intro": "Eine Woche Outdoorcamp ist gebucht. Jetzt zeigt die Prognose drei Regentage. Was muss am Montag mit?",
+      "sections": [
+        [
+          "Worauf es ankommt",
+          "Unterscheidet normalen Regen vom Abbruch einer Aktivität. Fragt nach dem Ersatzort und danach, ob sich bei einem Wechsel auch der Treffpunkt verschiebt."
+        ],
+        [
+          "Vor der Buchung",
+          "Packt trockene Kleidung in einen verschlossenen Beutel und einen leeren für nasse Sachen. Prüft vorher, ob Ersatzschuhe im Camp bleiben dürfen."
+        ]
+      ],
+      "tip": "Speichert den Kommunikationskanal für kurzfristige Änderungen bei allen Personen, die abholen."
+    },
+    "fr": {
+      "slug": "pluie",
+      "title": "Et s’il pleut ?",
+      "intro": "Trois jours de pluie sont annoncés pour le camp en plein air.",
+      "sections": [
+        [
+          "Le point clé",
+          "Demandez quelles activités continuent dehors et si le lieu de rendez-vous change en cas de repli."
+        ],
+        [
+          "Avant de réserver",
+          "Préparez un sac fermé pour le linge sec et un autre pour les affaires mouillées."
+        ]
+      ],
+      "tip": "Partagez le canal des annonces avec chaque adulte qui vient chercher l’enfant."
+    },
+    "en": {
+      "slug": "rain",
+      "title": "What happens in the rain?",
+      "intro": "Three wet days are forecast for outdoor camp.",
+      "sections": [
+        [
+          "What matters",
+          "Ask what continues outside and whether the backup venue changes the meeting point."
+        ],
+        [
+          "Before booking",
+          "Pack dry clothes in a sealed bag and a spare bag for wet kit."
+        ]
+      ],
+      "tip": "Share the update channel with everyone doing pick-up."
+    },
+    "it": {
+      "slug": "pioggia",
+      "title": "E se piove?",
+      "intro": "Sono previsti tre giorni di pioggia al campo all’aperto.",
+      "sections": [
+        [
+          "Il punto chiave",
+          "Chiedete cosa continua fuori e se la sede alternativa cambia il ritrovo."
+        ],
+        [
+          "Prima di prenotare",
+          "Preparate un sacchetto chiuso per il cambio asciutto e uno per i vestiti bagnati."
+        ]
+      ],
+      "tip": "Condividete il canale degli avvisi con chi ritira i bambini."
+    }
+  },
+  {
+    "de": {
+      "slug": "schwimmen",
+      "title": "Schwimmcamp und Kursniveau",
+      "intro": "Im flachen Becken taucht Lin gerne. Im tiefen Wasser möchte sie am Rand bleiben. Welcher Kurs passt?",
+      "sections": [
+        [
+          "Worauf es ankommt",
+          "Beschreibt der Leitung genau, was Lin selbständig macht und wo sie Hilfe braucht. Begriffe wie «Anfänger» können je nach Kurs etwas anderes bedeuten."
+        ],
+        [
+          "Vor der Buchung",
+          "Fragt nach der Einteilung am ersten Tag, der Aufsicht beim Wechsel zwischen Becken und der Möglichkeit, die Gruppe zu wechseln."
+        ]
+      ],
+      "tip": "Klärt auch, wer beim Umziehen hilft und an welcher Tür ihr euer Kind übernehmt."
+    },
+    "fr": {
+      "slug": "natation",
+      "title": "Quel niveau en natation ?",
+      "intro": "Lin plonge dans le petit bassin mais reste au bord en eau profonde.",
+      "sections": [
+        [
+          "Le point clé",
+          "Décrivez précisément au responsable ce que Lin fait seule et où elle a besoin d’aide."
+        ],
+        [
+          "Avant de réserver",
+          "Demandez comment les groupes sont formés et qui surveille les changements de bassin."
+        ]
+      ],
+      "tip": "Clarifiez l’aide au vestiaire et le lieu de sortie."
+    },
+    "en": {
+      "slug": "swimming",
+      "title": "Which swimming level fits?",
+      "intro": "Lin dives in shallow water but stays by the edge in the deep pool.",
+      "sections": [
+        [
+          "What matters",
+          "Describe exactly what Lin does independently and where she needs help."
+        ],
+        [
+          "Before booking",
+          "Ask about grouping on day one, supervision between pools and changing levels."
+        ]
+      ],
+      "tip": "Check changing-room help and the collection point."
+    },
+    "it": {
+      "slug": "nuoto",
+      "title": "Quale livello di nuoto?",
+      "intro": "Lin si immerge in acqua bassa ma resta al bordo in quella profonda.",
+      "sections": [
+        [
+          "Il punto chiave",
+          "Spiegate al responsabile cosa sa fare da sola e quando serve aiuto."
+        ],
+        [
+          "Prima di prenotare",
+          "Chiedete come si formano i gruppi e chi sorveglia il passaggio tra vasche."
+        ]
+      ],
+      "tip": "Chiarite l’aiuto negli spogliatoi e il luogo di ritiro."
+    }
+  },
+  {
+    "de": {
+      "slug": "velo",
+      "title": "Velocamp mit eigenem Rad?",
+      "intro": "Das Kind fährt sicher auf dem Pausenplatz. Die Ausschreibung zeigt einen Waldweg. Wie anspruchsvoll wird die Tour?",
+      "sections": [
+        [
+          "Worauf es ankommt",
+          "Fragt nach Untergrund, Steigungen und dem längsten Abschnitt ohne Pause. Eine kurze Strecke auf losem Kies kann mehr Übung verlangen als eine längere Fahrt auf Asphalt."
+        ],
+        [
+          "Vor der Buchung",
+          "Erkundigt euch nach den Anforderungen an Velo und Helm und ob es passende Mietgrössen gibt. Plant Zeit für die Anpassung vor dem Start ein."
+        ]
+      ],
+      "tip": "Klärt den Rücktransport, falls Start und Ziel an verschiedenen Orten liegen."
+    },
+    "fr": {
+      "slug": "velo",
+      "title": "Son propre vélo au camp ?",
+      "intro": "Votre enfant roule dans la cour. La photo montre un sentier.",
+      "sections": [
+        [
+          "Le point clé",
+          "Demandez le type de sol, les pentes et la distance entre pauses. Le gravier change la difficulté."
+        ],
+        [
+          "Avant de réserver",
+          "Vérifiez vélo, casque, tailles de location et temps de réglage."
+        ]
+      ],
+      "tip": "Le retour est-il prévu si le parcours finit ailleurs ?"
+    },
+    "en": {
+      "slug": "bike",
+      "title": "Bring your own bike?",
+      "intro": "Your child rides in the playground. The photo shows a forest trail.",
+      "sections": [
+        [
+          "What matters",
+          "Ask about surfaces, climbs and the longest stretch between breaks. Gravel changes the challenge."
+        ],
+        [
+          "Before booking",
+          "Check bike and helmet requirements, rental sizes and fitting time."
+        ]
+      ],
+      "tip": "Plan transport if the route ends elsewhere."
+    },
+    "it": {
+      "slug": "bici",
+      "title": "Portare la propria bici?",
+      "intro": "Vostro figlio pedala in cortile. La foto mostra un sentiero.",
+      "sections": [
+        [
+          "Il punto chiave",
+          "Chiedete fondo, salite e distanza tra pause. La ghiaia cambia la difficoltà."
+        ],
+        [
+          "Prima di prenotare",
+          "Verificate requisiti per bici e casco, taglie disponibili e tempo per le regolazioni."
+        ]
+      ],
+      "tip": "Organizzate il rientro se il percorso finisce altrove."
+    }
+  },
+  {
+    "de": {
+      "slug": "storno",
+      "title": "Wenn die Campwoche ausfällt",
+      "intro": "Der Familienurlaub verschiebt sich nach der Anmeldung. Lässt sich der Platz übertragen?",
+      "sections": [
+        [
+          "Worauf es ankommt",
+          "Sucht in den Bedingungen nach drei getrennten Fällen. Rücktritt durch die Familie, Umbuchung auf eine andere Woche und Absage durch den Veranstalter können unterschiedliche Folgen haben."
+        ],
+        [
+          "Vor der Buchung",
+          "Rechnet Fristen vom angegebenen Bezugstag zurück und notiert Gebühren. Fragt schriftlich, ob ein Ersatzkind akzeptiert wird, bevor ihr jemandem den Platz anbietet."
+        ]
+      ],
+      "tip": "Bewahrt die bei der Buchung geltende Fassung der Bedingungen mit der Bestätigung auf."
+    },
+    "fr": {
+      "slug": "annulation",
+      "title": "Si les plans changent",
+      "intro": "Les vacances se déplacent après la réservation. La place est-elle transférable ?",
+      "sections": [
+        [
+          "Le point clé",
+          "Comparez les clauses de désistement, changement de semaine et annulation par l’organisateur."
+        ],
+        [
+          "Avant de réserver",
+          "Calculez les délais et frais. Obtenez un accord avant de proposer la place à un autre enfant."
+        ]
+      ],
+      "tip": "Gardez les conditions reçues à la réservation."
+    },
+    "en": {
+      "slug": "cancellation",
+      "title": "If plans change",
+      "intro": "Your holiday moves after booking. Can another child take the place?",
+      "sections": [
+        [
+          "What matters",
+          "Read the separate terms for withdrawal, changing weeks and cancellation by the organiser."
+        ],
+        [
+          "Before booking",
+          "Calculate deadlines and fees. Obtain agreement before offering the place to someone else."
+        ]
+      ],
+      "tip": "Keep the terms that applied on booking day."
+    },
+    "it": {
+      "slug": "annullamento",
+      "title": "Se cambiano i programmi",
+      "intro": "Le vacanze si spostano dopo la prenotazione. Il posto è cedibile?",
+      "sections": [
+        [
+          "Il punto chiave",
+          "Distinguete rinuncia, cambio settimana e annullamento da parte dell’organizzatore."
+        ],
+        [
+          "Prima di prenotare",
+          "Calcolate termini e costi. Chiedete conferma prima di offrire il posto a un altro bambino."
+        ]
+      ],
+      "tip": "Conservate le condizioni valide alla prenotazione."
+    }
+  },
+  {
+    "de": {
+      "slug": "warteliste",
+      "title": "Warteliste ohne Doppelbuchung",
+      "intro": "Das Lieblingscamp ist voll, ein zweites hat noch Plätze. Wie lange könnt ihr auf eine Zusage warten?",
+      "sections": [
+        [
+          "Worauf es ankommt",
+          "Erfragt zuerst, ob der Wartelisteneintrag unverbindlich ist oder automatisch zu einer Buchung wird. Wie lange bleibt ein angebotener Platz reserviert?"
+        ],
+        [
+          "Vor der Buchung",
+          "Vergleicht die Antwortfrist mit den Stornobedingungen der Alternative. Legt als Familie einen Entscheidungstag fest und informiert danach beide Anbieter."
+        ]
+      ],
+      "tip": "Haltet die richtige Kursnummer bereit. Gleichnamige Angebote können mehrere Wartelisten haben."
+    },
+    "fr": {
+      "slug": "attente",
+      "title": "Gérer une liste d’attente",
+      "intro": "Le camp préféré est complet mais une alternative existe.",
+      "sections": [
+        [
+          "Le point clé",
+          "L’inscription devient-elle automatiquement ferme si une place se libère ? Combien de temps avez-vous pour répondre ?"
+        ],
+        [
+          "Avant de réserver",
+          "Comparez ce délai aux conditions de l’autre camp. Fixez une date de décision et prévenez les deux équipes."
+        ]
+      ],
+      "tip": "Notez le numéro exact du cours."
+    },
+    "en": {
+      "slug": "waitlist",
+      "title": "Managing a waiting list",
+      "intro": "Your favourite camp is full but a second choice is open.",
+      "sections": [
+        [
+          "What matters",
+          "Does the waiting list automatically become a booking? How long can you hold an offered place?"
+        ],
+        [
+          "Before booking",
+          "Compare that window with cancellation terms elsewhere. Choose a decision date and notify both teams."
+        ]
+      ],
+      "tip": "Keep the exact session number handy."
+    },
+    "it": {
+      "slug": "attesa",
+      "title": "Gestire la lista d’attesa",
+      "intro": "Il campo preferito è pieno ma esiste un’alternativa.",
+      "sections": [
+        [
+          "Il punto chiave",
+          "L’iscrizione diventa automaticamente vincolante se si libera un posto? Quanto tempo avete per rispondere?"
+        ],
+        [
+          "Prima di prenotare",
+          "Confrontate i termini di rinuncia dell’altro campo. Decidete una data e avvisate entrambi."
+        ]
+      ],
+      "tip": "Annotate il numero esatto del corso."
+    }
+  },
+  {
+    "de": {
+      "slug": "inklusion",
+      "title": "Wenn ein Kind ruhige Pausen braucht",
+      "intro": "Im Atelier arbeitet Sam lange konzentriert. In der lauten Garderobe braucht Sam dagegen einen Moment für sich.",
+      "sections": [
+        [
+          "Worauf es ankommt",
+          "Beschreibt der Leitung einen schwierigen Übergang und was in der Schule hilft. Etwa fünf Minuten früher umziehen oder eine Bildkarte mit dem nächsten Programmpunkt."
+        ],
+        [
+          "Vor der Buchung",
+          "Geht den Tagesplan gemeinsam durch und vereinbart, wer Sam ansprechen kann. Fragt, ob der Rückzugsort auch bei Ausflügen eine Alternative hat."
+        ]
+      ],
+      "tip": "Vereinbart ein kurzes Gespräch nach dem ersten Tag, um die Lösung anzupassen."
+    },
+    "fr": {
+      "slug": "calme",
+      "title": "Besoin de calme",
+      "intro": "Sam se concentre en atelier mais le vestiaire bruyant est difficile.",
+      "sections": [
+        [
+          "Le point clé",
+          "Expliquez ce qui aide à l’école, par exemple se changer cinq minutes avant les autres."
+        ],
+        [
+          "Avant de réserver",
+          "Repérez une personne de confiance et un lieu calme, y compris en sortie."
+        ]
+      ],
+      "tip": "Prévoyez un échange après le premier jour."
+    },
+    "en": {
+      "slug": "quiet",
+      "title": "When a child needs quiet breaks",
+      "intro": "Sam enjoys workshops but finds the busy changing room difficult.",
+      "sections": [
+        [
+          "What matters",
+          "Explain what helps at school, such as changing five minutes before others."
+        ],
+        [
+          "Before booking",
+          "Identify a trusted adult and a quiet place, including an option on outings."
+        ]
+      ],
+      "tip": "Arrange a short review after day one."
+    },
+    "it": {
+      "slug": "pausa",
+      "title": "Una pausa tranquilla",
+      "intro": "Sam si concentra in laboratorio ma fatica nello spogliatoio rumoroso.",
+      "sections": [
+        [
+          "Il punto chiave",
+          "Spiegate cosa aiuta a scuola, ad esempio cambiarsi cinque minuti prima degli altri."
+        ],
+        [
+          "Prima di prenotare",
+          "Individuate un adulto di riferimento e un luogo tranquillo anche in gita."
+        ]
+      ],
+      "tip": "Concordate un breve confronto dopo il primo giorno."
+    }
+  },
+  {
+    "de": {
+      "slug": "freundschaft",
+      "title": "Mit Freunden ins gleiche Camp",
+      "intro": "Zwei Freundinnen buchen dieselbe Woche und landen in verschiedenen Gruppen. Wie lässt sich das vorher klären?",
+      "sections": [
+        [
+          "Worauf es ankommt",
+          "Vergleicht neben dem Datum auch Standort, Altersstufe und Kurscode. Gerade bei mehreren Workshops im selben Gebäude sagt die Adresse wenig über die Gruppeneinteilung aus."
+        ],
+        [
+          "Vor der Buchung",
+          "Fragt, ob ein Gruppenwunsch nur vermerkt oder verbindlich bestätigt wird. Falls die Altersstufen verschieden sind, erkundigt euch nach gemeinsamen Pausen."
+        ]
+      ],
+      "tip": "Besprecht vor der Buchung, ob beide auch getrennt teilnehmen möchten."
+    },
+    "fr": {
+      "slug": "amis",
+      "title": "Partir avec un ami",
+      "intro": "Deux amis inscrits la même semaine ne sont pas toujours ensemble.",
+      "sections": [
+        [
+          "Le point clé",
+          "Comparez lieu, âge et référence de l’atelier. Plusieurs groupes peuvent partager une adresse."
+        ],
+        [
+          "Avant de réserver",
+          "Demandez si le souhait est garanti et si les pauses sont communes."
+        ]
+      ],
+      "tip": "Les deux enfants veulent-ils venir même séparément ?"
+    },
+    "en": {
+      "slug": "friends",
+      "title": "Going with a friend",
+      "intro": "Two friends in the same week may still join different groups.",
+      "sections": [
+        [
+          "What matters",
+          "Compare location, age band and workshop code. Several groups can share an address."
+        ],
+        [
+          "Before booking",
+          "Ask whether grouping requests are guaranteed and if breaks are shared."
+        ]
+      ],
+      "tip": "Would both children still go separately?"
+    },
+    "it": {
+      "slug": "amici",
+      "title": "Al campo con un amico",
+      "intro": "Due amici nella stessa settimana possono finire in gruppi diversi.",
+      "sections": [
+        [
+          "Il punto chiave",
+          "Confrontate sede, età e codice del laboratorio. Lo stesso edificio può ospitare più gruppi."
+        ],
+        [
+          "Prima di prenotare",
+          "Chiedete se la richiesta è garantita e se le pause sono comuni."
+        ]
+      ],
+      "tip": "Andrebbero entrambi anche separati?"
+    }
+  },
+  {
+    "de": {
+      "slug": "berge",
+      "title": "Tagescamp in den Bergen planen",
+      "intro": "Ein Treffpunkt im Bergdorf sieht auf der Karte nah aus. Für die tägliche Anreise entscheidet oft der Anschluss an die Bergbahn.",
+      "sections": [
+        [
+          "Worauf es ankommt",
+          "Plant vom Treffpunkt rückwärts. Rechnet den Fussweg ab Bergstation, die Fahrt und die Zeit zwischen Zug und Talstation ein. Prüft den Fahrplan genau für eure Ferienwoche."
+        ],
+        [
+          "Vor der Buchung",
+          "Spielt den Fall durch, dass ihr einen Anschluss verpasst. Wen ruft ihr an und kann euer Kind später zur Gruppe stossen? Klärt, welche Fahrten der Preis abdeckt."
+        ]
+      ],
+      "tip": "Speichert die letzte passende Talfahrt für den Rückweg offline."
+    },
+    "fr": {
+      "slug": "montagne",
+      "title": "Camp à la montagne",
+      "intro": "Une courte distance sur la carte peut cacher une correspondance en télécabine.",
+      "sections": [
+        [
+          "Le point clé",
+          "Remontez depuis le rendez-vous en comptant marche, montée et changement depuis le train. Vérifiez les horaires de la semaine choisie."
+        ],
+        [
+          "Avant de réserver",
+          "Qui appeler si vous ratez la cabine ? Vérifiez les trajets inclus dans le tarif."
+        ]
+      ],
+      "tip": "Enregistrez le dernier retour possible hors ligne."
+    },
+    "en": {
+      "slug": "mountains",
+      "title": "A mountain day camp",
+      "intro": "A short distance on the map may involve a cable car connection.",
+      "sections": [
+        [
+          "What matters",
+          "Work back from the meeting time, including walking, the ride and the transfer from the train. Check the timetable for your week."
+        ],
+        [
+          "Before booking",
+          "Who can you call if you miss a connection? Check which fares are included."
+        ]
+      ],
+      "tip": "Save the last suitable descent offline."
+    },
+    "it": {
+      "slug": "montagna",
+      "title": "Campo in montagna",
+      "intro": "Una distanza breve può nascondere una coincidenza in funivia.",
+      "sections": [
+        [
+          "Il punto chiave",
+          "Calcolate a ritroso cammino, salita e cambio dal treno. Controllate gli orari per la vostra settimana."
+        ],
+        [
+          "Prima di prenotare",
+          "Chi chiamare se perdete la corsa? Verificate i trasporti inclusi."
+        ]
+      ],
+      "tip": "Salvate offline l’ultima discesa utile."
+    }
+  },
+  {
+    "de": {
+      "slug": "ki",
+      "title": "KI-Workshop für Kinder auswählen",
+      "intro": "Ein Kurs verspricht, mit KI eine Geschichte zu illustrieren. Was lernen die Kinder dabei selbst?",
+      "sections": [
+        [
+          "Worauf es ankommt",
+          "Fragt, ob die Gruppe Ergebnisse vergleicht und Fehler sucht. Eine gute Probeaufgabe ist ein Bild mit drei vorgegebenen Gegenständen. Welche fehlen und wie würde das Kind den Auftrag verbessern?"
+        ],
+        [
+          "Vor der Buchung",
+          "Klärt mit der Leitung, welche Dienste genutzt werden, welche Altersregeln gelten und ob ein eigenes Konto nötig ist. Verwendet erfundene Figuren statt persönlicher Fotos oder echter Namen."
+        ]
+      ],
+      "tip": "Lasst euch nach dem Kurs einen verworfenen Entwurf zeigen. Was hat euer Kind daran verändert?"
+    },
+    "fr": {
+      "slug": "ia",
+      "title": "Choisir un atelier d’IA",
+      "intro": "Un atelier propose d’illustrer une histoire. Que feront les enfants eux-mêmes ?",
+      "sections": [
+        [
+          "Le point clé",
+          "Demandez une image avec trois objets précis. Lesquels manquent ? Comment améliorer la consigne ?"
+        ],
+        [
+          "Avant de réserver",
+          "Vérifiez outils, âge minimum et comptes requis. Utilisez des personnages inventés sans photos personnelles."
+        ]
+      ],
+      "tip": "Discutez d’un brouillon écarté et de ce qui a changé."
+    },
+    "en": {
+      "slug": "ai",
+      "title": "Choosing an AI workshop",
+      "intro": "A workshop promises illustrated stories. What will children contribute?",
+      "sections": [
+        [
+          "What matters",
+          "Try requesting a picture with three particular objects. What is missing? How could the children revise the instructions?"
+        ],
+        [
+          "Before booking",
+          "Ask about tools, age limits and accounts. Use invented characters without personal photos or real names."
+        ]
+      ],
+      "tip": "Ask to see a discarded draft and discuss the changes."
+    },
+    "it": {
+      "slug": "ia",
+      "title": "Scegliere un laboratorio di IA",
+      "intro": "Un corso propone di illustrare storie. Cosa faranno i bambini?",
+      "sections": [
+        [
+          "Il punto chiave",
+          "Chiedete un’immagine con tre oggetti precisi. Quali mancano? Come si può migliorare la richiesta?"
+        ],
+        [
+          "Prima di prenotare",
+          "Verificate strumenti, età minima e account. Usate personaggi inventati senza foto o nomi reali."
+        ]
+      ],
+      "tip": "Guardate insieme una bozza scartata e discutete i cambiamenti."
+    }
+  }
+]

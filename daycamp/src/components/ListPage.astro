@@ -56,11 +56,12 @@ const jsonLd = camps.length ? {
     </a>)}</div>
   </aside>}
     <nav class="guides" aria-label={tr(lang,"Ratgeber", "Conseils", "Guides", "Guide")}>
-      {guides.map((guide,i)=><a href={guidePath(guide,lang)}>
+      {guides.slice(0,3).map((guide,i)=><a href={guidePath(guide,lang)}>
         <small>{tr(lang,"Ratgeber für Eltern", "Conseils aux parents", "For parents", "Per i genitori")} · 0{i+1}</small>
         {guide[lang].title} →
       </a>)}
     </nav>
+    <p><a href={PATHS[lang].blog}>{tr(lang,"Alle Ratgeber","Tous les conseils","All guides","Tutte le guide")} ({guides.length}) →</a></p>
 
   {!canton && <nav class="cantons" aria-label={tr(lang,"Themen", "Thèmes", "Themes", "Temi")}>
     {theme && <a href={PATHS[lang].home}>{tr(lang,"Alle Themen", "Tous les thèmes", "All themes", "Tutti i temi")}</a>}

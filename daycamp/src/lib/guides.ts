@@ -1,3 +1,4 @@
+import parentGuides from "./parentGuides.json";
 import { tr } from "./translate";
 import type { DcLang } from "./site";
 
@@ -5,7 +6,7 @@ interface Article {
   slug: string;
   title: string;
   intro: string;
-  sections: [string, string][];
+  sections: string[][];
   tip: string;
 }
 
@@ -211,7 +212,8 @@ export const guides: Record<DcLang, Article>[] = [
       ],
       tip:"Au retour, essayez cette question « Qu’est-ce que tu aimerais me montrer ? » Elle laisse de la place aux petites réussites de la journée."
     }
-  }
+  },
+  ...parentGuides
 ];
 
 export const guidePath = (guide: Record<DcLang, Article>, lang: DcLang) =>

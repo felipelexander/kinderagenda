@@ -19,15 +19,48 @@ const description=brand==="futurekids"
  :tr(lang,"Sprachen lernen und die Schweizer Alpen entdecken. Vergleicht die Saisonangebote in Braunwald und Liddes und prüft die einzelnen Wochen beim Anbieter.","Apprendre des langues et explorer les Alpes suisses. Comparez les saisons à Braunwald et Liddes et vérifiez les semaines auprès de l’organisateur.","Learn languages and explore the Swiss Alps. Compare seasons in Braunwald and Liddes and check individual weeks with the provider.","Imparare le lingue ed esplorare le Alpi svizzere. Confronta le stagioni a Braunwald e Liddes e verifica le singole settimane con l’organizzatore.");
 const alternates=Object.fromEntries(DC_LANGS.map(l=>[l,brandPath(brand,l)]));
 const jsonLd={"@context":"https://schema.org","@type":"ItemList",name:title,numberOfItems:camps.length,itemListElement:camps.map((c,i)=>({"@type":"ListItem",position:i+1,url:new URL(pathFor(c,lang),Astro.site).href,name:c.title}))};
+const tech = brand==="futurekids";
+const scenes = tech ? [
+ tr(lang,"Robotik · Wie reagiert ein Roboter auf ein Hindernis?","Robotique · Comment réagit un robot face à un obstacle ?","Robotics · How does a robot react to an obstacle?","Robotica · Come reagisce un robot a un ostacolo?"),
+ tr(lang,"Spieldesign · Welche Regel macht das Spiel spannend?","Jeux · Quelle règle rend le jeu captivant ?","Game design · Which rule makes a game exciting?","Videogiochi · Quale regola rende il gioco avvincente?")
+] : [
+ tr(lang,"Sprachen · Wie bestellst du dein Lieblingsessen?","Langues · Comment commander ton plat préféré ?","Languages · How would you order your favourite meal?","Lingue · Come ordini il tuo piatto preferito?"),
+ tr(lang,"Bergwelt · Was entdeckst du unterwegs?","Montagne · Que découvres-tu en chemin ?","Mountains · What can you spot along the trail?","Montagna · Cosa scopri lungo il cammino?")
+];
+const featured = [...new Map(camps.map(c=>[c.locality,c])).values()].slice(0,3);
+function destination(url:string) {
+ const target=new URL(url,Astro.site);
+ if (/^(www[.])?(futurekids[.]io|family-hostel[.]ch|frilingue[.]ch)$/.test(target.hostname)) {
+   target.searchParams.set("utm_source","daycamp.ch");
+   target.searchParams.set("utm_medium","referral");
+   target.searchParams.set("utm_campaign",brand+"_"+lang);
+ }
+ return target.href;
+}
 ---
 <Layout {lang} title={title+" | daycamp.ch"} {description} {alternates} {jsonLd} noindex={!camps.length}>
  <section>
   <a href={PATHS[lang].about}>{disclosure(lang)} ↗</a>
   <h1>{title}</h1><p>{description}</p>
+  <div class="scenes">{scenes.map((caption,i)=><figure>
+    <div style={{backgroundPosition:(i?"99%":"1%")+" "+(tech?"1%":"99%")}}></div>
+    <figcaption>{caption}</figcaption>
+  </figure>)}</div>
+  {featured.length>0 && <aside>
+   <h2>{tr(lang,"Zur Anmeldung beim Anbieter","Inscription auprès de l’organisateur","Register with the provider","Iscrizione presso l’organizzatore")}</h2>
+   {featured.map(c=><a href={destination(c.registration_url ?? c.source_url)} rel="noopener nofollow" target="_blank">{c.locality} · {c.title} ↗</a>)}
+  </aside>}
  </section>
  {camps.length ? <><Finder {lang} {camps}/><div class="grid">{camps.map(camp=><CampCard {lang} {camp}/>)}</div></> : <p>{T[lang].none}</p>}
 </Layout>
 <style>
+ .scenes {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:20px auto;max-width:760px}
+ figure {margin:0;overflow:hidden;background:var(--card);border:2px solid var(--ink);border-radius:18px}
+ figure div {aspect-ratio:1;background:url(/programme.webp) 0 0/204% 204%}
+ figcaption {padding:12px;font-weight:700;overflow-wrap:anywhere}
+ aside {background:var(--sun-soft);padding:16px;border-radius:14px}
+ aside h2 {font-size:1.2rem;margin:0}
+ aside a {display:block;margin-top:12px}
  section {background:#ffda54;border:2px solid var(--ink);border-radius:20px;padding:24px;margin:24px 0;box-shadow:4px 4px var(--ink)}
  section a {color:inherit;font-weight:bold}
  h1 {margin:12px 0;font-size:clamp(1.75rem,4vw,2.8rem);overflow-wrap:anywhere}

@@ -6,7 +6,8 @@ import Finder from "./Finder.astro";
 import { loadDayCamps, cantonsWithPage } from "../lib/data";
 import { DC_LANGS, PATHS, type DcLang } from "../lib/site";
 import { localPages } from "../lib/local";
-import { pathFor, topic, dateLabel, day } from "../lib/discover";
+import { brandOf, brandPath, brandName, disclosure } from "../lib/brands";
+import { ageLabel, pathFor, topic, dateLabel, day } from "../lib/discover";
 import { cantonName, cantonPath } from "../../../src/lib/i18n";
 interface Props { lang:DcLang; id:string }
 const {lang,id}=Astro.props;
@@ -33,11 +34,23 @@ const range=dateLabel(lang,starts[0],starts[starts.length-1]);
 const intro=lang==="it" ? `${count} turni · Inizio ${range}` : lang==="en" ? `${count} sessions · Start dates ${range}` : fr ? `${count} dates de camps sans nuitée · Début des activités ${range}` :
   `${count} Termine für Ferienbetreuung ohne Übernachtung · Campstart ${range}`;
 const description=heading+". "+intro+"."+(topics?" "+topics+".":"");
-const jsonLd={
+const listing={
   "@context":"https://schema.org","@type":"ItemList",name:heading,
   url:new URL(page.path,Astro.site).href,numberOfItems:camps.length,
   itemListElement:camps.map((c,i)=>({"@type":"ListItem",position:i+1,name:c.title,url:new URL(pathFor(c,lang),Astro.site).href}))
 };
+const own = [...new Set(camps.map(brandOf).filter(b=>b!==undefined))];
+const examples = [...new Set(camps.map(c=>topic(c,lang)))].slice(0,5).map(t=>camps.find(c=>topic(c,lang)===t)!);
+const faq = [
+  [tr(lang,"Wann beginnen die Camps?","Quand commencent les camps ?","When do camps start?","Quando iniziano i campi?"),
+    starts.slice(0,5).map(d=>new Intl.DateTimeFormat(lang+"-CH",{dateStyle:"long",timeZone:"UTC"}).format(new Date(d))).join(" · ")+(starts.length>5?" …":"")],
+  [tr(lang,"Welche Altersgruppen sind dabei?","Quels âges sont concernés ?","Which ages are covered?","Per quali età?"),
+    examples.map(c=>c.title+" ("+ageLabel(c,lang)+")").join(" · ")],
+  ...(priceText ? [[tr(lang,"Wie viel kostet die Teilnahme?","Combien coûte la participation ?","How much does it cost?","Quanto costa partecipare?"),
+    priceText+". "+tr(lang,"Die Preise gelten für unterschiedliche Zeiträume. Vergleiche Dauer, Mittagessen und Betreuungszeiten pro Angebot.","Les durées varient. Comparez les jours, les repas et les horaires.","Durations differ. Compare days, meals and care hours for each offer.","Le durate variano. Confronta giorni, pasti e orari di custodia.")]] : [])
+];
+const jsonLd = {"@context":"https://schema.org","@graph":[listing,{"@type":"FAQPage",inLanguage:lang+"-CH",
+  mainEntity:faq.map(([name,text])=>({"@type":"Question",name,acceptedAnswer:{"@type":"Answer",text}}))}]};
 ---
 <Layout lang={lang} title={heading+" | daycamp.ch"} {description} {alternates} {jsonLd}>
   <nav class="back">
@@ -58,11 +71,21 @@ const jsonLd={
   {related.length>0 && <nav class="near">
     {related.map(p=><a href={p.path}>{p.name}{p.season && " · "+p.season}</a>)}
   </nav>}
+  <section class="answers">
+    <h2>{tr(lang,"Ferienbetreuung","Accueil de vacances","Holiday childcare","Custodia durante le vacanze")} · {page.name}</h2>
+    <nav>{examples.map(c=><a href={pathFor(c,lang)}>{topic(c,lang)} · {c.title} →</a>)}</nav>
+    {faq.map(([q,a])=><details><summary>{q}</summary><p>{a}</p></details>)}
+    {own.length>0 && <p class="ours">{disclosure(lang)} · {own.map(b=><a href={brandPath(b,lang)}>{brandName(b)} → </a>)}</p>}
+  </section>
   <h2 id="camps">{tr(lang,"Passendes Camp finden", "Trouver un camp", "Find a camp", "Trova un campo")}</h2>
   <Finder camps={camps} lang={lang} starts={starts} />
   <div class="grid">{camps.map(c=><CampCard camp={c} lang={lang} />)}</div>
 </Layout>
 <style>
+  .answers nav {display:flex;flex-wrap:wrap;gap:10px 24px;margin-bottom:18px}
+  .answers details {border-top:1px solid var(--line);padding:12px 0}
+  .answers summary {cursor:pointer;font-weight:700}
+  .ours {padding:14px;background:var(--sun-soft);border-radius:12px}
   .back,.near { display:flex; flex-wrap:wrap; gap:12px; margin:22px 0; }
   .summary { background:var(--leaf-soft); border-radius:24px; padding:clamp(18px,4vw,40px); }
   h1 { font-size:clamp(1.8rem,4vw,2.8rem); color:#164d39; margin:0 0 18px; overflow-wrap:anywhere; }

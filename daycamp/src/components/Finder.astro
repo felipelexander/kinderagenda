@@ -102,7 +102,30 @@ const codes = [...new Set(camps.flatMap(c=>c.canton ? [c.canton] : []))].sort((a
     <p>{tr(lang,"– = keine Angabe. Preise können sich auf unterschiedliche Zeiträume beziehen.", "– = non renseigné. Les prix peuvent couvrir des durées différentes.", "– means unknown. Prices may cover different periods.", "– indica un dato mancante. I prezzi possono riferirsi a periodi diversi.")}</p>
   </dialog>
 </section>
-<script>import "../lib/finder";</script>
+<script>
+  const rest = document.getElementById("remaining-camps");
+  async function activate() {
+    if (rest) {
+      // Keep the full static list available even when scripting is disabled.
+      const block = document.createElement("template");
+      block.innerHTML = rest.textContent ?? "";
+      rest.replaceWith(block.content);
+    }
+    await import("../lib/finder");
+  }
+  const heading = document.getElementById("camps");
+  if (rest && heading && !location.search && !location.hash && "IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        observer.disconnect();
+        void activate();
+      }
+    }, {rootMargin: "600px"});
+    observer.observe(heading);
+  } else {
+    void activate();
+  }
+</script>
 <style>
   #finder .advisor { grid-template-columns:1fr; border:2px solid var(--ink); box-shadow:4px 4px var(--ink); gap:22px; }
   .advisor fieldset { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr)); gap:14px; border:0; padding:0; margin:0; min-width:0; }
@@ -141,4 +164,3 @@ const codes = [...new Set(camps.flatMap(c=>c.canton ? [c.canton] : []))].sort((a
   table :global(:is(td,th)) { min-width:150px; border-bottom:1px solid var(--line); padding:12px; vertical-align:top; }
   table :global(th:first-child) { position:sticky; left:0; background:var(--leaf-soft); min-width:90px; }
 </style>
-

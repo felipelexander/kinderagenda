@@ -22,6 +22,7 @@ const regions = themeId ? [] : localPages(all,lang).filter(p=>!canton || p.canto
 const theme = themes.find(t=>t[0]===themeId);
 const links = available(all,lang,MIN_PER_PAGE);
 const camps = (canton ? inCanton(all, canton, lang) : inLang(all, lang)).filter(c=>!theme || themeOf(c)===theme);
+const initial = !theme && !canton && camps.length > 48 ? 12 : camps.length;
 const dateCount = camps.reduce((n,c) => n + (c.dates?.length || 1), 0);
 const cantons = cantonsWithPage(all, lang);
 const name = canton ? cantonName(lang, canton) : null;
@@ -81,7 +82,8 @@ const jsonLd = camps.length ? {
     ? `${dateCount} sessions dans ${camps.length} offres. Ouvrez une fiche pour voir toutes les dates.`
     : `${dateCount} Termine in ${camps.length} Angeboten. Öffne eine Karte, um alle Termine zu sehen.`}</p>}
   {camps.length > 0 && <Finder camps={camps} lang={lang} />}
-  {camps.length ? <div class="grid">{camps.map((c) => <CampCard camp={c} lang={lang} />)}</div> : <p>{L.none}</p>}
+  {camps.length ? <div class="grid">{camps.slice(0,initial).map(c => <CampCard camp={c} lang={lang} />)}
+    {initial < camps.length && <noscript id="remaining-camps">{camps.slice(initial).map(c => <CampCard camp={c} lang={lang} />)}</noscript>}</div> : <p>{L.none}</p>}
 </Layout>
 <style>
   .partners {background:#103648;padding:18px;border-radius:20px;color:white;margin-top:22px}
@@ -90,7 +92,7 @@ const jsonLd = camps.length ? {
   .offer {display:flex;align-items:center;gap:12px;background:#ffda54;color:var(--ink);padding:10px 14px 10px 10px;border-radius:14px;font:800 1.45rem var(--display);text-decoration:none}
   .offer:last-child {background:#b7efdf}
   .offer:hover strong {text-decoration:underline}
-  .offer span {width:clamp(55px,8vw,88px);aspect-ratio:1;flex:none;border-radius:10px;background:url(/ferien-comic.webp) 0 0/200% 200%}
+  .offer span {width:clamp(55px,8vw,88px);aspect-ratio:1;flex:none;border-radius:10px;background:var(--comic-image) 0 0/200% 200%}
   .offer .futurekids {background-position:100% 0}
   .offer strong {flex:1;min-width:0;overflow-wrap:anywhere}
   .offer small {display:block;font:600 .95rem/1.25 var(--body);margin-top:4px}
@@ -104,6 +106,7 @@ const jsonLd = camps.length ? {
   .cantons { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
   .cantons a { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; text-decoration: none; color: var(--ink); font-weight: 600; font-size: .92rem; }
   .cantons a[aria-current] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  @media (scripting: none) { #remaining-camps { display: contents; } }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px,100%), 1fr)); gap: 16px; }
   .submit { display:inline-block; margin:10px 16px; }
   .guides { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr)); gap:12px; margin-top:22px; }

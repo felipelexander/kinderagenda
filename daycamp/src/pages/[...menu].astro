@@ -30,7 +30,7 @@ const camps=mode==="blog"?[]:inLang(await loadDayCamps(),lang);
   {mode==="calendar" || mode==="quiz" ? <Explore {lang} {mode} {camps}/> : mode==="blog" ? <>
     <div class="posts">{guides.map((guide,i)=>
       <a href={guidePath(guide,lang)}>
-        <div class={"art pic"+i}></div>
+        <div class={"art pic"+(i%3)}></div>
         <section><h2>{guide[lang].title}</h2><p>{guide[lang].intro}</p><strong>{tr(lang,"Weiterlesen", "Lire la suite", "Read more", "Leggi")} →</strong></section>
       </a>
     )}</div>

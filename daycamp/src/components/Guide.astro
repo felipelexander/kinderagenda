@@ -1,5 +1,6 @@
 ---
 import { tr } from "../lib/translate";
+import { brandPath, brandName, disclosure, tagline } from "../lib/brands";
 import Layout from "../layouts/Layout.astro";
 import Panorama from "./Panorama.astro";
 import { PATHS, type DcLang } from "../lib/site";
@@ -9,8 +10,17 @@ const {lang,index} = Astro.props;
 const guide = guides[index];
 const article = guide[lang];
 const alternates = { de:guidePath(guide,"de"), fr:guidePath(guide,"fr"),en:guidePath(guide,"en"),it:guidePath(guide,"it") };
+const partner = ["computercamp","robotik","ki"].includes(guide.de.slug) ? "futurekids" : ["sprachcamp","berge"].includes(guide.de.slug) ? "frilingue" : null;
+const jsonLd = {
+  "@context":"https://schema.org", "@type":"BlogPosting",
+  headline:article.title, description:article.intro, inLanguage:lang+"-CH",
+  mainEntityOfPage:new URL(alternates[lang], Astro.site).href,
+  publisher:{"@type":"Organization",name:"daycamp.ch",url:Astro.site!.href},
+  articleBody:[article.intro,...article.sections.map(s=>s.join(" ")),article.tip].join(" ")
+};
+const next = [1,2,3].map(n=>guides[(index+n)%guides.length]);
 ---
-<Layout lang={lang} title={article.title+" | daycamp.ch"} description={article.intro} alternates={alternates}>
+<Layout {jsonLd} lang={lang} title={article.title+" | daycamp.ch"} description={article.intro} alternates={alternates}>
   <article>
     <a href={PATHS[lang].home}>← {tr(lang,"Alle Camps", "Tous les camps", "All camps", "Tutti i campi")}</a>
     <div><Panorama seed={article.slug} /></div>
@@ -20,7 +30,8 @@ const alternates = { de:guidePath(guide,"de"), fr:guidePath(guide,"fr"),en:guide
     {article.sections.map(([heading,body]) => <section><h2>{heading}</h2><p>{body}</p></section>)}
     <aside>{article.tip}</aside>
     <a class="btn" href={PATHS[lang].home+"#camps"}>{tr(lang,"Daycamp finden", "Trouver un camp", "Find a day camp", "Trova un campo diurno")} →</a>
-    <nav>{guides.filter(g=>g!==guide).map(g=><a href={guidePath(g,lang)}>{g[lang].title} →</a>)}</nav>
+    {partner && <aside class="own"><small>{disclosure(lang)}</small><br/><a href={brandPath(partner,lang)}>{brandName(partner)} · {tagline(partner,lang)} →</a></aside>}
+    <nav><a href={PATHS[lang].blog}>← Blog</a>{next.map(g=><a href={guidePath(g,lang)}>{g[lang].title} →</a>)}</nav>
   </article>
 </Layout>
 <style>
@@ -32,5 +43,7 @@ const alternates = { de:guidePath(guide,"de"), fr:guidePath(guide,"fr"),en:guide
   h2 { font-size:1.45rem; margin:32px 0 0; }
   p { margin-top:10px; }
   aside { background:var(--leaf-soft); padding:22px; margin:24px 0; border-radius:16px; }
+  .own { background:var(--sun-soft); }
+  nav a {display:block;margin:10px 0}
   nav { margin-top:26px; border-top:1px solid var(--line); padding-top:18px; }
 </style>

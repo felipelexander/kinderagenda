@@ -1,0 +1,96 @@
+---
+import {locate} from "../lib/locations";
+import Layout from "../layouts/Layout.astro";
+import {plannerName,plannerPath} from "../lib/planner";
+import {DC_LANGS,type DcLang} from "../lib/site";
+import {tr} from "../lib/translate";
+import {inLang,loadDayCamps,isOwn} from "../lib/data";
+import {day,ageLabel,dateLabel,cohorts,pathFor,sessionPathFor} from "../lib/discover";
+import {activityArt,activityOf} from "../lib/topics";
+import {art} from "../lib/collections";
+export function getStaticPaths(){
+ return DC_LANGS.map(lang=>({params:{family:plannerPath(lang).slice(1)},props:{lang}}))
+}
+const {lang}=Astro.props as {lang:DcLang};
+const paths=Object.fromEntries(DC_LANGS.map(l=>[l,plannerPath(l)]));
+const t=(...v:[string,string,string,string])=>tr(lang,...v);
+const title=plannerName(lang);
+const intro=t("Findet eine Woche für alle Geschwister. Vergleicht Wege und Kosten und seht, welche Ferientage noch offen sind.","Trouvez une semaine pour toute la fratrie. Comparez distances et prix et repérez les jours encore libres.","Find a week for all siblings. Compare distances and costs and see which days are still open.","Trova una settimana per tutti i fratelli. Confronta distanze e costi e scopri i giorni ancora liberi.");
+const rows=inLang(await loadDayCamps(),lang).flatMap(c=>inLang(c.dates??[c],lang).map(d=>({
+ id:d.id, group:c.slug, aliases:c.aliases, name:c.title, variant:d.title, own:isOwn(d),
+ url:c.dates?sessionPathFor(d,lang):pathFor(c,lang), image:art(activityArt[activityOf(d)?.[0]??"other"]),
+ town:[d.zip,d.locality].filter(Boolean).join(" "), ...locate(d),
+ start:day(d.starts_at),end:d.ends_at?day(d.ends_at):null, added:d.created_at?day(d.created_at):null,
+ dates:dateLabel(lang,d.starts_at,d.ends_at),age:ageLabel(d,lang),years:cohorts(d),min:d.age_min,max:d.age_max,
+ price:d.price_chf,note:!!d.price_note,half:d.half_day
+})));
+---
+<Layout lang={lang} title={title+" · Camp Radar | daycamp.ch"} description={intro} alternates={paths}>
+<article id="family" lang={lang}>
+<header><a href="#weeks">↓ {title}</a><h1>Camp Radar &amp; {title}</h1><p>{intro}</p></header>
+<section>
+<div class="line">
+<label>{t("Camp oder Ort","Camp ou lieu","Camp or town","Campo o luogo")}<input type="search" id="term"/></label>
+<label>{t("Ansicht","Vue","View","Vista")}<select id="mode">
+<option value="all">{t("Alle Termine","Toutes les dates","All dates","Tutte le date")}</option>
+<option value="new">{t("Neu erfasst","Ajoutés","Added","Aggiunti")} · 30 {t("Tage","jours","days","giorni")}</option>
+<option value="soon">{t("Start in 30 Tagen oder früher","Début sous 30 jours","Starts within 30 days","Entro 30 giorni")}</option>
+<option value="cheap">CHF / {t("Tag aufsteigend","jour croissant","day lowest first","giorno crescente")}</option>
+</select></label>
+<label>{t("Campstart innerhalb von 7 Tagen ab","Début des 7 jours de recherche","Starts within 7 days from","Inizio nei 7 giorni dal")}<input id="windowStart" type="date"/></label>
+<label><input id="liked" type="checkbox"/> ♥ {t("Merkliste","Favoris","Favourites","Preferiti")}</label>
+</div>
+<p>{t("Alter im Campjahr für alle Kinder am selben Termin","Âges atteints dans l’année du camp pour une même session","Ages reached in the camp year for the same session","Età compiute nell’anno del campo per lo stesso turno")}</p>
+<div class="line">{[1,2,3,4].map(i=><label>{t("Kind","Enfant","Child","Bambino")} {i}<input class="years" type="number" min="0" max="18" placeholder="–"/></label>)}</div>
+<div class="line">
+<label>{t("Ausgangspunkt","Départ","Origin","Partenza")}<select id="origin"></select></label>
+<label>{t("Luftlinie","À vol d’oiseau","Straight line","Linea d’aria")}<select id="radius">{[10,25,50].map(x=><option value={x} selected={x===25}>{x} km</option>)}</select></label>
+<button id="gps">◎ {t("Mein Standort","Ma position","My location","La mia posizione")}</button>
+<button id="clear">{t("Zurücksetzen","Réinitialiser","Reset","Azzera")}</button>
+</div>
+<small>{t("Orte basieren auf Camp-Koordinaten. Standort bleibt im Browser. Tagespreis ≈ Preis pro Kind geteilt durch Mo–Fr innerhalb eines Termins derselben Woche ohne Tarifhinweis. Feiertage und Extras prüfen.","Lieux estimés selon les camps. Position locale. Prix par jour ≈ prix par enfant divisé par les jours lun–ven d’une même semaine sans tarif spécial. Vérifiez jours fériés et extras.","Towns use camp coordinates. Location stays in your browser. Daily estimate divides the listed child price by weekdays within a single week without rate notes. Check holidays and extras.","Località stimate dai campi. Posizione solo nel browser. Stima giornaliera per bambino sui giorni lun–ven della stessa settimana senza note tariffarie. Verifica festivi ed extra.")}</small>
+<p><small>≈ {t("PLZ oder Ortsmitte","NPA ou centre","Postal area or town centre","CAP o centro")} · <a href="https://www.geonames.org/">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)</small></p>
+<a href="#matches" id="jump">↓ Camps</a>
+<p id="geo" role="status"></p>
+</section>
+<section id="weeks">
+<h2>{title}</h2>
+<div class="line"><label>{t("Erster Tag","Premier jour","First day","Primo giorno")}<input type="date" id="first"/></label>
+<label>{t("Wochen","Semaines","Weeks","Settimane")}<select id="length">{Array.from({length:12},(_,i)=><option selected={i===5}>{i+1}</option>)}</select></label></div>
+<div id="calendar"></div><div id="chosen"></div>
+<p id="sum" role="status"></p>
+<small>{t("Auch Halbtage zählen als Termin. Auf diesem Gerät gespeichert. Unverbindliche Schätzung für alle gewählten Termine ohne Rabatte. Keine Buchung.","Les demi-journées comptent aussi. Enregistré sur cet appareil. Estimation pour toutes les sessions sans remises. Aucune réservation.","Half days also count as planned. Saved on this device. Estimate for all selected sessions before discounts. No booking.","Sono incluse le mezze giornate. Salvato sul dispositivo. Stima per tutti i turni senza sconti. Nessuna prenotazione.")}</small>
+<div class="line"><button id="export">↓ iCal</button><button id="share">{t("Plan teilen","Partager","Share plan","Condividi")}</button></div>
+<textarea id="copyplan" hidden readonly aria-label={title}></textarea><p id="notice" role="status"></p>
+</section>
+<h2 id="matches" aria-live="polite">Camp Radar</h2><div id="results"></div>
+<button id="more" hidden>{t("Mehr Camps","Plus de camps","More camps","Altri campi")}</button>
+</article>
+<script type="application/json" is:inline id="family-data" set:html={JSON.stringify(rows).replace(/</g,"\\u003c")}></script>
+<script>import "../lib/family";</script>
+</Layout>
+<style is:global>
+#family{max-width:1100px;margin:auto;padding:1rem;color:#102737;overflow-wrap:anywhere}
+#family :is(header,section,.result){background:white;border:2px solid;border-radius:22px;padding:1rem;box-shadow:3px 4px #102737;margin-bottom:1rem;min-width:0}
+#family header{background:#ffda54}
+#family header a{float:right}
+#family h1{font-size:clamp(2rem,5vw,3.6rem);line-height:1.04;margin:.4em 0}
+#family h2,#family h3,#family p{margin:.65em 0}
+#family :is(.line,.week){display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin:.7rem 0}
+#family .line{align-items:end}
+#family label{font-weight:bold;min-width:0;flex:1 1 auto}
+#family :is(button,input,select,textarea){font:inherit;color:inherit;background:white;border:1.7px solid;border-radius:12px;padding:.55rem;max-width:100%;box-sizing:border-box}
+#family :is(select,input:not([type=checkbox]),textarea){display:block;width:100%}
+#family button{cursor:pointer;font-weight:700;background:#ffda54}
+#family button:is(:hover,[aria-pressed=true]){color:white;background:#135858}
+#family .years{max-width:6rem}
+#family #matches{scroll-margin-top:100px}#family #weeks{background:#def5ec;scroll-margin-top:90px}
+#family .week{border-bottom:1px solid #abc;padding-bottom:.5rem;justify-content:space-between}
+#family #results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,295px),1fr));gap:1rem}
+#family img{width:100%;height:150px;object-fit:cover;border-radius:12px}
+#family .result{display:flex;flex-direction:column}
+#family .result .line{margin-top:auto;padding-top:.6rem}
+#family a{font-weight:bold;color:#135858;text-decoration:underline}
+#family textarea{height:10em}
+@media(min-width:950px){#family #weeks{float:right;width:34%;margin-left:1.2rem;box-sizing:border-box}#family{display:flow-root}#family #results{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>

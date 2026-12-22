@@ -1,4 +1,5 @@
 ---
+import {plannerPath,plannerName} from "../lib/planner";
 import Layout from "../layouts/Layout.astro";
 import CampCard from "./CampCard.astro";
 import { PATHS, DC_LANGS, type DcLang } from "../lib/site";
@@ -45,6 +46,7 @@ const officialOrganizer=organizerWebsite(camp);
 <Layout lang={lang} preview={image} previewAlt={activityLabel(activity,lang)+" · "+camp.title} title={title} description={[camp.title,dateLabel(lang,camp.starts_at,camp.ends_at),camp.locality,desc].filter(Boolean).join(" · ")} jsonLd={jsonLd} alternates={alternates}>
   <section>
     <nav>
+      <a href={plannerPath(lang)+"?camp="+encodeURIComponent(camp.id)}>＋ {plannerName(lang)}</a>
       <a href={PATHS[lang].home}>← {lang==="it"?"Tutti i campi":lang==="en"?"All camps":lang==="de" ? "Alle Camps" : "Tous les camps"}</a>
       <a target="_blank" rel="noopener noreferrer" href={"https://wa.me/?text="+encodeURIComponent(camp.title+" "+url)}>
         {lang==="it"?"Condividi su WhatsApp":lang==="en"?"Share on WhatsApp":lang==="de" ? "Per WhatsApp teilen" : "Partager sur WhatsApp"}</a>
@@ -72,4 +74,3 @@ const officialOrganizer=organizerWebsite(camp);
   section { max-width:720px; margin:auto; }
   nav { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; margin:24px 0; }
 </style>
-

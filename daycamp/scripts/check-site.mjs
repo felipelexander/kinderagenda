@@ -65,3 +65,17 @@ for(const [path,lang] of [["/","de"],["/fr","fr"],["/en","en"],["/it","it"]]) {
 }
 console.log("Verified sitemap pages:",urls.size,languages);
 if (errors.length) { console.error(errors.slice(0,25).join("\n")); throw new Error(errors.length+" site check failure(s)"); }
+
+// Keep the public machine-readable directory and dated entries consistent.
+const directory=readFileSync(join(root,"llms.txt"),"utf8");
+for(const [,href] of directory.matchAll(/\]\((https:\/\/daycamp\.ch\/[^)]+)\)/g)){
+  if(href===origin+"/providers.json")assert.ok(Array.isArray(JSON.parse(readFileSync(join(root,"providers.json"),"utf8")).providers));
+  else if(href!==origin+"/sitemap.xml")assert.ok(urls.has(href),"Unlisted directory URL "+href);
+}
+for(const [,date] of xml.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)){
+  assert.ok(Date.parse(date)<=Date.now(),"Invalid sitemap date "+date);
+}
+for(const slug of ["ferienplaner","fr/planificateur","en/holiday-planner","it/pianificatore"]){
+  const page=readFileSync(join(root,slug+".html"),"utf8");
+  if(!page.includes('id="family-data">[]'))assert.match(page,/<details[^>]*>[\s\S]*href="[^"]*\/camp\//);
+}

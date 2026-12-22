@@ -15,6 +15,7 @@ export const MIN_PER_PAGE = Number(import.meta.env.MIN_EVENTS_PER_PAGE ?? 3);
 export type DayCamp = Omit<EventItem,"dates"> & {
   dates?: DayCamp[];
   created_at?: string;
+  updated_at?: string;
   camp_kind: "day" | "overnight" | "family" | null;
   day_start: string | null;
   day_end: string | null;
@@ -22,7 +23,7 @@ export type DayCamp = Omit<EventItem,"dates"> & {
   lunch_included: boolean | null;
 };
 
-const BASE = "id,created_at,slug,source_url,title,lang,summary_de,summary_fr,summary_it,summary_en,starts_at,ends_at,all_day,place_id,zip,locality,canton,venue_name,address,age_min,age_max,price_chf,price_note,registration_url,organizer_name,source_label,own_offer,attraction_id,lat,lon,event_categories(categories(key))";
+const BASE = "id,created_at,updated_at,slug,source_url,title,lang,summary_de,summary_fr,summary_it,summary_en,starts_at,ends_at,all_day,place_id,zip,locality,canton,venue_name,address,age_min,age_max,price_chf,price_note,registration_url,organizer_name,source_label,own_offer,attraction_id,lat,lon,event_categories(categories(key))";
 const EXTRA = "camp_kind,day_start,day_end,half_day,lunch_included";
 
 export const isDayCamp = (e: DayCamp) =>

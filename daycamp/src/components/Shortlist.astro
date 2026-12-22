@@ -1,0 +1,17 @@
+---
+import {unique,type Row} from "../lib/insights";
+import {ageLabel,dateLabel,pathFor,sessionPathFor} from "../lib/discover";
+import {plannerPath} from "../lib/planner";
+import {isOwn} from "../lib/data";
+import {disclosure} from "../lib/brands";
+import {tr} from "../lib/translate";
+import type {DcLang} from "../lib/site";
+const {rows,lang,limit=10}=Astro.props as {rows:Row[];lang:DcLang;limit?:number};
+---
+<ol>{unique(rows).slice(0,limit).map(({group,d})=><li>
+<a href={group.dates?sessionPathFor(d,lang):pathFor(group,lang)}>{d.title}</a>
+{isOwn(d)&&<mark>{disclosure(lang)}</mark>}
+<div>{[d.locality,dateLabel(lang,d.starts_at,d.ends_at),ageLabel(d,lang),d.price_chf!=null&&!d.price_note?"CHF "+d.price_chf:""].filter(Boolean).join(" · ")}</div>
+<a href={plannerPath(lang)+"?camp="+encodeURIComponent(d.id)}>＋ {tr(lang,"Planen","Planifier","Plan","Pianifica")}</a>
+</li>)}</ol>
+<style>ol{padding-left:1.5rem}li{padding:.7rem .2rem;border-bottom:1px dashed #135858}a{color:#135858;font-weight:bold}mark{margin-left:.5rem;background:#ffda54;border-radius:6px;padding:.2rem}div{margin:.35rem 0}</style>

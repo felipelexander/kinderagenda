@@ -19,7 +19,7 @@ const intro=t("Findet eine Woche für alle Geschwister. Vergleicht Wege und Kost
 const rows=inLang(await loadDayCamps(),lang).flatMap(c=>inLang(c.dates??[c],lang).map(d=>({
  id:d.id, group:c.slug, aliases:c.aliases, name:c.title, variant:d.title, own:isOwn(d),
  url:c.dates?sessionPathFor(d,lang):pathFor(c,lang), image:art(activityArt[activityOf(d)?.[0]??"other"]),
- town:[d.zip,d.locality].filter(Boolean).join(" "), ...locate(d),
+ canton:d.canton,town:[d.zip,d.locality].filter(Boolean).join(" "), ...locate(d),
  start:day(d.starts_at),end:d.ends_at?day(d.ends_at):null, added:d.created_at?day(d.created_at):null,
  dates:dateLabel(lang,d.starts_at,d.ends_at),age:ageLabel(d,lang),years:cohorts(d),min:d.age_min,max:d.age_max,
  price:d.price_chf,note:!!d.price_note,half:d.half_day
@@ -64,6 +64,9 @@ const rows=inLang(await loadDayCamps(),lang).flatMap(c=>inLang(c.dates??[c],lang
 <textarea id="copyplan" hidden readonly aria-label={title}></textarea><p id="notice" role="status"></p>
 </section>
 <h2 id="matches" aria-live="polite">Camp Radar</h2><div id="results"></div>
+
+<details><summary>{t("Nächste Camps","Prochains camps","Upcoming camps","Prossimi campi")}</summary>
+<ul>{rows.filter((r,i)=>rows.findIndex(x=>x.group===r.group)===i).slice(0,24).map(r=><li><a href={r.url}>{r.name} · {r.town} · {r.dates}</a></li>)}</ul></details>
 <button id="more" hidden>{t("Mehr Camps","Plus de camps","More camps","Altri campi")}</button>
 </article>
 <script type="application/json" is:inline id="family-data" set:html={JSON.stringify(rows).replace(/</g,"\\u003c")}></script>

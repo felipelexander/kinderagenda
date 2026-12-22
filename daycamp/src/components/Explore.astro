@@ -1,4 +1,5 @@
 ---
+import {scopeNotes,route} from "../lib/insights";
 import { PATHS,DC_LANGS,type DcLang } from "../lib/site";
 import { tr } from "../lib/translate";
 import { schoolCalendar as periods,localPages,seasons,during,countDates } from "../lib/local";
@@ -11,18 +12,7 @@ const {lang,mode,camps}=Astro.props;
 const t=(de:string,fr:string,en:string,it:string)=>tr(lang,de,fr,en,it);
 const codes=[...new Set(periods.map(p=>p.canton))].sort((a,b)=>cantonName(lang,a).localeCompare(cantonName(lang,b),lang));
 const regional=mode==="calendar"?localPages(camps,lang):[];
-const scopes:Record<string,string>={
- AI:t("Abweichungen in Oberegg","Exceptions à Oberegg","Exceptions in Oberegg","Eccezioni a Oberegg"),
- OW:t("Ohne Engelberg","Hors Engelberg","Excluding Engelberg","Esclusa Engelberg"),
- FR:t("Primarschulen der Stadt","Écoles primaires de la ville","City primary schools","Scuole primarie della città"),
- SO:t("Mittel- und Berufsschulen","Écoles secondaires II et professionnelles","Upper secondary and vocational schools","Scuole medie superiori e professionali"),
- GR:t("Deutsch- und Romanischbünden","Régions germanophone et romanche","German and Romansh regions","Regioni tedesca e romancia"),
- ZH:t("Sportferien Stadt Zürich, übrige Daten kantonale Empfehlungen","Février en ville de Zurich, autres dates recommandées par le canton","Winter dates for Zurich city, other dates recommended by the canton","Inverno in città, altre date consigliate dal cantone"),
- AG:t("Weitere Wochen je nach Gemeinde","Autres semaines selon la commune","Extra weeks vary by town","Altre settimane secondo il comune"),
- SZ:t("Volksschule, Dauer teils abweichend","École obligatoire, durée variable","Compulsory schools, length may vary","Scuola obbligatoria, durata variabile"),
- VS:t("Regionale Daten, Tourismusorte prüfen","Dates régionales, vérifier les stations","Check local exceptions in resorts","Verificare le eccezioni nelle località turistiche"),
- BE:t("Volksschule, regionale Ausnahmen möglich","École obligatoire, exceptions locales","Compulsory school, local exceptions","Scuola obbligatoria, eccezioni locali")
-};
+const scopes=scopeNotes(lang);
 const questions=[
   [t("Was nimmst du mit?","Qu’emportes-tu ?","What do you pack?","Cosa porti?"),t("Roboter","Robot","Robot","Robot"),t("Ball","Ballon","Ball","Pallone"),t("Pinsel","Pinceau","Brush","Pennello")],
   [t("Was macht dir Spass?","Qu’est-ce qui te plaît ?","What do you enjoy?","Cosa ti diverte?"),t("Rätsel lösen","Résoudre des énigmes","Solving puzzles","Risolvere enigmi"),t("Im Team spielen","Jouer en équipe","Team games","Giocare in squadra"),t("Geschichten erfinden","Inventer des histoires","Making up stories","Inventare storie")],
@@ -35,7 +25,7 @@ const live=available(camps,lang,MIN_PER_PAGE);
   <p><strong>{t("Die EDK-Daten für 2028 sind provisorisch.","Les dates CDIP 2028 sont provisoires.","The EDK dates for 2028 are provisional.","Le date CDPE 2028 sono provvisorie.")}</strong> {t("Prüft die Daten eurer Schule vor der Buchung.","Vérifiez auprès de votre école avant de réserver.","Check with your school before booking.","Verificate con la scuola prima di prenotare.")}</p>
   <nav>{codes.map(code=><a href={"#"+code}>{code}</a>)}</nav>
   <div class="calendar">{codes.map(code=><section id={code}>
-    <h2>{cantonName(lang,code)} · {code}</h2>
+    <h2>{cantonName(lang,code)} · {code}</h2><a href={route(lang,code)}>{cantonName(lang,code)} 2027 + 2028 →</a>
     {scopes[code] && <p>{scopes[code]}</p>}
     {periods.filter(p=>p.canton===code).sort((a,b)=>a.start.localeCompare(b.start)).map(p=>{
       const matches=during(camps.filter(c=>c.canton===code && (!p.town||c.locality===p.town)),p);

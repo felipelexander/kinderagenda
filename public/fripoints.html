@@ -4,7 +4,7 @@
 *{box-sizing:border-box}body{margin:auto;max-width:1110px;padding:0 24px 40px;color:#153e36;background:#fcf7ec;font:17px/1.52 system-ui}header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:24px 0}a,button{font:inherit;color:inherit;font-weight:700;text-underline-offset:4px}button{cursor:pointer;border:1px solid;border-radius:25px;padding:7px 15px;background:none}header a{text-decoration:none}.hero{display:grid;grid-template-columns:1.05fr 1fr;background:#113d36;color:#fffaf0;border-radius:30px;overflow:hidden}.hero>div{padding:clamp(24px,4vw,56px)}h1,h2,h3{font-family:Georgia,serif;line-height:1.05;margin:.38em 0}h1{font-size:clamp(36px,4vw,59px);letter-spacing:-.03em}h2{font-size:clamp(30px,4vw,44px);margin-top:1em}h3{font-size:26px}img{height:100%;width:100%;object-fit:cover}small{letter-spacing:.11em;font-size:12px;font-weight:750;text-transform:uppercase}.hero small{color:#ffd182}.cta{display:inline-block;text-decoration:none;background:#ffd188;color:#113d36;padding:13px 18px;border-radius:30px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0}article,.stay{border-radius:20px;background:white;padding:24px;border:1px solid #e0ded0}article strong{display:block;color:#b94a29;font-size:26px;margin:0 0 10px}.stay{background:#e4efe5}.stay p{max-width:750px}.stay a{color:#fff;background:#113d36}footer{font-size:14px}html[lang=de] [lang=en],html[lang=en] [lang=de]{display:none}@media(max-width:730px){body{padding:0 15px 28px}.hero,.grid{grid-template-columns:1fr}.hero img{grid-row:1;height:205px}header{font-size:15px;padding:15px 0}article{padding:20px}article p{margin-bottom:0}}
 </style></head>
 <body><header><a href="/">← FamilyMap</a><nav><b>friPoints</b><button id="lang"><span lang="de">English</span><span lang="en">Deutsch</span></button></nav></header>
-<main><section class="hero"><div><small>FamilyMap · Pilot</small><h1><span lang="de">Was fehlt auf eurer Familienkarte?</span><span lang="en">What belongs on your family map?</span></h1><p lang="de">Teile als Elternteil einen Ausflugstipp mit Anreise und guter Pausenstelle.</p><p lang="en">As a parent, share directions and a good place for a break.</p><a class="cta" href="https://frihub.org/mitmachen?from=familymap.ch"><span lang="de">Aufgaben auf friHub</span><span lang="en">Tasks on friHub</span> →</a></div><img src="/fripoints-cover.jpg" alt=""></section>
+<main><section class="hero"><div><small>FamilyMap · Pilot</small><h1><span lang="de">Was fehlt auf eurer Familienkarte?</span><span lang="en">What belongs on your family map?</span></h1><p lang="de">Teile als Elternteil einen Ausflugstipp mit Anreise und guter Pausenstelle.</p><p lang="en">As a parent, share directions and a good place for a break.</p><a class="cta" href="https://frihub.philippalexanderwebe.chatgpt.site/mitmachen?from=familymap.ch"><span lang="de">Aufgaben auf friHub</span><span lang="en">Tasks on friHub</span> →</a></div><img src="/fripoints-cover.jpg" alt=""></section>
 <h2 lang="de">So sammelst du Testpunkte</h2><h2 lang="en">How to earn test points</h2>
 <div class="grid"><article><strong>01</strong><h3 lang="de">Bei friHub anmelden</h3><h3 lang="en">Join friHub</h3><p lang="de">Ein Konto für alle Marken. Wähle bei friHub die Aufgabe von FamilyMap aus.</p><p lang="en">One account across brands. Choose your FamilyMap activity on friHub.</p></article>
 <article><strong>02 · +5 P.</strong><h3 lang="de">Dein Tipp</h3><h3 lang="en">Share your tip</h3><p lang="de">Schreibe deinen eigenen Tipp direkt bei friHub. Lass persönliche Daten weg.</p><p lang="en">Write your own tip on friHub without including personal details.</p></article>
@@ -13,28 +13,19 @@
 <p lang="de">Im Prämienkatalog findest du Ideen für Gratisnächte, Ferien und gemeinsame Wochenenden. Zweimal im Jahr möchten wir aktive Mitglieder zum Community-Weekend zusammenbringen.</p>
 <p lang="en">Explore ideas for free nights, holidays and shared weekends in the rewards catalogue. We aim to bring active members together twice a year for a community weekend.</p>
 <p lang="de"><b>Im Pilot gibt es Testpunkte ohne Geldwert.</b> Die Prämien sind noch nicht buchbar. Einladungen und Gratisaufenthalte sind nicht garantiert.</p><p lang="en"><b>Pilot points have no cash value.</b> Rewards are not bookable yet. Invitations and free stays are not guaranteed.</p>
-<a class="cta" href="https://frihub.org/mitmachen?from=familymap.ch&tab=rewards"><span lang="de">Prämien entdecken</span><span lang="en">Explore rewards</span> →</a></section></main>
-<footer><span lang="de">Für Erwachsene. Bitte keine Kinderdaten einreichen.</span><span lang="en">Adults only. Please do not share children’s data.</span><a href="https://frihub.org/mitmachen?from=familymap.ch"><span lang="de">Mitmachen</span><span lang="en">Join in</span> →</a></footer>
+<a class="cta" href="https://frihub.philippalexanderwebe.chatgpt.site/mitmachen?from=familymap.ch&tab=rewards"><span lang="de">Prämien entdecken</span><span lang="en">Explore rewards</span> →</a></section></main>
+<footer><span lang="de">Für Erwachsene. Bitte keine Kinderdaten einreichen.</span><span lang="en">Adults only. Please do not share children’s data.</span><a href="https://frihub.philippalexanderwebe.chatgpt.site/mitmachen?from=familymap.ch"><span lang="de">Mitmachen</span><span lang="en">Join in</span> →</a></footer>
 <script>
 const query=new URLSearchParams(location.search)
 function apply(locale){document.documentElement.lang=locale;document.querySelectorAll('a[href*="from="]').forEach(a=>{const url=new URL(a.href);url.searchParams.set('lang',locale);a.href=url.href})}
 apply(query.get('lang')==='de'||(!query.has('lang')&&navigator.language.startsWith('de'))?'de':'en')
 document.getElementById('lang').onclick=()=>apply(document.documentElement.lang==='de'?'en':'de')
 
-// Test an asset shipped with the central catalogue before sending visitors to a new route.
-const links=[...document.querySelectorAll('a[href*="frihub.org/mitmachen?"]')]
-let available=false
-const status=document.createElement('p')
-status.setAttribute('role','status')
-status.hidden=true
-links.forEach(a=>a.addEventListener('click',e=>{
- if(available)return
- e.preventDefault()
- status.textContent=document.documentElement.lang==='de'?'Der Katalog auf friHub ist gerade nicht erreichbar. Bitte versuche es später noch einmal.':'The friHub catalogue is currently unavailable. Please try again later.'
- a.after(status); status.hidden=false
-}))
-const live=new Image()
-live.onload=()=>{available=true;status.hidden=true}
-live.referrerPolicy='no-referrer'
-live.src='https://frihub.org/brands/ai-residency-evening.jpg'
+const probe=new Image()
+probe.referrerPolicy='no-referrer'
+probe.onload=()=>document.querySelectorAll('a[href*="from="]').forEach(link=>{
+ const url=new URL(link.href)
+ if(url.hostname==='frihub.philippalexanderwebe.chatgpt.site'){url.hostname='frihub.org';link.href=url.href}
+})
+probe.src='https://frihub.org/brands/ai-residency-evening.jpg'
 </script></body></html>

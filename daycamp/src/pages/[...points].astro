@@ -20,17 +20,17 @@ const intro=tr(lang,"Bei friHub kannst du als Elternteil Tipps teilen und Testpu
  <h2>+25 · {tr(lang,"Camp empfehlen","Recommander un camp","Refer a camper","Consiglia un campo")}</h2>
  <p>{tr(lang,"Nur für freigegebene Day Camps des Betreibers. Teile deinen Code und erwähne die Testpunkte. Die Gutschrift erfolgt nach bezahlter Teilnahme und Prüfung.","Pour les camps de jour éligibles de l’organisateur uniquement. Partage ton code et mentionne les points. Ils sont crédités après vérification du paiement et de la participation.","Only eligible day camps run by the operator qualify. Share your code and disclose the points. Credit follows verified payment and attendance.","Solo per i campi diurni idonei del gestore. Condividi il codice e segnala i punti. Accredito dopo la verifica del pagamento e della partecipazione.")}</p>
  <p>{tr(lang,"Testpunkte haben keinen Geldwert. Gratisnächte und Community-Weekends sind bisher Ideen.","Les points de test sont sans valeur monétaire. Les nuitées gratuites et les week-ends sont à l’étude.","Test points have no cash value. Free nights and community weekends are proposals only.","I punti non hanno valore monetario. Pernottamenti gratuiti e fine settimana sono ancora proposte.")}</p>
- <a id="points-link" href={"https://frihub.org/mitmachen?from=daycamp&lang="+(lang==="de"?"de":"en")}>{tr(lang,"Aufgaben bei friHub ansehen","Voir les missions sur friHub (EN)","View tasks on friHub","Attività su friHub (EN)")} →</a>
+ <a id="points-link" href={"https://frihub.philippalexanderwebe.chatgpt.site/mitmachen?from=daycamp&lang="+(lang==="de"?"de":"en")}>{tr(lang,"Aufgaben bei friHub ansehen","Voir les missions sur friHub (EN)","View tasks on friHub","Attività su friHub (EN)")} →</a>
  <p hidden role="status" id="points-status">{tr(lang,"Der Katalog ist noch nicht erreichbar.","Le catalogue est encore indisponible.","The catalogue is not available yet.","Il catalogo non è ancora disponibile.")}</p>
  </article>
  <script>
- const check=new Image();
- check.referrerPolicy="no-referrer";
- check.src="https://frihub.org/brands/ai-residency-evening.jpg";
- document.getElementById("points-link")?.addEventListener("click",event=>{
- if(check.naturalWidth)return;
- event.preventDefault();document.getElementById("points-status")?.removeAttribute("hidden");
- });
- </script>
+ const probe=new Image()
+probe.referrerPolicy='no-referrer'
+probe.onload=()=>document.querySelectorAll<HTMLAnchorElement>('a#points-link').forEach(link=>{
+ const url=new URL(link.href)
+ if(url.hostname==='frihub.philippalexanderwebe.chatgpt.site'){url.hostname='frihub.org';link.href=url.href}
+})
+probe.src='https://frihub.org/brands/ai-residency-evening.jpg'
+</script>
 </Layout>
 <style>article{max-width:720px;margin:36px auto;padding:25px;line-height:1.6}h1{font-size:clamp(32px,6vw,55px);line-height:1.1}h2{margin-top:1.5em}article a{display:inline-block;background:#ffda54;color:#103648;font-weight:700;border-radius:32px;padding:14px 24px}</style>

@@ -3,17 +3,19 @@
 // Ferien suchen. Ohne kommende Wochen (180 Tage) erscheint nichts.
 import type { Lang } from "../lib/types";
 import { loadOwnOffers, OO_T, type OwnOffer } from "../lib/ownOffers";
+import { offerImage } from "../lib/offerImage";
 interface Props { lang: Lang; canton?: "GL" | "VS"; max?: number }
 const { lang, canton, max = 2 } = Astro.props;
 const T = OO_T[lang];
 const all = await loadOwnOffers();
 const offers: OwnOffer[] = all.filter((o) => !canton || o.canton === canton).slice(0, max);
 const fmt = (d: string) => new Intl.DateTimeFormat(`${lang}-CH`, { day: "numeric", month: "short", timeZone: "Europe/Zurich" }).format(new Date(`${d}T12:00:00Z`));
-const image = offers.find((o) => o.image)?.image ?? null;
+const imageUrl = offers.find((o) => o.image)?.image ?? null;
+const image = imageUrl ? await offerImage(imageUrl) : null;
 ---
 {offers.length > 0 && (
   <aside class="oo" aria-label={T.label}>
-    {image && <img src={image} alt="" loading="lazy" decoding="async" />}
+    {image && <img src={image.src} srcset={image.srcset} sizes="(max-width: 719px) 92vw, 440px" alt="" loading="lazy" decoding="async" />}
     <div class="oo-body">
       <p class="oo-label">{T.label}</p>
       <h2>{T.title}</h2>

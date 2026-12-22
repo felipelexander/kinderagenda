@@ -1,0 +1,5 @@
+# Dateien mit Hash im Namen ändern sich nie; Bilder dürfen einen Monat im Browser bleiben
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+/img/*
+  Cache-Control: public, max-age=2592000

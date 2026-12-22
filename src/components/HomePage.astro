@@ -103,8 +103,12 @@ const siteLd = {
         <p class="lead">{T.heroLead}</p>
       </div>
       <div class="collage">
-        <img class="ph ph-main" src="/img/winter-schlitteln.webp" width="1200" height="900" alt={PH.winter} fetchpriority="high" />
-        <img class="ph ph-side" src="/img/sommer-alp.webp" width="900" height="675" alt={PH.summer} loading="lazy" />
+        {/* Handy: fertig zugeschnittenes 5:2-Bild (grösstes Element der Seite, bestimmt den LCP) */}
+        <picture>
+          <source media="(max-width: 899px)" srcset="/img/winter-schlitteln-breit-700.webp 700w, /img/winter-schlitteln-breit-1200.webp 1200w" sizes="calc(100vw - 32px)" width="1200" height="480" />
+          <img class="ph ph-main" src="/img/winter-schlitteln.webp" srcset="/img/winter-schlitteln-640.webp 640w, /img/winter-schlitteln.webp 1200w" sizes="500px" width="1200" height="900" alt={PH.winter} fetchpriority="high" />
+        </picture>
+        <img class="ph ph-side" src="/img/sommer-alp-520.webp" width="520" height="390" alt={PH.summer} loading="lazy" />
         {next && <div class="hero-ticket"><p class="next-label">{T.next}</p><EventCard lang={lang} e={next} categories={categories} /></div>}
       </div>
     </div>

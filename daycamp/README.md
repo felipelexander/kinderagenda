@@ -23,6 +23,16 @@ Fehlen die Spalten noch, baut die Seite ohne sie.
 - Kantonsseiten erst ab `MIN_EVENTS_PER_PAGE` (Standard 3) Einträgen; Seiten mit weniger sind noindex.
 - Eine Seite gibt es pro Sprache nur mit Text in dieser Sprache.
 
+## Event-Markup und SEO
+
+- Einzeltermine verwenden den gemeinsamen Generator `src/lib/eventSchema.mjs` (DE/FR/EN/IT).
+- Gruppen mit mehreren buchbaren Terminen erhalten eine ItemList; jedes Angebot erhält eine verlinkte, eigene `/session`-Detailseite mit Canonical und hreflang in der Sitemap.
+- Event-Markup benötigt mindestens einen belegten Ort und ein Datum. Fehlen sowohl Strasse als auch Veranstaltungsort oder ist die Ortschaft unbekannt, bleibt die normale Seite online, jedoch ohne fehlerhaftes Event-Markup. Eine fehlende Strassenadresse wird nicht erfunden.
+- Veranstalter-Websites stammen aus den bekannten Anbieterquellen; Anmeldelinks von Buchungsplattformen sind keine Veranstalter-Websites. Bilder verwenden die dargestellte Themenillustration.
+- Ein publiziertes, geplantes Camp erhält EventScheduled. Verfügbarkeit und Performer werden nur bei ausdrücklich belegten Angaben gesetzt: Registrierungslinks sind kein Nachweis freier Plätze. Die derzeitige Datenquelle liefert keine Live-Platzbestände.
+- Regressionstests: `node --test daycamp/src/lib/eventSchema.test.mjs`. Normaler Produktionsbuild prüft danach automatisch sämtliche erzeugten Camp-Seiten und die Session-Links in der Sitemap.
+- Am 22.12.2026 wurde die fehlende Adresse von Kids Up Genève für 22 veröffentlichte Datensätze anhand der [offiziellen Stage-Seite](https://www.kidsup.ch/geneve/stages-vacances/) und [Anfahrtsseite](https://www.kidsup.ch/geneve/acces/) berichtigt.
+
 ## Aufschalten (Cloudflare Pages)
 
 1. Neues Pages-Projekt aus diesem Repository: Build-Befehl `npm run build:daycamp`, Ausgabe `dist-daycamp`.

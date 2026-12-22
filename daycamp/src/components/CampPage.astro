@@ -2,28 +2,28 @@
 import Layout from "../layouts/Layout.astro";
 import CampCard from "./CampCard.astro";
 import { PATHS, DC_LANGS, type DcLang } from "../lib/site";
-import { loadDayCamps, inLang, type DayCamp } from "../lib/data";
+import { loadDayCamps, inLang, IS_DEMO, type DayCamp } from "../lib/data";
 import {activityArt,activityOf,activityLabel} from "../lib/topics";
 import {tr} from "../lib/translate";
 import {collections,providerUrl,art} from "../lib/collections";
-import { day, pathFor, dateLabel } from "../lib/discover";
+import { day, pathFor, sessionPathFor, dateLabel } from "../lib/discover";
+import { eventSchema, organizerWebsite } from "../lib/eventSchema.mjs";
 import { summary } from "../../../src/lib/i18n";
-interface Props { camp: DayCamp; lang: DcLang }
-const {camp, lang} = Astro.props;
-const alternates = Object.fromEntries(DC_LANGS.filter(l=>summary(camp,l)).map(l=>[l,pathFor(camp,l)]));
-const url = new URL(pathFor(camp,lang),Astro.site).href;
+interface Props { camp: DayCamp; lang: DcLang; sessionGroup?: DayCamp }
+const {camp, lang, sessionGroup} = Astro.props;
+const pagePath = sessionGroup ? sessionPathFor : pathFor;
+const alternates = Object.fromEntries(DC_LANGS.filter(l=>summary(camp,l)).map(l=>[l,pagePath(camp,l)]));
+const url = new URL(pagePath(camp,lang),Astro.site).href;
 const desc=summary(camp,lang) || camp.title;
-const place=[camp.venue_name,camp.address,camp.locality].filter(Boolean).join(", ");
 const title=[camp.title,camp.locality && !camp.title.includes(camp.locality) ? camp.locality : null,
   camp.organizer_name==="Ecolint" ? camp.venue_name : null,
   camp.dates?.length ? day(camp.starts_at).slice(0,4) : dateLabel(lang,camp.starts_at,camp.ends_at),"daycamp.ch"].filter(Boolean).join(" · ");
-const dates=camp.dates?.length ? camp.dates : [camp];
 const all=await loadDayCamps();
-const organizer=providerUrl(camp,all,lang);
+const organizer=providerUrl(sessionGroup ?? camp,all,lang);
 const activity=activityOf(camp);
 const image=activityArt[activity?.[0]??"other"];
-const regional=collections(all,lang).find(p=>p.kind==="place"&&p.camps.some(c=>c.slug===camp.slug));
-const related=inLang(all,lang).filter(c=>c.slug!==camp.slug).map(c=>{
+const regional=collections(all,lang).find(p=>p.kind==="place"&&p.camps.some(c=>c.slug===(sessionGroup ?? camp).slug));
+const related=inLang(all,lang).filter(c=>c.slug!==(sessionGroup ?? camp).slug).map(c=>{
   const sameTopic=activity&&activityOf(c)===activity;
   const sameTown=c.locality&&c.locality===camp.locality;
   const sameRegion=c.canton&&c.canton===camp.canton;
@@ -31,21 +31,16 @@ const related=inLang(all,lang).filter(c=>c.slug!==camp.slug).map(c=>{
   const score=(sameTopic?8:0)+(sameTown?6:sameRegion?3:0)+(ageOverlap?2:0);
   return {c,score};
 }).filter(x=>x.score>2).sort((a,b)=>b.score-a.score||a.c.starts_at.localeCompare(b.c.starts_at)).slice(0,3);
-const jsonLd = {
-  "@context":"https://schema.org",
-  "@graph":dates.map(d=>({
-    "@type":"Event", "@id":url+"#"+encodeURIComponent(d.slug), url,
-    image:new URL("/share/"+image+".jpg",Astro.site).href, name:d.title, description:summary(d,lang) || desc, startDate:day(d.starts_at),
-    endDate:d.ends_at ? day(d.ends_at) : undefined,
-    location:place ? { "@type":"Place", name:camp.venue_name || camp.locality || place,
-      address:{ "@type":"PostalAddress", addressLocality:d.locality || undefined,
-        streetAddress:camp.address || undefined, postalCode:camp.zip || undefined,
-        addressRegion:camp.canton || undefined, addressCountry:camp.canton==="LI"?"LI":"CH" } } : undefined,
-    organizer:camp.organizer_name ? {"@type":"Organization",name:camp.organizer_name,url:organizer?new URL(organizer,Astro.site).href:undefined} : undefined,
-    offers:d.price_chf!=null ? {"@type":"Offer",price:d.price_chf,priceCurrency:"CHF",
-      url:d.registration_url || d.source_url} : undefined,
-  }))
-};
+// Group overviews are useful to families, but Google Event rich results
+// require one distinct URL for each actual session.
+const jsonLd = IS_DEMO ? undefined : camp.dates?.length && camp.dates.length > 1 ? {
+  "@context":"https://schema.org", "@type":"ItemList",
+  itemListElement:inLang(camp.dates,lang).map((d,i)=>({
+    "@type":"ListItem",position:i+1,name:d.title,url:new URL(sessionPathFor(d,lang),Astro.site).href,
+  })),
+} : eventSchema(camp,{url,description:desc,image:new URL(art(image),Astro.site).href});
+const officialOrganizer=organizerWebsite(camp);
+
 ---
 <Layout lang={lang} preview={image} previewAlt={activityLabel(activity,lang)+" · "+camp.title} title={title} description={[camp.title,dateLabel(lang,camp.starts_at,camp.ends_at),camp.locality,desc].filter(Boolean).join(" · ")} jsonLd={jsonLd} alternates={alternates}>
   <section>
@@ -55,8 +50,10 @@ const jsonLd = {
         {lang==="it"?"Condividi su WhatsApp":lang==="en"?"Share on WhatsApp":lang==="de" ? "Per WhatsApp teilen" : "Partager sur WhatsApp"}</a>
     </nav>
     <CampCard camp={camp} lang={lang} full />
+    {sessionGroup && summary(sessionGroup,lang) && <p><a href={pathFor(sessionGroup,lang)}>{tr(lang,"Alle Termine und Varianten","Tous les stages et variantes","All dates and options","Tutte le date e opzioni")} →</a></p>}
     <nav>
       {organizer && <a href={organizer}>{tr(lang,"Anbieter","Organisateur","Provider","Organizzatore")} · {camp.organizer_name} →</a>}
+      {officialOrganizer && <a href={officialOrganizer} target="_blank" rel="noopener noreferrer">{tr(lang,"Website des Anbieters","Site de l’organisateur","Provider website","Sito dell’organizzatore")} ↗</a>}
       {regional && <a href={regional.path}>{regional.title} →</a>}
     </nav>
     {related.length>0 && <aside><h2>{tr(lang,"Ähnliche Camps","Camps similaires","Similar camps","Campi simili")}</h2>

@@ -2,7 +2,7 @@ import {collections,variants} from "../lib/collections";
 import { brands,brandPath,brandName,brandOf,tagline,disclosure } from "../lib/brands";
 import { localPages } from "../lib/local";
 import { themes, available, topicPath } from "../lib/topics";
-import { pathFor } from "../lib/discover";
+import { pathFor, sessionPathFor } from "../lib/discover";
 import { hasLang } from "../../../src/lib/i18n";
 import { guides, guidePath } from "../lib/guides";
 import type { APIRoute } from "astro";
@@ -39,6 +39,9 @@ export const GET: APIRoute = async ({ site }) => {
   for (const camp of all) {
     const langs = DC_LANGS.filter(l => hasLang(camp, l));
     groups.push(Object.fromEntries(langs.map(l => [l, pathFor(camp, l)])));
+    if (camp.dates && camp.dates.length > 1) for (const session of camp.dates) {
+      groups.push(Object.fromEntries(DC_LANGS.filter(l=>hasLang(session,l)).map(l=>[l,sessionPathFor(session,l)])));
+    }
   }
   const codes = [...new Set(DC_LANGS.flatMap((l) => cantonsWithPage(all, l)))];
   for (const c of codes) groups.push(Object.fromEntries(DC_LANGS.filter((l) => cantonsWithPage(all, l).includes(c)).map((l) => [l, cantonPath(l, c)])));

@@ -8,7 +8,9 @@
     "demo": "DEMO=1 astro build && astro preview",
     "preview": "astro preview",
     "build:daycamp": "astro build --config astro.daycamp.config.mjs",
-    "demo:daycamp": "DEMO=1 astro build --config astro.daycamp.config.mjs && astro preview --config astro.daycamp.config.mjs"
+    "demo:daycamp": "DEMO=1 astro build --config astro.daycamp.config.mjs && astro preview --config astro.daycamp.config.mjs",
+    "prebuild:daycamp": "node --test daycamp/src/lib/eventSchema.test.mjs",
+    "postbuild:daycamp": "node daycamp/scripts/check-event-markup.mjs"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.2.8",

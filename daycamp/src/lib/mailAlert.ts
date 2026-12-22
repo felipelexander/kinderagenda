@@ -1,3 +1,4 @@
+import {record} from "./metrics";
 import {tr} from "./translate";
 import type {DcLang} from "./site";
 const actionBox=document.querySelector<HTMLElement>("#mail-action")!;
@@ -59,6 +60,7 @@ function handleLink(){
   button.disabled=true;
   try{
    const ok=await send({action,token});
+   if(ok&&confirm)record("alert","confirmed");
    status.textContent=!ok?t("Link abgelaufen oder bereits verwendet.","Lien expiré ou déjà utilisé.","Link expired or already used.","Link scaduto o già usato."):confirm?t("Dein E-Mail-Alarm ist aktiv.","Alerte activée.","Email alert active.","Avviso attivato."):t("Der E-Mail-Alarm wurde abbestellt.","Alerte supprimée.","Unsubscribed.","Avviso annullato.");
    button.hidden=true;status.focus();
   }catch{status.textContent=failed}

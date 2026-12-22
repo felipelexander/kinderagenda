@@ -1,4 +1,5 @@
 ---
+import {plannerPath,plannerName} from "../lib/planner";
 import {directory} from "../lib/collections";
 import Campy from "../components/Campy.astro";
 import { brands,brandPath,brandName,brandOf,tagline,disclosure } from "../lib/brands";
@@ -118,6 +119,7 @@ const imageLabel=Astro.props.previewAlt??tr(lang,"Illustrierte Campaktivitäten"
         <nav class="main-menu" aria-label={tr(lang,"Hauptmenü", "Navigation principale", "Main menu", "Menu principale")}>
           <a href={directory(lang)}>{tr(lang,"Alter, Orte & Anbieter","Âge, lieux et organisateurs","Age, towns and providers","Età, luoghi e organizzatori")}</a>
           <a href={P.home+"#camps"}>{tr(lang,"Camps finden", "Trouver un camp", "Find camps", "Cerca campi")}</a>
+          <a href={plannerPath(lang)}>{plannerName(lang)}</a>
           <a href={P.advisor} aria-current={Astro.url.pathname===P.advisor?"page":undefined}>{tr(lang,"Campberater", "Conseiller", "Camp advisor", "Scegli il campo")}</a>
           <a href={P.blog} aria-current={Astro.url.pathname===P.blog?"page":undefined}>Blog</a>
           <a href={P.saved} aria-current={Astro.url.pathname===P.saved?"page":undefined}>♡ {tr(lang,"Merkliste", "Favoris", "Favourites", "Preferiti")}</a>
@@ -141,6 +143,7 @@ const imageLabel=Astro.props.previewAlt??tr(lang,"Illustrierte Campaktivitäten"
           <a href={directory(lang)}>{tr(lang,"Alter, Orte & Anbieter","Âge, lieux et organisateurs","Age, towns and providers","Età, luoghi e organizzatori")}</a>
           <a href={P.home+"#camps"}>{L.upcoming}</a>
           <a href={P.calendar}>{tr(lang,"Ferienkalender","Vacances scolaires","School holidays","Vacanze scolastiche")}</a>
+          <a href={plannerPath(lang)}>{plannerName(lang)}</a>
           <a href={P.advisor}>{tr(lang,"Campberater","Conseiller","Camp advisor","Scegli il campo")}</a>
           <a href={P.blog}>Blog</a></div>
         <div><strong>{disclosure(lang)}</strong>

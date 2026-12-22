@@ -1,3 +1,4 @@
+import {plannerPath} from "../lib/planner";
 import {collections,variants} from "../lib/collections";
 import { brands,brandPath,brandName,brandOf,tagline,disclosure } from "../lib/brands";
 import { localPages } from "../lib/local";
@@ -15,6 +16,7 @@ export const GET: APIRoute = async ({ site }) => {
   const all = await loadDayCamps();
   const abs = (p: string) => new URL(p, site).href;
   const groups: Record<string, string>[] = [
+    Object.fromEntries(DC_LANGS.map(l=>[l,plannerPath(l)])),
     Object.fromEntries(DC_LANGS.map((l) => [l, PATHS[l].home])),
     Object.fromEntries(DC_LANGS.map((l) => [l, PATHS[l].about])),
     ...(["blog","advisor","calendar","quiz"] as const).map(key=>({de:PATHS.de[key],fr:PATHS.fr[key],en:PATHS.en[key],it:PATHS.it[key]})),
@@ -50,4 +52,3 @@ export const GET: APIRoute = async ({ site }) => {
   const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${urls.join("")}</urlset>`;
   return new Response(body, { headers: { "Content-Type": "application/xml" } });
 };
-

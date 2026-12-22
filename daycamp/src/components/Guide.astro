@@ -1,49 +1,92 @@
 ---
-import { tr } from "../lib/translate";
-import { brandPath, brandName, disclosure, tagline } from "../lib/brands";
 import Layout from "../layouts/Layout.astro";
-import Panorama from "./Panorama.astro";
-import { PATHS, type DcLang } from "../lib/site";
-import { guides, guidePath } from "../lib/guides";
-interface Props { lang: DcLang; index: number }
-const {lang,index} = Astro.props;
-const guide = guides[index];
-const article = guide[lang];
-const alternates = { de:guidePath(guide,"de"), fr:guidePath(guide,"fr"),en:guidePath(guide,"en"),it:guidePath(guide,"it") };
-const partner = ["computercamp","robotik","ki"].includes(guide.de.slug) ? "futurekids" : ["sprachcamp","berge"].includes(guide.de.slug) ? "frilingue" : null;
-const jsonLd = {
-  "@context":"https://schema.org", "@type":"BlogPosting",
-  headline:article.title, description:article.intro, inLanguage:lang+"-CH",
-  mainEntityOfPage:new URL(alternates[lang], Astro.site).href,
-  publisher:{"@type":"Organization",name:"daycamp.ch",url:Astro.site!.href},
-  articleBody:[article.intro,...article.sections.map(s=>s.join(" ")),article.tip].join(" ")
+import Shortlist from "./Shortlist.astro";
+import {PATHS,type DcLang} from "../lib/site";
+import {guides,guidePath} from "../lib/guides";
+import {category,matching,meta,posts} from "../lib/blog";
+import {tr} from "../lib/translate";
+import {art} from "../lib/collections";
+import {brandPath,brandName,disclosure,tagline} from "../lib/brands";
+import {plannerName,plannerPath} from "../lib/planner";
+import {loadDayCamps} from "../lib/data";
+import {sessions,stats,priceRows,route} from "../lib/insights";
+import {day} from "../lib/discover";
+import {mapPath,mapTitle} from "../lib/atlas";
+const {lang,index}=Astro.props as {lang:DcLang;index:number};
+const t=(...v:[string,string,string,string])=>tr(lang,...v);
+const guide=guides[index],a=guide[lang],m=meta(guide,lang);
+const alternates={de:guidePath(guide,"de"),fr:guidePath(guide,"fr"),en:guidePath(guide,"en"),it:guidePath(guide,"it")};
+const all=sessions(await loadDayCamps(),lang);
+const matches=matching(all,m.id);
+const partner=m.cat===2?"futurekids":/sprachcamp|berge|englisch/.test(m.id)?"frilingue":null;
+const related=posts.filter(g=>g.de.slug!==m.id).sort((x,y)=>Number(category(y.de.slug)===m.cat)-Number(category(x.de.slug)===m.cat)).slice(0,3);
+const comparison=m.id==="ferienbetreuung-preisvergleich"?priceRows(all):[];
+const amounts=[false,true].map(half=>stats(comparison.filter(p=>p.d.half_day===half)));
+const today=day(new Date().toISOString());
+const jsonLd={
+ "@context":"https://schema.org","@type":"BlogPosting",headline:a.title,description:a.intro,
+ inLanguage:lang+"-CH",articleSection:m.label,articleBody:m.body,timeRequired:"PT"+m.minutes+"M",
+ mainEntityOfPage:new URL(alternates[lang],Astro.site).href,
+ image:new URL("/share/"+m.pic+".jpg",Astro.site).href,
+ author:{"@type":"Organization",name:"daycamp.ch",url:Astro.site!.href},
+ publisher:{"@type":"Organization",name:"daycamp.ch",url:Astro.site!.href}
 };
-const next = [1,2,3].map(n=>guides[(index+n)%guides.length]);
 ---
-<Layout {jsonLd} lang={lang} title={article.title+" | daycamp.ch"} description={article.intro} alternates={alternates}>
-  <article>
-    <a href={PATHS[lang].home}>← {tr(lang,"Alle Camps", "Tous les camps", "All camps", "Tutti i campi")}</a>
-    <div><Panorama seed={article.slug} /></div>
-    <strong>{tr(lang,"Ratgeber für Eltern", "Conseils aux parents", "For parents", "Per i genitori")}</strong>
-    <h1>{article.title}</h1>
-    <p class="intro">{article.intro}</p>
-    {article.sections.map(([heading,body]) => <section><h2>{heading}</h2><p>{body}</p></section>)}
-    <aside>{article.tip}</aside>
-    <a class="btn" href={PATHS[lang].home+"#camps"}>{tr(lang,"Daycamp finden", "Trouver un camp", "Find a day camp", "Trova un campo diurno")} →</a>
-    {partner && <aside class="own"><small>{disclosure(lang)}</small><br/><a href={brandPath(partner,lang)}>{brandName(partner)} · {tagline(partner,lang)} →</a></aside>}
-    <nav><a href={PATHS[lang].blog}>← Blog</a>{next.map(g=><a href={guidePath(g,lang)}>{g[lang].title} →</a>)}</nav>
-  </article>
+<Layout {lang} {alternates} {jsonLd} title={a.title+" | daycamp.ch"} description={a.intro} preview={m.pic} previewAlt={a.title}>
+<article>
+<a href={PATHS[lang].blog}>← Blog</a>
+<header>
+<div><strong>{m.label} · {m.minutes} min</strong><h1>{a.title}</h1><p>{a.intro}</p></div>
+<img src={art(m.pic)} alt="" width="360" height="270"/>
+</header>
+<div class="body">
+<nav class="toc"><strong>{t("Im Beitrag","Sommaire","In this article","Indice")}</strong>
+<ol>{a.sections.map(([h],i)=><li><a href={"#part-"+(i+1)}>{h}</a></li>)}</ol></nav>
+<div class="text">
+{a.sections.map(([h,p],i)=><section id={"part-"+(i+1)}><h2>{h}</h2><p>{p}</p>
+{i===1&&comparison.length>0&&<div class="prices">
+<strong>{t("Median je Tag","Médiane par jour","Daily median","Mediana giornaliera")} · {today}</strong>
+{amounts.map((s,j)=>s&&<p>{j?t("Halbtag","Demi-journée","Half day","Mezza giornata"):t("Ganztag","Journée","Full day","Giornata")} · <b>CHF {s.median}</b> (n = {s.n})</p>)}
+<small>{t("Schätzung aus gelisteten Terminen mit Enddatum innerhalb einer Arbeitswoche und ohne Tarifhinweis. Keine repräsentative Erhebung.","Estimation sur les sessions du lundi au vendredi avec date de fin sans note tarifaire. Échantillon non représentatif.","Estimate based on listings within one working week with end dates and no rate notes. Sample is not representative.","Stima sui turni in una settimana lavorativa con data di fine e senza note tariffarie. Campione non rappresentativo.")}</small>
+<p><a href={route(lang,"prices")}>{t("Preisindex und Methode","Prix et méthode","Price index and method","Prezzi e metodo")} →</a></p>
+</div>}</section>)}
+<aside><b>{t("Tipp","Astuce","Tip","Consiglio")}</b><p>{a.tip}</p></aside>
+{partner&&<p><small>{disclosure(lang)}</small><br/><a href={brandPath(partner,lang)}>{brandName(partner)} · {tagline(partner,lang)} →</a></p>}
+{m.id==="feriencamps-romandie"&&<p><a href="/fr/romandie/suisse-romande" lang="fr">Camps en Suisse romande (FR) →</a></p>}
+{matches.length>0&&<section class="choices"><h2>{t("Camps zum Thema","Camps à explorer","Camps to explore","Campi da scoprire")}</h2>
+<small>{t("Auswahl nach Thema und Termin. Freie Plätze beim Anbieter prüfen.","Sélection par thème et date. Vérifiez les places auprès de l’organisateur.","Selected by topic and date. Check places with the organiser.","Selezione per tema e data. Verifica i posti con l’organizzatore.")}</small>
+<Shortlist rows={matches} {lang}/></section>}
+<nav class="actions"><a href={plannerPath(lang)}>{plannerName(lang)} →</a><a href={mapPath(lang)}>{mapTitle(lang)} ↗</a><a href={PATHS[lang].calendar}>{t("Ferienkalender","Vacances scolaires","School holidays","Vacanze scolastiche")}</a></nav>
+</div></div>
+<h2>{t("Weiterlesen","À lire aussi","Read next","Leggi anche")}</h2>
+<nav class="more">{related.map(g=><a href={guidePath(g,lang)}><img alt="" loading="lazy" width="360" height="270" src={art(meta(g,lang).pic)}/><span>{g[lang].title} →</span></a>)}</nav>
+</article>
 </Layout>
 <style>
-  article { max-width:680px; margin:28px auto; font-size:1.1rem; line-height:1.7; }
-  div { margin:22px 0; border-radius:20px; overflow:hidden; }
-  strong { color:var(--leaf); }
-  h1 { margin:8px 0; font-size:clamp(2rem,6vw,3rem); }
-  .intro { font-size:1.25rem; }
-  h2 { font-size:1.45rem; margin:32px 0 0; }
-  p { margin-top:10px; }
-  aside { background:var(--leaf-soft); padding:22px; margin:24px 0; border-radius:16px; }
-  .own { background:var(--sun-soft); }
-  nav a {display:block;margin:10px 0}
-  nav { margin-top:26px; border-top:1px solid var(--line); padding-top:18px; }
+article{padding:1.5rem 0 3rem;overflow-wrap:anywhere;line-height:1.6}
+a{color:#135858;font-weight:750}
+header{background:#ffda54;display:grid;grid-template-columns:1.35fr 1fr;margin:1rem 0 2rem;overflow:hidden}
+header,.more a,aside,.prices{border:2px solid #102737;border-radius:22px;box-shadow:4px 4px #102737}
+header div{padding:clamp(1.2rem,3vw,2.2rem)}
+h1,h2{line-height:1.09;letter-spacing:-.032em}
+h1{font-size:clamp(2rem,4vw,3.15rem);margin:.4em 0}
+header p{font-size:1.15rem;margin:0}
+img{display:block;width:100%;height:100%;object-fit:cover}
+.body{display:grid;grid-template-columns:1fr 2.7fr;gap:clamp(1rem,4vw,3.5rem);align-items:start}
+.toc{position:sticky;top:10rem;background:#def5ec;border-radius:18px;padding:1rem}
+ol{padding-left:1.25rem;margin-bottom:0}li{margin:.55rem 0}
+.text{font-size:1.12rem;max-width:65ch}
+section{scroll-margin-top:10rem;margin-bottom:1.65rem}
+h2{font-size:1.65rem;margin:.4em 0}
+aside,.prices{padding:1.15rem;background:white;margin:1.6rem 0;position:relative}
+aside:after{content:"";position:absolute;bottom:-12px;left:36px;background:white;width:18px;height:18px;border:solid #102737;border-width:0 2px 2px 0;transform:rotate(45deg)}
+aside b{background:#ffda54;padding:.25rem .7rem;border-radius:15px}
+aside p,.prices p{margin:.5rem 0}
+.prices{background:#def5ec}
+.actions,.more{display:flex;gap:1rem;flex-wrap:wrap;margin:1.5rem 0}
+.actions a{background:#135858;color:white;border-radius:30px;padding:.55rem 1rem;text-decoration:none;font-size:1rem}
+.more a{flex:1 1 230px;overflow:hidden;background:white;text-decoration:none}
+.more a:hover{text-decoration:underline}
+.more img{height:145px}.more span{display:block;padding:1rem}
+@media(max-width:710px){header,.body{grid-template-columns:100%}header img{height:200px}.toc{position:static}section{scroll-margin-top:1rem}}
 </style>

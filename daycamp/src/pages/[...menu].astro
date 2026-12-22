@@ -8,7 +8,7 @@ import Layout from "../layouts/Layout.astro";
 import Finder from "../components/Finder.astro";
 import CampCard from "../components/CampCard.astro";
 import { DC_LANGS, PATHS, type DcLang } from "../lib/site";
-import { guides, guidePath } from "../lib/guides";
+import Journal from "../components/Journal.astro";
 import { inLang, loadDayCamps } from "../lib/data";
 type Mode="blog"|"advisor"|"saved"|"calendar"|"quiz"|"soon";
 interface Props {lang:DcLang; mode:Mode}
@@ -29,17 +29,9 @@ const [title,description]={
 const camps=mode==="blog"?[]:spreadOrder(inLang(await loadDayCamps(),lang),c=>isBig(c.organizer_name));
 ---
 <Layout lang={lang} title={title+" | daycamp.ch"} description={description} alternates={{de:PATHS.de[mode],fr:PATHS.fr[mode],en:PATHS.en[mode],it:PATHS.it[mode]}} noindex={mode==="saved" || mode==="soon"}>
-  <header><h1>{title}</h1><p>{description}</p></header>
+  {mode!=="blog" && <header><h1>{title}</h1><p>{description}</p></header>}
   {mode==="advisor" && <MailAction {lang}/>}
-  {mode==="calendar" || mode==="quiz" ? <Explore {lang} {mode} {camps}/> : mode==="blog" ? <>
-    <div class="posts">{guides.map((guide,i)=>
-      <a href={guidePath(guide,lang)}>
-        <div class={"art pic"+(i%3)}></div>
-        <section><h2>{guide[lang].title}</h2><p>{guide[lang].intro}</p><strong>{tr(lang,"Weiterlesen", "Lire la suite", "Read more", "Leggi")} →</strong></section>
-      </a>
-    )}</div>
-    <a class="btn" href={PATHS[lang].advisor}>{tr(lang,"Zum Campberater", "Choisir un camp", "Find your match", "Scegli il campo")} →</a>
-  </> : mode==="advisor" && camps.length ? <Advisor {lang} {camps}/> : camps.length ? <>
+  {mode==="calendar" || mode==="quiz" ? <Explore {lang} {mode} {camps}/> : mode==="blog" ? <Journal {lang}/> : mode==="advisor" && camps.length ? <Advisor {lang} {camps}/> : camps.length ? <>
     <Finder camps={camps} lang={lang} mode={mode}/>
     {mode==="soon" && <a href={PATHS[lang].home+"#camps"}>{tr(lang,"Alle Termine","Toutes les dates","All dates","Tutte le date")} →</a>}
     <noscript>{tr(lang,"Bitte aktiviere JavaScript für diese Funktion.", "Activez JavaScript pour cette fonction.", "Enable JavaScript to use this feature.", "Attiva JavaScript per questa funzione.")}</noscript>
@@ -52,14 +44,4 @@ const camps=mode==="blog"?[]:spreadOrder(inLang(await loadDayCamps(),lang),c=>is
   header p { max-width:68ch; margin:10px 0 0; font-size:1.08rem; }
   .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr)); gap:16px; }
   :global(#finder[hidden]) ~ .grid { display:none; }
-  .posts a { display:grid; grid-template-columns:min(32%,230px) 1fr; margin:22px 0; border:2px solid var(--ink); border-radius:18px; background:white; overflow:hidden; color:inherit; text-decoration:none; }
-  .posts a:hover h2 { text-decoration:underline; }
-  section { padding:20px; align-self:center; }
-  h2 { margin:0; }
-  strong { color:var(--leaf); }
-  .art { container-type:size; position:relative; overflow:hidden; }
-  .art:before { content:""; position:absolute; width:max(102cqw,102cqh); aspect-ratio:1; top:50%; left:50%; transform:translate(-50%,-50%); background:url(/ferien-comic.webp) 0 0/200% 200%; }
-  .pic1:before { background-position:100% 0; }
-  .pic2:before { background-position:0 100%; }
-  @media(max-width:640px){ .posts a { grid-template-columns:1fr; } .art { aspect-ratio:1.7; } }
 </style>

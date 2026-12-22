@@ -1,3 +1,4 @@
+import features from "./features.json";
 import parentGuides from "./parentGuides.json";
 import { tr } from "./translate";
 import type { DcLang } from "./site";
@@ -213,7 +214,8 @@ export const guides: Record<DcLang, Article>[] = [
       tip:"Au retour, essayez cette question « Qu’est-ce que tu aimerais me montrer ? » Elle laisse de la place aux petites réussites de la journée."
     }
   },
-  ...parentGuides
+  ...parentGuides,
+  ...features
 ];
 
 export const guidePath = (guide: Record<DcLang, Article>, lang: DcLang) =>

@@ -144,6 +144,7 @@ const imageLabel=Astro.props.previewAlt??tr(lang,"Illustrierte Campaktivitäten"
           <a href={P.advisor}>{tr(lang,"Campberater","Conseiller","Camp advisor","Scegli il campo")}</a>
           <a href={P.blog}>Blog</a></div>
         <div><strong>{disclosure(lang)}</strong>
+          <a href={(lang==="de"?"/":"/"+lang+"/")+"fripoints"}>friPoints →</a>
           {brands.map(b=><a href={brandPath(b,lang)}>{brandName(b)} ↗</a>)}</div>
         <div><strong>frilingue GmbH</strong>
           <a href={P.about}>{L.about}</a><a href={P.legal}>{L.legal}</a>

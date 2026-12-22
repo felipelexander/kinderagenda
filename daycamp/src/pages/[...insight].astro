@@ -1,0 +1,95 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Shortlist from "../components/Shortlist.astro";
+import {pages,sections,route,sessions,ages,ageTitle,heading,scopeNotes,codes,priceRows,stats,unique,type Part} from "../lib/insights";
+import {DC_LANGS,PATHS,type DcLang} from "../lib/site";
+import {loadDayCamps} from "../lib/data";
+import {activityKeys} from "../lib/topics";
+import {tr} from "../lib/translate";
+import {day,dateLabel} from "../lib/discover";
+import {plannerPath,plannerName} from "../lib/planner";
+import {schoolCalendar,seasons} from "../lib/local";
+import {answers} from "../lib/answers";
+import {cantonName} from "../../../src/lib/i18n";
+export async function getStaticPaths(){
+ return [...pages(await loadDayCamps())].flatMap(([key,alternates])=>Object.entries(alternates).map(([lang,url])=>({
+  params:{insight:url.slice(1)},props:{lang,key,alternates}
+ })));
+}
+const {lang,key,alternates}=Astro.props as {lang:DcLang;key:string;alternates:Record<string,string>};
+const t=(...v:[string,string,string,string])=>tr(lang,...v);
+const rows=sessions(await loadDayCamps(),lang);
+const local=ages(rows),area=local.get(key);
+const periods=schoolCalendar.filter(p=>p.canton===key).sort((a,b)=>a.start.localeCompare(b.start));
+const holiday=t("Schulferien","Vacances scolaires","School holidays","Vacanze scolastiche");
+const title=area?ageTitle(lang,area):periods.length?holiday+" "+cantonName(lang,key)+" 2027 & 2028":heading(lang,key as Part);
+const today=day(new Date().toISOString());
+const prices=priceRows(rows);
+const full=prices.filter(r=>r.d.half_day===false),half=prices.filter(r=>r.d.half_day===true);
+const summary=stats(full);
+const price=summary?t("Ganztags liegt der geschätzte Median bei ","Le prix médian estimé en journée complète est de ","The estimated full-day median is ","La mediana stimata a giornata intera è ")+
+ "CHF "+summary.median+" ("+summary.n+" "+t("Termine","sessions","sessions","turni")+", daycamp.ch, "+today+").":
+ t("Zu wenige Angaben für Ganztage.","Données insuffisantes.","Insufficient full-day data.","Dati insufficienti.");
+const faq=answers(lang,price);
+const metric=t("CHF pro Tag","CHF par jour","CHF per day","CHF al giorno");
+const table=[
+ [t("Ganztag","Journée","Full day","Giornata"),stats(full)],
+ [t("Halbtag","Demi-journée","Half day","Mezza giornata"),stats(half)],
+ [t("Dauer offen","Durée inconnue","Duration unknown","Durata ignota"),stats(prices.filter(r=>r.d.half_day==null))],
+ [t("Ganztag · Computer","Journée · Informatique","Full day · Coding","Giornata · Informatica"),stats(full.filter(r=>r.keys.includes("computercamps")))],
+ [t("Ganztag · Sport","Journée · Sport","Full day · Sport","Giornata · Sport"),stats(full.filter(r=>r.keys.some(k=>["sport","fussball","bike","schwimmen","reiten","padel","racketsport"].includes(k))))],
+ ...codes.map(code=>[cantonName(lang,code),stats(full.filter(r=>r.d.canton===code))] as const)
+ .filter(([,s])=>s&&s.n>=3).sort((a,b)=>a[1]!.median-b[1]!.median)
+] as const;
+const categories=[
+ [t("Programmieren & Robotik","Code et robotique","Coding and robotics","Coding e robotica"),rows.filter(r=>activityKeys(r.d).includes("computercamps"))],
+ [t("Kreative Projekte","Projets créatifs","Creative projects","Progetti creativi"),rows.filter(r=>activityKeys(r.d).includes("kreativ"))],
+ [t("Unter CHF 400","Moins de CHF 400","Under CHF 400","Meno di CHF 400"),rows.filter(({d})=>d.price_chf!=null&&d.price_chf<400&&!d.price_note).sort((a,b)=>a.d.price_chf!-b.d.price_chf!)],
+ [t("Sprachen","Langues","Languages","Lingue"),rows.filter(r=>activityKeys(r.d).includes("sprachen"))],
+ [t("Mit Mittagessen","Avec repas","Lunch included","Pranzo incluso"),rows.filter(r=>r.d.lunch_included===true)]
+] as const;
+const desc=key==="prices"?price:area?unique(area.rows).length+" Camps · "+title:periods.length?title+" · "+periods.length+" "+t("Ferienzeiträume mit Quellen und passenden Camps","périodes avec sources et camps","periods with sources and camps","periodi con fonti e campi"):key==="faq"?faq.map(x=>x[0]).slice(0,3).join(" "):categories.map(x=>x[0]).join(" · ");
+const jsonLd=key==="faq"?{"@context":"https://schema.org","@type":"FAQPage",mainEntity:faq.map(([name,text])=>({"@type":"Question",name,acceptedAnswer:{"@type":"Answer",text}}))}:undefined;
+---
+<Layout {lang} {alternates} title={title+" | daycamp.ch"} description={desc} {jsonLd}>
+<article>
+<nav>{sections.filter(k=>k!==key).map(k=><a href={route(lang,k)}>{heading(lang,k)}</a>)}<a href={PATHS[lang].calendar}>{holiday}</a><a href={plannerPath(lang)}>{plannerName(lang)} →</a></nav>
+<header><h1>{title}</h1><small>daycamp.ch · {t("Datenstand","Données au","Data as of","Dati al")} <time>{today}</time></small></header>
+{key==="faq"&&<>
+{faq.map(([q,a])=><section><h2>{q}</h2><p>{a}</p></section>)}
+<h2>{holiday}</h2><nav>{codes.map(c=><a href={route(lang,c)}>{cantonName(lang,c)}</a>)}</nav>
+</>}
+{key==="prices"&&<>
+<p><strong>{price}</strong></p>
+<p>{t("Basis sind publizierte Termine auf daycamp.ch. Der Preis pro Kind wird durch die Wochentage eines zusammenhängenden Zeitraums innerhalb derselben Woche geteilt. Nur Montag bis Freitag mit Enddatum und ohne Tarifhinweis. Jeder Termin zählt einmal. Feiertage, Rabatte und Extras sind nicht bereinigt.","Prix par enfant divisé par les jours du lundi au vendredi dans une même semaine. Sessions publiées avec date de fin, sans note tarifaire, comptées une fois. Sans correction pour jours fériés, remises et suppléments.","Listed price per child divided by weekdays in one continuous Monday–Friday period within a single week. Each published session with an end date and no pricing note counts once. No adjustments for holidays, discounts or extras.","Prezzo per bambino diviso per i giorni lun–ven della stessa settimana. Ogni turno con data finale e senza note tariffarie conta una volta. Nessuna correzione per festivi, sconti o extra.")}</p>
+<p>{prices.length} / {rows.length} {t("Termine auswertbar. Kantone nur ganztags ab drei Terminen. Keine repräsentative Erhebung.","sessions retenues. Cantons dès trois journées complètes. Échantillon non représentatif.","eligible sessions. Cantons require three full-day listings. Sample is not representative.","turni inclusi. Cantoni con almeno tre turni a giornata intera. Campione non rappresentativo.")}</p>
+<table><thead><tr><th>{metric}</th><th>n</th><th>{t("Mittel","Moyenne","Mean","Media")}</th><th>{t("Median","Médiane","Median","Mediana")}</th></tr></thead>
+<tbody>{table.map(([label,s])=>s&&<tr><th>{label}</th><td>{s.n}</td><td>{s.mean}</td><td>{s.median}</td></tr>)}</tbody></table>
+<h2>{t("Preisbeispiele","Exemples","Examples","Esempi")}</h2><Shortlist {lang} rows={rows.filter(r=>prices.some(p=>p.d===r.d))} limit={5}/>
+</>}
+{key==="picks"&&<>
+<p>{t("Unsere Auswahl nach Thema, Preis und Verpflegung. Pro Rubrik zeigen wir bis zu fünf verschiedene Camps mit dem nächsten Termin. Unter CHF 400 sortieren wir nach Preis pro Kind. Eigene Angebote sind markiert.","Jusqu’à cinq camps distincts par rubrique, par prochaine date ou par prix sous CHF 400. Nos offres sont signalées.","Up to five different camps per category by next date, or by child price under CHF 400. Our own offers are labelled.","Fino a cinque campi diversi per sezione per prossima data o prezzo sotto CHF 400. Le nostre offerte sono indicate.")}</p>
+{categories.map(([name,list])=>list.length>0&&<section><h2>{name}</h2><Shortlist {lang} rows={list} limit={5}/></section>)}
+</>}
+{area&&<><p>{desc}. {t("Alter im Campjahr oder passender Geburtsjahrgang. Stichtag beim Anbieter prüfen.","Âge dans l’année du camp ou année de naissance. Vérifiez la date limite.","Age in camp year or birth cohort. Check the exact cut-off.","Età nell’anno del campo o anno di nascita. Verifica la data limite.")}</p><Shortlist {lang} rows={area.rows} limit={area.rows.length}/></>}
+{periods.length>0&&<>
+<p><strong>{scopeNotes(lang)[key]}</strong> {t("2028 ist provisorisch. Prüft die Daten der eigenen Schule. Gezeigt werden passende Termine im Kanton oder der genannten Gemeinde.","2028 provisoire. Vérifiez les dates de votre école. Camps du canton ou de la commune indiquée.","2028 is provisional. Check your school calendar. Matches are in the canton or named town.","2028 provvisorio. Verifica le date scolastiche. Campi del cantone o comune indicato.")}</p>
+{periods.map(p=>{
+ const matches=rows.filter(({d})=>d.canton===key&&(!p.town||p.town===d.locality)&&day(d.starts_at)>=p.start&&day(d.ends_at||d.starts_at)<=p.end);
+ const region=p.region??(key==="VS"?(["2027-02-20","2027-05-01","2027-06-30","2027-10-09"].includes(p.start)?"DE":"FR"):key==="BE"&&p.season!=="summer"?(["2027-04-10","2027-09-25"].includes(p.start)?"DE":"FR"):"");
+ return <section><h2>{seasons[p.season][DC_LANGS.indexOf(lang)]} {p.start.slice(0,4)} {p.town} {region}</h2>
+ <strong>{dateLabel(lang,p.start+"T12:00Z",p.end+"T12:00Z")}</strong> · <a href={p.source}>{t("Quelle","Source","Source","Fonte")} ↗</a>
+ <p>{unique(matches).length} Camps · <a href={plannerPath(lang)+"?"+new URLSearchParams({from:p.start,until:p.end,canton:key,town:p.town||""})}>{plannerName(lang)} →</a></p>
+ <Shortlist {lang} rows={matches} limit={3}/></section>
+})}</>}
+{(key==="faq"||periods.length>0)&&<nav>{[...local].filter(([,g])=>key==="faq"||g.rows[0].d.canton===key).map(([k,g])=><a href={route(lang,k)}>{ageTitle(lang,g)}</a>)}</nav>}
+</article>
+</Layout>
+<style>
+article{max-width:880px;margin:auto;padding:1rem;overflow-wrap:anywhere}
+nav{display:flex;flex-wrap:wrap;gap:.65rem;margin:1.4rem 0}
+a{color:#135858;font-weight:750}nav a{background:#def5ec;border-radius:16px;padding:.65rem 1rem}
+header,section{border:2px solid #102737;border-radius:22px;padding:1.15rem;box-shadow:3px 4px #102737;margin-bottom:1.25rem;background:white}
+header{background:#ffda54}h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.04;margin:.3em 0}h2{font-size:1.35rem;margin:.25rem 0 .7rem}
+table{width:100%;border-collapse:collapse;font-size:clamp(.8rem,2vw,1rem)}th,td{padding:.6rem .25rem;text-align:right}th:first-child{text-align:left;width:42%}tr:nth-child(odd){background:#def5ec}thead th{background:#135858;color:white}
+</style>

@@ -5,7 +5,7 @@ import {initPlan} from "./weeks";
 
 export interface Session {
  id:string; group:string; aliases?:string[]; name:string; variant:string; own:boolean;
- url:string; image:string; town:string; approx?:boolean; lat:number|null; lon:number|null;
+ url:string; image:string; canton:string; town:string; approx?:boolean; lat:number|null; lon:number|null;
  start:string; end:string|null; added:string|null; dates:string; age:string;
  years:number[]|null; min:number|null; max:number|null; price:number|null; note:boolean; half:boolean|null;
 }
@@ -57,15 +57,24 @@ get("gps").onclick=()=>{
 function stopGPS(){request++;gps=undefined;get("geo").textContent=""}
 origin.onchange=()=>{stopGPS();refresh()};
 const ages=[...root.querySelectorAll<HTMLInputElement>(".years")];
+const params=new URLSearchParams(location.search);
 const week=get("windowStart");
 const term=get("term"),liked=get("liked"),mode=get("mode"),radius=get("radius");
+let period=params.get("from")&&params.get("until")&&params.get("canton")?params:null;
+const periodNote=document.createElement("p");
+if(period){
+ periodNote.textContent=[period.get("town"),period.get("canton"),period.get("from"),period.get("until")].filter(Boolean).join(" · ");
+ week.parentElement!.before(periodNote);
+}
+
+
 let focusId=new URLSearchParams(location.search).get("camp");
 let focus=rows.find(s=>s.id===focusId)?.group;
 let limit=9;
 function refresh(){limit=9;render()}
 for(const el of [week,term,liked,mode,radius,...ages])el.oninput=()=>{focus=undefined;refresh()};
 get("clear").onclick=()=>{
- stopGPS();origin.value=week.value=term.value="";liked.checked=false;mode.value="all";radius.value="25";
+ period=null;periodNote.remove();stopGPS();origin.value=week.value=term.value="";liked.checked=false;mode.value="all";radius.value="25";
  ages.forEach(a=>a.value="");focus=undefined;focusId=null;
  history.replaceState(null,"",location.pathname);refresh();
 };
@@ -82,7 +91,8 @@ function render(){
   if(s.start<today||focus&&focus!==s.group)return false;
   if(week.value&&(days(week.value,s.start)<0||days(week.value,s.start)>=7))return false;
   if(liked.checked&&!saved.has(s.group)&&!s.aliases?.some(a=>saved.has(a)))return false;
-  if(q&&![s.name,s.variant,s.town].join(" ").toLowerCase().includes(q))return false;
+  if(period&&(s.canton!==period.get("canton")||s.start<period.get("from")!||(s.end||s.start)>period.get("until")!||period.get("town")&&!s.town.endsWith(period.get("town")!)))return false;
+  if(q&&![s.name,s.variant,s.town,s.canton].join(" ").toLowerCase().includes(q))return false;
   if(mode.value==="new"&&(!s.added||days(s.added,today)>=30||s.added>today))return false;
   if(mode.value==="soon"&&days(today,s.start)>30)return false;
   if(mode.value==="cheap"&&!rate(s))return false;

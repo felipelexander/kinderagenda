@@ -1,4 +1,5 @@
 ---
+import {sections,heading,route} from "../lib/insights";
 import {plannerPath,plannerName} from "../lib/planner";
 import {directory} from "../lib/collections";
 import Campy from "../components/Campy.astro";
@@ -77,7 +78,7 @@ const imageLabel=Astro.props.previewAlt??tr(lang,"Illustrierte Campaktivitäten"
       h1, h2, h3 { font-family: var(--display); line-height: 1.15; letter-spacing: -0.01em; }
       .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
       header.top { border-bottom: 1px solid var(--line); background: var(--card); }
-      header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 60px; }
+      header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; }
       .brand { font: 700 1.25rem var(--display); color: var(--ink); text-decoration: none; }
       .brand span { color: var(--sun); }
       nav.lang a { margin-left: 10px; font-weight: 600; text-decoration: none; color: var(--muted); }
@@ -86,7 +87,7 @@ const imageLabel=Astro.props.previewAlt??tr(lang,"Illustrierte Campaktivitäten"
       footer { margin-top: 64px; border-top: 1px solid var(--line); padding: 24px 0 40px; color: var(--muted); font-size: .92rem; }
       footer a { margin-right: 16px; }
       .btn { display: inline-block; background: var(--sun); color: #2b1300; font-weight: 700; padding: 10px 16px; border-radius: 999px; text-decoration: none; }
-      .main-menu { display:flex; gap:4px; align-items:center; }
+      .main-menu { display:flex; flex-wrap:wrap; gap:4px; align-items:center; }
       .main-menu a { padding:9px 13px; color:var(--ink); text-decoration:none; font-weight:750; border-radius:24px; }
       .main-menu a:hover,.main-menu a[aria-current] { background:#ffdc63; }
       .main-menu a:last-child { color:#992942; }
@@ -129,6 +130,9 @@ const imageLabel=Astro.props.previewAlt??tr(lang,"Illustrierte Campaktivitäten"
         </nav>
       </div>
       <nav class="extras">
+        <a href={route(lang,"prices")}>{tr(lang,"Preisindex","Prix","Prices","Prezzi")}</a>
+        <a href={route(lang,"picks")}>{heading(lang,"picks")}</a>
+        <a href={route(lang,"faq")}>FAQ</a>
         <a href={P.calendar}>{tr(lang,"Ferienkalender","Vacances scolaires","School holidays","Vacanze scolastiche")}</a>
         <a href={P.soon}>Last Minute</a>
         <a href={P.quiz}>{tr(lang,"Camp-Quiz","Quiz des camps","Camp quiz","Quiz dei campi")}</a>
@@ -143,6 +147,7 @@ const imageLabel=Astro.props.previewAlt??tr(lang,"Illustrierte Campaktivitäten"
           <a href={directory(lang)}>{tr(lang,"Alter, Orte & Anbieter","Âge, lieux et organisateurs","Age, towns and providers","Età, luoghi e organizzatori")}</a>
           <a href={P.home+"#camps"}>{L.upcoming}</a>
           <a href={P.calendar}>{tr(lang,"Ferienkalender","Vacances scolaires","School holidays","Vacanze scolastiche")}</a>
+          {sections.map(key=><a href={route(lang,key)}>{heading(lang,key)}</a>)}
           <a href={plannerPath(lang)}>{plannerName(lang)}</a>
           <a href={P.advisor}>{tr(lang,"Campberater","Conseiller","Camp advisor","Scegli il campo")}</a>
           <a href={P.blog}>Blog</a></div>

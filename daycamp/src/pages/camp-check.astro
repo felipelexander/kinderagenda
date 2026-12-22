@@ -3,9 +3,12 @@ import Layout from "../layouts/Layout.astro";
 import {loadDayCamps} from "../lib/data";
 import {day} from "../lib/discover";
 import {discover} from "../lib/scout.mjs";
+import audit from "../lib/check-2026-12-22.tsv?raw";
+const entries=audit.trim().split("\n").map(row=>row.split("\t"));
+const reviewed=new Set(entries.filter(([status])=>status!=="aufgenommen").map(([,url])=>url));
 const all=await loadDayCamps();
 const today=day(new Date().toISOString());
-const feeds=await discover(all.flatMap(c=>[c,...(c.dates||[])]),today);
+const feeds=await discover(all.flatMap(c=>[c,...(c.dates||[])]),today,reviewed);
 ---
 <Layout lang="de" title="Camp-Fundstücke | daycamp.ch" description="Öffentliche Quellen für die redaktionelle Prüfung" alternates={{de:"/camp-check"}} noindex>
 <article>
@@ -13,6 +16,10 @@ const feeds=await discover(all.flatMap(c=>[c,...(c.dates||[])]),today);
 <h1>Neue Camp-Hinweise</h1>
 <p>Abgleich vom {today} mit veröffentlichten Angeboten. Die Suche läuft bei jedem Website-Build. Bekannte Quell- und Buchungslinks sowie gleiche FamilyMap-Einträge werden übersprungen. Andere URLs können auf dasselbe Camp verweisen.</p>
 <p>Bitte Ferienbetreuung ohne Übernachtung, Termin, Ort und Anbieter prüfen. Der Status bleibt in diesem Browser. Eine Markierung veröffentlicht nichts.</p>
+<section><strong>Vorprüfung vom 22. Dezember 2026 · {entries.length} Hinweise</strong>
+<p>Vier Termine aufgenommen, davon drei Varianten bei filmkids und ein Tagescamp in Kreuzlingen. Zwei Hinweise betrafen bereits gelistete Angebote. Die übrigen Links betreffen Lager, andere Kursformate oder Einträge ohne aktuellen Feriennachweis.</p>
+
+</section>
 <nav><a href="https://familymap.ch/eintragen" target="_blank" rel="noopener">Geprüftes Angebot zur Aufnahme einreichen ↗</a></nav>
 <label>Filtern <input type="search" id="search-review"/></label>
 <label><input type="checkbox" checked id="open-only"/> Nur offen</label>

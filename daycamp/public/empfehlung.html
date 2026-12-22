@@ -1,0 +1,14 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>Day Camp · Family Hostel</title>
+<style>body{margin:9vh auto;padding:0 6%;max-width:620px;background:#fffaee;color:#193c36;font:1.18rem/1.55 system-ui}h1{font:700 clamp(2.1rem,6vw,3.4rem)/1.1 Georgia}a{background:#193c36;color:white;display:inline-block;padding:14px 22px;text-decoration:none;border-radius:32px}small{display:block;margin:24px 0}b{background:#ffe18a;padding:6px 12px;border-radius:15px}</style>
+<b>Day Camp × Family Hostel</b><h1>Wähle bei Family Hostel ein Ferienangebot mit kostenpflichtigem Day Camp. Nur Buchungen mit diesem Zusatz zählen.</h1><small>Die Person, die dir diesen Link geschickt hat, kann nach deinem bezahlten Aufenthalt Testpunkte erhalten.</small><a href="https://familyhostel.ch/">Zu Family Hostel →</a>
+<script>
+const q=new URLSearchParams(location.search),code=q.get("ref"),a=document.querySelector("a");
+if(code&&/^[A-F0-9]{16}$/.test(code))a.href+="?ref="+code;
+const l=(q.get("lang")||navigator.language).slice(0,2);
+if(l==="en"||l==="fr"){
+document.documentElement.lang=l;
+document.querySelector("h1").textContent=l==="fr"?"Choisis un séjour Family Hostel avec un Day Camp payant. Seule une réservation avec cette option compte.":"Choose a Family Hostel stay with a paid Day Camp add-on. Only bookings with this option qualify.";
+document.querySelector("small").textContent=l==="fr"?"La personne qui t’a envoyé ce lien peut recevoir des points de test après ton séjour payé.":"The person who shared this link may earn test points after your paid stay.";
+a.textContent="Family Hostel →";
+}
+</script></html>

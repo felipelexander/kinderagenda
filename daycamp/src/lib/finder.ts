@@ -156,19 +156,25 @@ function update() {
     });
     if (get("sort")==="price") eligible.sort((a,b)=>
       (a.variant?.price ?? Infinity)-(b.variant?.price ?? Infinity));
-    const period=eligible[0];
-    dates.push(period?.start || "9999");
     const eligibleCamp = !invalid && (!get("canton") || c.canton===get("canton"))
-      && (!get("saved") || saved.has(c.id)) && period;
+      && (!get("saved") || saved.has(c.id)) && eligible.length>0;
     if (eligibleCamp) {
       allCount++;
-      topicCounts.set(c.topic,(topicCounts.get(c.topic)??0)+1);
+      const keys=new Set(eligible.flatMap(p=>(p.variant??c).topics));
+      for (const key of keys) topicCounts.set(key,(topicCounts.get(key)??0)+1);
     }
-    const match = eligibleCamp && (!get("topic") || get("topic")===c.topic) && period;
+    const selected=get("topic");
+    const period=eligible.find(p=>!selected || (p.variant??c).topics.some(k=>k===selected));
+    dates.push(period?.start || "9999");
+    const match = eligibleCamp && period;
     if (match && match.variant) {
       const card=cards[i], v=match.variant;
       visible[i]={...c,rows:v.rows,price:v.price};
       card.querySelector("[data-date]")!.textContent = match.label;
+      const art=card.querySelector<HTMLImageElement>(".activity-art")!;
+      const src="/camp-activities/activity-"+String(v.art).padStart(2,"0")+".webp";
+      if(art.getAttribute("src")!==src) art.setAttribute("src",src);
+      card.querySelector("[data-activity-label]")!.textContent=v.topic;
       card.querySelector<HTMLAnchorElement>(".btn")!.href = match.href;
       card.querySelector<HTMLAnchorElement>("[data-source]")!.href=v.source;
       card.querySelector(".intro")!.textContent=v.intro || "";

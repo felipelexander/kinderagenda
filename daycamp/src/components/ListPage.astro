@@ -2,7 +2,7 @@
 import { brands,brandPath,brandName,brandOf,tagline,disclosure } from "../lib/brands";
 import { tr } from "../lib/translate";
 // Startseite und Kantonsseiten: gleiche Liste, unterschiedlicher Ausschnitt.
-import { available, themes, themeOf, topicName, topicPath } from "../lib/topics";
+import { available, activityThemes, matchesTheme, activityName, topicPath } from "../lib/topics";
 import { localPages } from "../lib/local";
 import { guides, guidePath } from "../lib/guides";
 import CampIntro from "./CampIntro.astro";
@@ -20,23 +20,23 @@ const { lang, canton, themeId } = Astro.props;
 const L = T[lang];
 const all = await loadDayCamps();
 const regions = themeId ? [] : localPages(all,lang).filter(p=>!canton || p.canton===canton);
-const theme = themes.find(t=>t[0]===themeId);
+const theme = activityThemes.find(t=>t[0]===themeId);
 const links = available(all,lang,MIN_PER_PAGE);
-const camps = (canton ? inCanton(all, canton, lang) : inLang(all, lang)).filter(c=>!theme || themeOf(c)===theme);
+const camps = (canton ? inCanton(all, canton, lang) : inLang(all, lang)).filter(c=>!theme || matchesTheme(c,theme,lang));
 const initial = !theme && !canton && camps.length > 48 ? 12 : camps.length;
-const dateCount = camps.reduce((n,c) => n + (c.dates?.length || 1), 0);
+const dateCount = camps.reduce((n,c) => n + (theme ? (c.dates?.length?c.dates:[c]).filter(d=>matchesTheme(d,theme,lang)).length : (c.dates?.length || 1)), 0);
 const cantons = cantonsWithPage(all, lang);
 const name = canton ? cantonName(lang, canton) : null;
 const alternates = Object.fromEntries(
   DC_LANGS.filter((l) => theme ? available(all,l,MIN_PER_PAGE).includes(theme) : !canton || cantonsWithPage(all, l).includes(canton)).map((l) => [l, theme ? topicPath(theme,l) : canton ? cantonPath(l, canton) : PATHS[l].home]),
 ) as Partial<Record<DcLang, string>>;
 alternates[lang] ??= canton ? cantonPath(lang, canton) : PATHS[lang].home;
-const heading = theme ? (tr(lang,"Daycamps in der Schweiz · ", "Camps de jour en Suisse · ", "Day camps in Switzerland · ", "Campi diurni in Svizzera · "))+topicName(theme,lang) : name ? L.cantonTitle(name) : L.h1;
+const heading = theme ? (tr(lang,"Daycamps in der Schweiz · ", "Camps de jour en Suisse · ", "Day camps in Switzerland · ", "Campi diurni in Svizzera · "))+activityName(theme,lang) : name ? L.cantonTitle(name) : L.h1;
 const title = theme ? heading : name ? L.cantonTitle(name) : L.title;
 const places = [...new Set(camps.map(c=>c.locality).filter(Boolean))].slice(0,4).join(", ");
 const description = theme ? (lang==="en" ? `${heading} · ${dateCount} sessions including ${places}. Compare fees, ages and hours.` : lang==="it" ? `${heading} · ${dateCount} turni, anche a ${places}. Confronta prezzi, età e orari.` : lang==="fr"
-  ? `${topicName(theme,lang)} · ${dateCount} dates, notamment à ${places}. Comparez les âges, les horaires et les tarifs des camps sans nuitée.`
-  : `${topicName(theme,lang)} · ${dateCount} Termine, unter anderem in ${places}. Vergleiche Alter, Betreuungszeiten und Kosten der Camps ohne Übernachtung.`) : name ? L.cantonDesc(name) : L.description;
+  ? `${activityName(theme,lang)} · ${dateCount} dates, notamment à ${places}. Comparez les âges, les horaires et les tarifs des camps sans nuitée.`
+  : `${activityName(theme,lang)} · ${dateCount} Termine, unter anderem in ${places}. Vergleiche Alter, Betreuungszeiten und Kosten der Camps ohne Übernachtung.`) : name ? L.cantonDesc(name) : L.description;
 const jsonLd = camps.length ? {
   "@context": "https://schema.org", "@type": "ItemList",
   name: title, numberOfItems: initial,
@@ -66,7 +66,7 @@ const jsonLd = camps.length ? {
 
   {!canton && <nav class="cantons" aria-label={tr(lang,"Themen", "Thèmes", "Themes", "Temi")}>
     {theme && <a href={PATHS[lang].home}>{tr(lang,"Alle Themen", "Tous les thèmes", "All themes", "Tutti i temi")}</a>}
-    {links.map(t=><a href={topicPath(t,lang)} aria-current={t===theme ? "page" : undefined}>{topicName(t,lang)}</a>)}
+    {links.map(t=><a href={topicPath(t,lang)} aria-current={t===theme ? "page" : undefined}>{activityName(t,lang)}</a>)}
   </nav>}
   {!theme && cantons.length > 0 && (
     <nav class="cantons" aria-label={L.byCanton}>

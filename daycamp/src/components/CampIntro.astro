@@ -1,8 +1,8 @@
 ---
 import { tr } from "../lib/translate";
 import type { DcLang } from "../lib/site";
-import { topicPath, type Theme } from "../lib/topics";
-interface Props { lang:DcLang; count:number; links:Theme[] }
+import { topicPath, type Activity } from "../lib/topics";
+interface Props { lang:DcLang; count:number; links:Activity[] }
 const {lang,count,links}=Astro.props;
 const scenes=[
   ["computercamps", tr(lang,"Er fährt!", "Ça roule !", "It moves!", "Si muove!"), tr(lang,"Neues ausprobieren", "Oser essayer", "Try something new", "Provare qualcosa di nuovo"), tr(lang,"Vom ersten Baustein bis zum fahrenden Roboter. Dein Kind sieht, was es selbst schaffen kann.", "De la première brique au robot qui roule, votre enfant découvre ce dont il est capable.", "From the first brick to a moving robot, children see what they can build themselves.", "Dal primo mattoncino a un robot in movimento, i bambini scoprono cosa sanno costruire."), tr(lang,"Computercamps", "Camps informatiques", "Computer camps", "Campi di informatica")],

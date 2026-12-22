@@ -8,7 +8,7 @@ export const pathFor = (c: DayCamp, lang: DcLang) =>
 
 export const sessionPathFor = (c: DayCamp, lang: DcLang) => pathFor(c, lang) + "/session";
 
-import { activityOf, activityLabel } from "./topics";
+import { activityOf, activityLabel, activityKeys, activityArt } from "./topics";
 import { cantonName } from "../../../src/lib/i18n";
 
 export function topic(c:DayCamp,lang:DcLang) {
@@ -49,7 +49,7 @@ const synonyms: [RegExp,string][] = [
 function option(c: DayCamp, lang: DcLang) {
   const dates = c.dates?.length ? c.dates : [c];
   return {
-    id: c.slug, title: c.title, url: pathFor(c, lang), topic: topic(c, lang),
+    id: c.slug, title: c.title, url: pathFor(c, lang), topic: topic(c, lang), topics: activityKeys(c), art: activityArt[activityOf(c)?.[0] ?? "other"],
     lat: c.lat, lon: c.lon, min: c.age_min, max: c.age_max, price: c.price_chf,
     lunch: c.lunch_included, half: c.half_day,
     canton:c.canton, years:cohorts(c), startTime:c.day_start, endTime:c.day_end,

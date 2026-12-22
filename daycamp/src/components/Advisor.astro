@@ -4,19 +4,20 @@ import {tr} from "../lib/translate";
 import {PATHS,type DcLang} from "../lib/site";
 import type {DayCamp} from "../lib/data";
 import {ageLabel,cohorts,dateLabel,day,pathFor,topic} from "../lib/discover";
+import {activityKeys,activityKeyName} from "../lib/topics";
 import {brandOf,disclosure} from "../lib/brands";
 import {cantonName} from "../../../src/lib/i18n";
 interface Props { lang:DcLang; camps:DayCamp[] }
 const {lang,camps}=Astro.props;
 const t=(...args:[string,string,string,string])=>tr(lang,...args);
 const sessions=camps.flatMap(c=>(c.dates?.length?c.dates:[c]).map(d=>({
-  key:d.slug,group:c.slug,url:pathFor(c,lang),title:d.title,topic:topic(d,lang),
+  key:d.slug,group:c.slug,url:pathFor(c,lang),title:d.title,topic:topic(d,lang),topics:activityKeys(d).map(k=>activityKeyName(k,lang)),
   town:d.locality,zip:d.zip,canton:d.canton,start:day(d.starts_at),end:day(d.ends_at||d.starts_at),
   dates:dateLabel(lang,d.starts_at,d.ends_at),ages:ageLabel(d,lang),years:cohorts(d),
   min:d.age_min,max:d.age_max,price:d.price_chf,half:d.half_day,lunch:d.lunch_included,
   own:brandOf(c)?disclosure(lang):null
 })));
-const topics=[...new Set(sessions.map(d=>d.topic))].sort((a,b)=>a.localeCompare(b,lang));
+const topics=[...new Set(sessions.flatMap(d=>d.topics))].sort((a,b)=>a.localeCompare(b,lang));
 const places=[...new Set(sessions.flatMap(d=>d.town?[d.town]:[]))].sort();
 const codes=[...new Set(sessions.flatMap(d=>d.canton?[d.canton]:[]))].sort();
 const labels=[

@@ -80,3 +80,11 @@ Bei Bedarf beide Jobs mit `cron.alter_job(job_id := jobid, active := false)` fü
 | F27-015 | Trübbach | Fussballplatz Gufalons | Sportanlage Gufalons |
 | F27-009 | Kreuzlingen | Übernachtung | Separate Tagesvariante |
 | F27-013 | Näfels | Übernachtung | Separate Tagesvariante |
+
+
+## Themenfilter und Design
+
+- DE/FR/EN/IT: Schnellfilter für Fussball, Basketball, Ski & Snowboard, Programmieren und weitere Themen. Eine Veranstaltung kann mehreren Themen zugeordnet sein; beim Filtern und Zählen müssen sämtliche Kriterien für denselben Termin erfüllt sein.
+- Die Kategorien mit mindestens drei lokalisierten Terminen erhalten indexierbare Themenseiten. Die vorbestehenden Pfade bleiben gleich; reine Katalog-Fallbackseiten sind noindex, follow.
+- Verwende die bestehenden 16 WebP-Comicmotive passend zur Hauptaktivität (keine Fotos unbekannter tatsächlicher Veranstaltungen). Karten zeigen sie im ursprünglichen 4:3-Format; bei Wechsel des passenden Termins wird auch das Motiv aktualisiert.
+- Nach dem Produktionsbuild prüft `daycamp/scripts/check-site.mjs` die Sitemap-URLs, Sprache, Titel, Meta-Beschreibung, Canonical, hreflang-Rückverweise, interne Links und die Filterdaten aller vier Sprachen; Event-Markup wird separat geprüft.

@@ -4,20 +4,19 @@ import { cantonName } from "../../../src/lib/i18n";
 import type { DayCamp } from "../lib/data";
 import type { DcLang } from "../lib/site";
 import { entry } from "../lib/discover";
-import { activityThemes, activityName, activityLabel, activityIcon } from "../lib/topics";
+import { activityThemes, activityName, activityLabel, activityIcon, type ActivityKey } from "../lib/topics";
 interface Props { deferred?: boolean; camps: DayCamp[]; lang: DcLang; starts?: string[]; mode?:"advisor"|"saved"|"soon" }
 const {camps,lang,starts,mode} = Astro.props;
 const data = camps.map(c => entry(c,lang));
-const present = new Set(data.map(c=>c.topic));
-const primary = ["fussball","basketball","ski","sport","bike","schwimmen","computercamps","technik","kreativ","natur","sprachen","tanz","reiten","padel","racketsport","gaming-sport"];
-const quick = primary.flatMap(id=>{
+const present = new Set(data.flatMap(c=>c.periods.flatMap(p=>(p.variant??c).topics)));
+const primary = ["fussball","basketball","ski","programmieren","sport","bike","schwimmen","computercamps","technik","kreativ","natur","sprachen","tanz","reiten","padel","racketsport","gaming-sport"] as const;
+const quick: {id:ActivityKey;name:string;icon:string}[] = primary.flatMap(id=>{
   const a=activityThemes.find(t=>t[0]===id)!;
-  const name=activityName(a,lang);
-  return present.has(name) || ["fussball","basketball","ski"].includes(id)
-    ? [{name,icon:activityIcon[a[0]]}] : [];
+  return present.has(id) || ["fussball","basketball","ski","programmieren"].includes(id)
+    ? [{id,name:activityName(a,lang),icon:activityIcon[id]}] : [];
 });
-const other = activityLabel(undefined,lang);
-if (present.has(other)) quick.push({name:other,icon:activityIcon.other});
+if (present.has("other")) quick.push({id:"other",name:activityLabel(undefined,lang),icon:activityIcon.other});
+const countTopic=(id:string)=>data.filter(c=>c.periods.some(p=>(p.variant??c).topics.some(k=>k===id))).length;
 const allTopics = tr(lang,"Alle Themen","Tous les thèmes","All activities","Tutte le attività");
 const codes = [...new Set(camps.flatMap(c=>c.canton ? [c.canton] : []))].sort((a,b)=>cantonName(lang,a).localeCompare(cantonName(lang,b),lang));
 ---
@@ -28,7 +27,7 @@ const codes = [...new Set(camps.flatMap(c=>c.canton ? [c.canton] : []))].sort((a
       <legend>1 · {tr(lang,"Was passt zu deinem Kind?", "Qu’est-ce qui lui plaît ?", "What does your child enjoy?", "Cosa piace a tuo figlio?")}</legend>
       <label>{tr(lang,"Alter im Campjahr", "Âge dans l’année du camp", "Age in the camp year", "Età nell’anno del campo")}<input name="age" type="number" min="0" max="99" placeholder={tr(lang,"z. B. 8", "p. ex. 8", "e.g. 8", "es. 8")} /></label>
       <label>{tr(lang,"Lieblingsthema", "Thème préféré", "Favourite activity", "Attività preferita")}<select name="topic"><option value="">{tr(lang,"Offen für alles", "Tous les thèmes", "Open to anything", "Qualsiasi attività")}</option>
-        {[...new Set(data.map(c=>c.topic))].sort().map(v=><option>{v}</option>)}</select></label>
+        {quick.map(({id,name})=><option value={id}>{name}</option>)}</select></label>
     </fieldset>
     <fieldset>
       <legend>2 · {tr(lang,"Wo und wann?", "Où et quand ?", "Where and when?", "Dove e quando?")}</legend>
@@ -53,7 +52,7 @@ const codes = [...new Set(camps.flatMap(c=>c.canton ? [c.canton] : []))].sort((a
   </form> : <form>
     <div class="quick-topics" role="group" aria-label={tr(lang,"Thema wählen","Choisir un thème","Choose an activity","Scegli un’attività")}>
       <button type="button" class="topic-chip" data-topic="" aria-pressed="true">{allTopics}<span data-topic-count>{data.length}</span></button>
-      {quick.map(({name,icon})=><button type="button" class="topic-chip" data-topic={name} aria-pressed="false"><span aria-hidden="true" class="topic-icon">{icon}</span>{name}<span data-topic-count>{data.filter(c=>c.topic===name).length}</span></button>)}
+      {quick.map(({id,name,icon})=><button type="button" class="topic-chip" data-topic={id} aria-pressed="false"><span aria-hidden="true" class="topic-icon">{icon}</span>{name}<span data-topic-count>{countTopic(id)}</span></button>)}
     </div>
     <input type="hidden" name="topic" value="" />
     {starts && starts.length>1 && <label>{tr(lang,"Campstart", "Début du camp", "Start date", "Data di inizio")}<select name="startDate">

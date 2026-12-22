@@ -167,6 +167,7 @@ const T = t[lang];
     <main><slot /></main>
     <nav class="bottom-nav" aria-label="Navigation"><a class="navlink" href={`${homePath(lang)}#agenda`}>{NAV.today}</a><a class="navlink" href={attractionsPath(lang)}>{NAV.days}</a><a class="navlink" href={mapPath(lang)}>{MT[lang].nav}</a><a class="navlink" href={specialPath(lang, "camps")}>{NAV.holidays}</a><a class="navlink" data-fm-flag="login" hidden href={ACCOUNT_PATH[lang]}>{MINE_SHORT[lang]}</a></nav>
     <footer class="foot">
+      <a href="/fripoints.html" style="display:inline-block;padding:12px 20px;margin:12px 5%;border-radius:40px;background:#ffda94;color:#103d35;font-weight:700;text-decoration:none">friPoints ↗</a>
       <div class="wrap">
         <span>{T.footer}</span>
         <span><a href={T.submitPath}>{T.submitCta}</a> · <a href={LEGAL_PATH[lang].imprint}>{LEGAL_PATH[lang].imprintLabel}</a> · <a href={LEGAL_PATH[lang].privacy}>{LEGAL_PATH[lang].privacyLabel}</a> · {SITE.domain}</span>

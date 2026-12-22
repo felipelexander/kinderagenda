@@ -1,3 +1,4 @@
+import {reviewedRows} from "./reviewed.mjs";
 // Daycamps aus denselben Daten wie familymap.ch (Schema kinderagenda, nur veröffentlichte Einträge).
 // Ein Event ist ein Daycamp, wenn camp_kind = 'day' ist, oder – solange es nicht eingeordnet ist –
 // wenn der Titel es eindeutig sagt (gleiche Regel wie der Filter «Day Camps» auf familymap.ch).
@@ -100,7 +101,7 @@ function program(c: DayCamp) {
 }
 
 export function groupDayCamps(rows: DayCamp[], now: string): DayCamp[] {
-  const camps = rows.filter(c => isDayCamp(c) && (c.ends_at ?? c.starts_at) >= now).map(localCopy);
+  const camps = reviewedRows(rows).filter(c => isDayCamp(c) && (c.ends_at ?? c.starts_at) >= now).map(localCopy);
   // Retain previously published series URLs as well as individual links.
   const legacy = new Map<string,string>();
   for (const series of groupSeries(camps,now).upcoming) {
@@ -117,7 +118,7 @@ export function groupDayCamps(rows: DayCamp[], now: string): DayCamp[] {
   return [...groups.values()].map(group=>{
     group.sort((a,b)=>a.starts_at.localeCompare(b.starts_at) || a.slug.localeCompare(b.slug));
     const first=group[0];
-    const urls=group.flatMap(c=>[legacy.get(c.slug),c.slug].filter((x):x is string=>!!x));
+    const urls=group.flatMap(c=>[legacy.get(c.slug),c.slug,...(c.aliases??[])].filter((x):x is string=>!!x));
     const slug=urls[0];
     return {...first, slug, aliases:urls.slice(1),
       title:group.length>1 ? program(first) : first.title,

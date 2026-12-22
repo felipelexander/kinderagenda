@@ -1,0 +1,87 @@
+---
+import Layout from "../layouts/Layout.astro";
+import {mapTitle,mapPath} from "../lib/atlas";
+import {DC_LANGS,type DcLang} from "../lib/site";
+import {tr} from "../lib/translate";
+import {loadDayCamps,inLang} from "../lib/data";
+import {cantonName} from "../../../src/lib/i18n";
+import {locate} from "../lib/locations";
+import {day,pathFor,ageLabel,dateLabel,cohorts} from "../lib/discover";
+import borders from "../lib/borders.json";
+export function getStaticPaths(){return DC_LANGS.map(lang=>({params:{atlas:mapPath(lang).slice(1)},props:{lang}}))}
+const {lang}=Astro.props as {lang:DcLang};
+const t=(...v:[string,string,string,string])=>tr(lang,...v);
+const alternates=Object.fromEntries(DC_LANGS.map(l=>[l,mapPath(l)]));
+const title=mapTitle(lang);
+const description=t("Entdecke Feriencamps in der Schweiz nach Kanton, Ort und Alter.","Explore les camps de jour en Suisse par canton, lieu et âge.","Find day camps in Switzerland by canton, town and age.","Trova campi diurni in Svizzera per cantone, luogo ed età.");
+const items=inLang(await loadDayCamps(),lang).map(c=>{
+ const sessions=inLang(c.dates??[c],lang).map(d=>({min:d.age_min,max:d.age_max,years:cohorts(d),year:+day(d.starts_at).slice(0,4),label:[dateLabel(lang,d.starts_at,d.ends_at),ageLabel(d,lang)].join(" · ")}));
+ const {lat,lon,approx}=locate(c);
+ return {name:c.title,url:pathFor(c,lang),town:c.locality||"",code:c.canton,sessions,x:lon?Math.round((lon-5.8)*150):null,y:lat?Math.round((47.9-lat)*220):null,approx};
+}).filter(i=>i.sessions.length);
+const codes=Object.keys(borders).sort((a,b)=>cantonName(lang,a).localeCompare(cantonName(lang,b),lang));
+---
+<Layout {lang} {alternates} title={title+" | daycamp.ch"} {description}>
+<article id="atlas">
+<h1>{title}</h1><p>{description}</p>
+<div class="tools">
+<label>{t("Kanton","Canton","Canton","Cantone")}<select id="region"><option value="">CH</option>{codes.map(code=><option value={code}>{cantonName(lang,code)}</option>)}</select></label>
+<label>{t("Ort oder Camp","Lieu ou camp","Town or camp","Luogo o campo")}<input type="search" id="place"/></label>
+<label>{t("Alter im Campjahr","Âge dans l’année","Age in camp year","Età nell’anno")}<input type="number" id="age-map" min="0" max="18"/></label>
+<button id="reset-map">↺ {t("Alle","Tous","All","Tutti")}</button></div>
+<div class="grid"><div>
+<svg viewBox="0 0 730 475" aria-label={title} role="group">
+{Object.entries(borders).map(([code,d])=><path d={d} data-code={code} fill-rule="evenodd"><title>{cantonName(lang,code)}</title></path>)}
+<g id="dots" pointer-events="none"></g>
+</svg>
+<small>{t("Kanton anklicken. Punkte zeigen ungefähre Orte. Angebote ohne Koordinaten bleiben in der Liste.","Cliquez sur un canton. Points approximatifs. Les camps sans coordonnées restent dans la liste.","Select a canton. Dots are approximate. Camps without coordinates remain listed.","Scegli un cantone. Punti indicativi. I campi senza coordinate restano in elenco.")} · <a href="https://github.com/codeforgermany/click_that_hood/blob/main/public/data/switzerland.geojson">Click That 'Hood</a> · <a href="https://www.geonames.org/">GeoNames</a> <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small>
+</div><div><h2 aria-live="polite" id="map-count">{items.length} Camps</h2>
+<div id="map-list">{items.slice(0,12).map(i=><a href={i.url}>{i.name} · {i.town}</a>)}</div></div></div>
+</article>
+<script type="application/json" is:inline id="atlas-data" set:html={JSON.stringify(items).replace(/</g,"\\u003c")}></script>
+<script>
+const root=document.querySelector<HTMLElement>("#atlas")!;
+const rows=JSON.parse(document.getElementById("atlas-data")!.textContent!);
+const region=root.querySelector<HTMLSelectElement>("#region")!;
+const age=root.querySelector<HTMLInputElement>("#age-map")!,q=root.querySelector<HTMLInputElement>("#place")!;
+const norm=(s:string)=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const paths=root.querySelectorAll<SVGPathElement>("path[data-code]");
+function draw(){
+ const list=root.querySelector("#map-list")!,dots=root.querySelector("#dots")!;
+ list.replaceChildren();dots.replaceChildren();
+ const seen=new Set<string>(),counts=new Map<string,number>();
+ for(const i of rows){
+  if(!norm(i.town+" "+i.name).includes(norm(q.value.trim())))continue;
+  const a=age.valueAsNumber;
+  const session=i.sessions.find((s:any)=>!age.value||(age.validity.valid&&(s.years?s.year-a>=s.years[0]&&s.year-a<=s.years[1]:(s.min!=null||s.max!=null)&&a>=(s.min??0)&&a<=(s.max??18))));
+  if(!session)continue;
+  counts.set(i.code,(counts.get(i.code)||0)+1);
+  if(region.value&&region.value!==i.code)continue;
+  const link=document.createElement("a");link.href=i.url;link.textContent=i.name;
+  const info=document.createElement("small");info.textContent=i.town+" · "+session.label;
+  link.append(info);list.append(link);
+  const key=i.x+","+i.y;
+  if(i.x==null||i.y==null||seen.has(key))continue;
+  seen.add(key);
+  const point=document.createElementNS("http://www.w3.org/2000/svg","circle");
+  point.setAttribute("cx",i.x);point.setAttribute("cy",i.y);point.setAttribute("r","4.3");dots.append(point);
+ }
+ paths.forEach(p=>p.setAttribute("fill",p.dataset.code===region.value?"#ffda54":counts.has(p.dataset.code!)?"#83d3bb":"#e1e9e7"));
+ root.querySelector("#map-count")!.textContent=(region.value||"CH")+" · "+list.childElementCount+" Camps";
+ list.scrollTop=0;
+}
+paths.forEach(p=>p.onclick=()=>{region.value=region.value===p.dataset.code?"":p.dataset.code!;draw()});
+for(const e of [q,age,region])e.oninput=draw;
+root.querySelector<HTMLButtonElement>("#reset-map")!.onclick=()=>{q.value=age.value=region.value="";draw()};
+draw();
+</script>
+</Layout>
+<style>
+article{padding-block:1.2rem}h1{font-size:clamp(2rem,5vw,3.5rem);margin:.2em 0}
+.tools,.grid{display:flex;gap:.85rem;flex-wrap:wrap}.tools{align-items:end;background:#ffda54;padding:1rem;border:2px solid;border-radius:20px}
+label{flex:1 1 135px;font-weight:bold}input,select,button{width:100%;display:block;border:2px solid;border-radius:12px;background:white;color:inherit;font:inherit;padding:.65rem;box-sizing:border-box}
+button{width:auto;cursor:pointer}.grid>div{min-width:0;flex:1 1 300px}.grid>div:first-child{flex-grow:2}
+svg{width:100%;margin:1rem 0;background:#eaf7fc;border-radius:18px}path{cursor:pointer;stroke:#135858;stroke-width:1.1;fill-opacity:.95}path:hover{fill:#ffda54}
+svg :global(circle){fill:#102737;stroke:white;stroke-width:1.3}
+#map-list{max-height:55vh;overflow:auto}#map-list :global(a){display:block;padding:.8rem;margin:.35rem;background:white;border-radius:12px;color:#135858;font-weight:bold;overflow-wrap:anywhere}#map-list :global(small){display:block;font-weight:400}
+</style>

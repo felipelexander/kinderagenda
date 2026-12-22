@@ -1,0 +1,40 @@
+---
+import Layout from "../layouts/Layout.astro";
+import {loadDayCamps} from "../lib/data";
+import {day} from "../lib/discover";
+import {discover} from "../lib/scout.mjs";
+const all=await loadDayCamps();
+const today=day(new Date().toISOString());
+const feeds=await discover(all.flatMap(c=>[c,...(c.dates||[])]),today);
+---
+<Layout lang="de" title="Camp-Fundstücke | daycamp.ch" description="Öffentliche Quellen für die redaktionelle Prüfung" alternates={{de:"/camp-check"}} noindex>
+<article>
+<a href="/dashboard">← Dashboard</a>
+<h1>Neue Camp-Hinweise</h1>
+<p>Abgleich vom {today} mit veröffentlichten Angeboten. Die Suche läuft bei jedem Website-Build. Bekannte Quell- und Buchungslinks sowie gleiche FamilyMap-Einträge werden übersprungen. Andere URLs können auf dasselbe Camp verweisen.</p>
+<p>Bitte Ferienbetreuung ohne Übernachtung, Termin, Ort und Anbieter prüfen. Der Status bleibt in diesem Browser. Eine Markierung veröffentlicht nichts.</p>
+<nav><a href="https://familymap.ch/eintragen" target="_blank" rel="noopener">Geprüftes Angebot zur Aufnahme einreichen ↗</a></nav>
+<label>Filtern <input type="search" id="search-review"/></label>
+<label><input type="checkbox" checked id="open-only"/> Nur offen</label>
+{feeds.map(f=><details><summary>{f.name} · {f.ok?f.items.length+" Hinweise":"Quelle nicht erreichbar"}</summary>
+{f.items.map(i=><div><a target="_blank" rel="noopener noreferrer nofollow" href={i.url}>{i.title} ↗</a>
+<select aria-label={i.title}><option value="">Offen</option><option>Vormerken</option><option>Duplikat</option><option>Kein Daycamp</option><option>Eingereicht</option></select></div>)}</details>)}
+<small id="review-state" role="status"></small>
+</article>
+<script>
+const q=document.querySelector<HTMLInputElement>("#search-review")!,openOnly=document.querySelector<HTMLInputElement>("#open-only")!;
+const rows=[...document.querySelectorAll<HTMLElement>("article details div")];
+function apply(){
+ for(const row of rows)row.hidden=!!(openOnly.checked&&row.querySelector("select")!.value)||!row.querySelector("a")!.textContent!.toLowerCase().includes(q.value.toLowerCase());
+ document.getElementById("review-state")!.textContent=rows.filter(r=>!r.hidden).length+" passende Hinweise";
+}
+for(const row of rows){
+ const key="daycamp.review."+row.querySelector("a")!.href;
+ const select=row.querySelector("select")!;
+ try{select.value=localStorage.getItem(key)||""}catch{}
+ select.onchange=()=>{try{localStorage.setItem(key,select.value)}catch{alert("Speichern nicht möglich")}apply()};
+}
+q.oninput=openOnly.onchange=apply;apply();
+</script>
+</Layout>
+<style>article{padding:2rem 0}nav,details{padding:1rem;margin:1rem 0;background:#def5ec;border-radius:16px}summary{cursor:pointer;font-weight:bold}div:not([hidden]){display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:.7rem;border-top:1px solid}a{color:#135858;overflow-wrap:anywhere}input,select{padding:.5rem;border-radius:8px}label{display:inline-block;margin:.6rem}</style>

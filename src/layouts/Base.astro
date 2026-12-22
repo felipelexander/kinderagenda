@@ -169,7 +169,7 @@ const T = t[lang];
     <footer class="foot">
       <a href="/fripoints.html" style="display:inline-block;padding:12px 20px;margin:12px 5%;border-radius:40px;background:#ffda94;color:#103d35;font-weight:700;text-decoration:none">friPoints ↗</a>
       <div class="wrap">
-        <span>{T.footer}</span>
+        <span>{T.footer} · <a href={"https://daycamp.ch"+(lang==="de"?"/karte":lang==="fr"?"/fr/carte":lang==="it"?"/it/mappa":"/en/map")}>{lang==="fr"?"Camps de jour en Suisse":lang==="it"?"Campi diurni in Svizzera":lang==="en"?"Swiss day camps":"Ferienbetreuung auf daycamp.ch"}</a></span>
         <span><a href={T.submitPath}>{T.submitCta}</a> · <a href={LEGAL_PATH[lang].imprint}>{LEGAL_PATH[lang].imprintLabel}</a> · <a href={LEGAL_PATH[lang].privacy}>{LEGAL_PATH[lang].privacyLabel}</a> · {SITE.domain}</span>
       </div>
     </footer>

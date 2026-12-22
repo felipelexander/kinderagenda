@@ -1,0 +1,31 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import Shortlist from "../../../components/Shortlist.astro";
+import {west,westPath} from "../../../lib/atlas";
+import {loadDayCamps} from "../../../lib/data";
+import {sessions,unique,route,priceRows,stats,codes} from "../../../lib/insights";
+import {cantonName} from "../../../../../src/lib/i18n";
+export function getStaticPaths(){return west.map(([slug])=>({params:{slug}}))}
+const [slug,title,code,town,intro]=west.find(r=>r[0]===Astro.params.slug)!;
+const cantons=code?[code]:["GE","VD","NE","JU","FR","VS","BE"];
+const rows=sessions(await loadDayCamps(),"fr").filter(({d})=>code?d.canton===code&&(!town||d.locality===town):
+ ["GE","VD","NE","JU","FR","VS"].includes(d.canton||"")||d.canton==="BE"&&/Moutier|Tramelan|Saint-Imier|La Neuveville|Tavannes/i.test(d.locality||""));
+const costs=stats(priceRows(rows).filter(r=>r.d.half_day===false));
+const count=unique(rows).length;
+---
+<Layout lang="fr" title={title+" | daycamp.ch"} description={intro} alternates={{fr:westPath(slug)}} noindex={!count}>
+<article>
+<header><strong>SUISSE ROMANDE · {count} camps · {rows.length} dates</strong><h1>{title}</h1><p>{intro}</p></header>
+<nav><a href="/fr/carte">Carte des camps</a><a href="/fr/planificateur">Planifier en famille</a><a href={route("fr","prices")}>Comparer les prix</a></nav>
+<h2>Vacances scolaires 2027 et 2028</h2>
+<p>Vérifiez les dates de votre école et la langue d’encadrement. Le calendrier 2028 est provisoire.</p>
+<nav>{cantons.map(c=><a href={route("fr",c)}>{cantonName("fr",c)}</a>)}</nav>
+{costs&&costs.n>=3&&<p>Journée complète · médiane estimée de <b>CHF {costs.median}</b> par jour sur {costs.n} sessions comparables. <a href={route("fr","prices")}>Méthode de calcul</a></p>}
+<h2>Les prochaines dates</h2>
+<p>{count?"Une date par programme. Consultez la fiche puis confirmez la disponibilité auprès de l’organisateur.":"Aucun camp annoncé pour le moment. Consultez les régions voisines."}</p>
+<Shortlist {rows} lang="fr" limit={count}/>
+<h2>Explorer la région</h2><nav>{west.filter(w=>w[0]!==slug).map(w=><a href={westPath(w[0])}>{w[1]}</a>)}</nav>
+<p>Nos offres · <a href="/fr/futurekids">Programmation et robotique avec Futurekids</a> · <a href="/fr/frilingue">Langues avec friLingue</a></p>
+</article>
+</Layout>
+<style>article{max-width:800px;margin:auto;padding:2rem 0;overflow-wrap:anywhere}header{border:2px solid;background:#ffda54;padding:1.4rem;box-shadow:4px 4px;border-radius:24px}h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.06;margin:.4em 0}nav{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0}a{font-weight:bold;color:#135858}nav a{padding:.6rem 1rem;border-radius:16px;background:#def5ec}</style>

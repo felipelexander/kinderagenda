@@ -1,4 +1,5 @@
 ---
+import {mapPath,mapTitle} from "../lib/atlas";
 import {sections,heading,route} from "../lib/insights";
 import {plannerPath,plannerName} from "../lib/planner";
 import {directory} from "../lib/collections";
@@ -130,6 +131,8 @@ const imageLabel=Astro.props.previewAlt??tr(lang,"Illustrierte Campaktivitäten"
         </nav>
       </div>
       <nav class="extras">
+        <a href={mapPath(lang)}>▧ {mapTitle(lang)}</a>
+        {lang==="fr" && <a href="/fr/romandie/suisse-romande">Suisse romande</a>}
         <a href={route(lang,"prices")}>{tr(lang,"Preisindex","Prix","Prices","Prezzi")}</a>
         <a href={route(lang,"picks")}>{heading(lang,"picks")}</a>
         <a href={route(lang,"faq")}>FAQ</a>
@@ -154,11 +157,16 @@ const imageLabel=Astro.props.previewAlt??tr(lang,"Illustrierte Campaktivitäten"
         <div><strong>{disclosure(lang)}</strong>
           <a href={(lang==="de"?"/":"/"+lang+"/")+"fripoints"}>friPoints →</a>
           {brands.map(b=><a href={brandPath(b,lang)}>{brandName(b)} ↗</a>)}</div>
+          <a href="https://futurekids.io/feriencamps">Futurekids · {tr(lang,"Computercamps","Informatique","Coding","Informatica")} ↗</a>
+          <a href="https://www.frilingue.ch/sprachcamps-schweiz">friLingue · {tr(lang,"Sprachcamps","Séjours linguistiques","Language camps","Soggiorni linguistici")} ↗</a>
+          <a href={"https://familyhostel.ch"+(lang==="de"?"":"/"+lang)+"/daycamp"}>Family Hostel · Daycamp ↗</a>
+          <a href={"https://familymap.ch"+(lang==="de"?"/":"/"+lang)}>FamilyMap · {tr(lang,"Ausflüge","Sorties","Family trips","Gite")} ↗</a>
         <div><strong>frilingue GmbH</strong>
           <a href={P.about}>{L.about}</a><a href={P.legal}>{L.legal}</a>
           <a href={SITE.submitUrl}>{L.submit}</a></div>
       </div>
     </footer>
     <Campy {lang}/>
+    <script>import "../lib/metrics";</script>
   </body>
 </html>

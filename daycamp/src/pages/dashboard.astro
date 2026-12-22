@@ -1,0 +1,46 @@
+---
+import Layout from "../layouts/Layout.astro";
+import {loadDayCamps} from "../lib/data";
+import {locate} from "../lib/locations";
+import {day} from "../lib/discover";
+const groups=await loadDayCamps();
+const rows=groups.flatMap(g=>g.dates??[g]);
+const stats=[["Camps",groups.length],["Termine",rows.length],["Anbieter",new Set(rows.map(d=>d.organizer_name).filter(Boolean)).size],["Orte auf der Karte",new Set(groups.filter(c=>locate(c).lat).map(c=>c.locality).filter(Boolean)).size]];
+---
+<Layout lang="de" title="Daycamp · Dashboard" description="Reichweite und Angebotsdaten" noindex alternates={{de:"/dashboard"}}>
+<article id="desk">
+<small>DAYCAMP.CH · {day(new Date().toISOString())}</small><h1>Reichweite & Angebot</h1>
+<nav><a href="/camp-check">Camp-Hinweise prüfen →</a><a href="/karte">Karte</a><a href="/fr/romandie/suisse-romande">Romandie</a></nav>
+<div class="tiles">{stats.map(([name,n])=><div><strong>{n}</strong>{name}</div>)}</div>
+<section><h2>Technische Sichtbarkeit</h2>
+<p id="coverage" role="status">Prüfung läuft …</p>
+<a href="/sitemap.xml">Sitemap</a> · <a href="/robots.txt">Crawler-Regeln</a> · <a href="/llms.txt">KI-Verzeichnis</a> · <a href="/providers.json">Anbieter</a>
+<p>Diese Werte zeigen die technische Erreichbarkeit. Aussagen über Google-Indexierung und Zitate in KI-Antworten erfordern separate Daten.</p></section>
+<section><h2>Google-Suche</h2>
+<p>In der <a href="https://search.google.com/search-console/performance/search-analytics" target="_blank" rel="noreferrer">Search Console</a> daycamp.ch und Zeitraum wählen. Die entpackte CSV mit Suchanfragen oder Seiten auswählen. Summen beziehen sich auf die enthaltenen Zeilen.</p>
+<label>CSV für Suchleistung <input type="file" accept=".csv,.tsv" id="gsc"/></label>
+<div id="organic" aria-live="polite">Noch keine Leistungsdaten importiert.</div></section>
+<section><h2>KI-Zugriffe, Camp-Aufrufe & Weiterleitungen</h2>
+<p>Importiere aggregierte Ereignisse deiner Webanalyse im Format <code>event,category,count</code>. KI-Zugriffe beruhen auf erkennbaren Verweisen oder Kampagnen. Ein Klick ist keine Buchung.</p>
+<details><summary>Messung und Datenformat</summary>
+<p>Die Website stellt die Ereignisse über <code>daycamp:metric</code> und eine vorhandene <code>dataLayer</code> bereit. Für eine zentrale Erfassung muss ein Analytics-Empfänger eingerichtet sein.</p>
+<ul><li>daycamp_ai · chatgpt, perplexity, claude, gemini oder copilot</li><li>daycamp_camp · Camp-Kürzel</li><li>daycamp_outbound · Zieldomain</li><li>daycamp_alert · confirmed</li></ul>
+<p>Je Kombination eine Zeile mit der Gesamtsumme. Zeitraum im Export wählen.</p></details>
+<label>CSV für Ereignisse <input type="file" accept=".csv,.tsv" id="traffic"/></label>
+<div id="visits" aria-live="polite">Noch keine Ereignisdaten importiert.</div></section>
+<p>Importe werden nur in diesem Tab verarbeitet. Beim Neuladen verschwinden sie.</p>
+</article>
+<script>import "../lib/dashboard";</script>
+</Layout>
+<style is:global>
+#desk{max-width:910px;margin:2rem auto;overflow-wrap:anywhere}
+#desk h1{font-size:clamp(2rem,6vw,3.5rem);line-height:1.02;margin:.4em 0}
+#desk a{color:#135858;font-weight:750}
+#desk nav,#desk .tiles{display:flex;flex-wrap:wrap;gap:1rem;margin:1rem 0}
+#desk .tiles>div,#desk section{background:white;border:2px solid;border-radius:20px;box-shadow:3px 4px;padding:1rem;margin-bottom:1rem;min-width:0}
+#desk .tiles>div{background:#ffda54;flex:1 1 120px}
+#desk strong{display:block;font-size:1.8rem}
+#desk label{display:block;margin:1rem 0;padding:1rem;background:#def5ec;border-radius:12px}
+#desk input{max-width:100%}
+#desk li{padding:.4rem 0}
+</style>

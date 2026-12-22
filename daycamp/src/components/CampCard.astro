@@ -2,7 +2,7 @@
 import { brands,brandPath,brandName,brandOf,tagline,disclosure } from "../lib/brands";
 import { tr } from "../lib/translate";
 import { activityOf, activityArt,activityLabel } from "../lib/topics";
-import { pathFor, topic, ageLabel, dateLabel } from "../lib/discover";
+import { pathFor, sessionPathFor, topic, ageLabel, dateLabel } from "../lib/discover";
 import { isOwn, type DayCamp } from "../lib/data";
 import { T, type DcLang } from "../lib/site";
 import { formatPrice, summary } from "../../../src/lib/i18n";
@@ -62,6 +62,7 @@ const link = c.registration_url ?? c.source_url;
           {d.title !== c.title && <div>{d.title}</div>}
           <div>{factsOf(d).join(" · ")}</div>
           {summary(d,lang) && <details><summary>{tr(lang,"Programm", "Programme", "Programme", "Programma")}</summary><p>{summary(d,lang)}</p></details>}
+          {full && summary(d,lang) && <a href={sessionPathFor(d,lang)}>{tr(lang,"Termindetails","Détails du stage","Session details","Dettagli del turno")} →</a>}
           <a href={d.registration_url ?? d.source_url} rel="nofollow noopener" target="_blank">{L.register} ↗</a>
         </li>)}</ol>
       </>}

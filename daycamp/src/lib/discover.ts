@@ -6,6 +6,8 @@ import { formatAge, formatPrice, summary } from "../../../src/lib/i18n";
 export const pathFor = (c: DayCamp, lang: DcLang) =>
   (tr(lang,"", "/fr", "/en", "/it")) + "/camp/" + encodeURIComponent(c.slug);
 
+export const sessionPathFor = (c: DayCamp, lang: DcLang) => pathFor(c, lang) + "/session";
+
 import { activityOf, activityLabel } from "./topics";
 import { cantonName } from "../../../src/lib/i18n";
 

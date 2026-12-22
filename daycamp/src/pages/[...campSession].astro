@@ -1,0 +1,14 @@
+---
+import CampPage from "../components/CampPage.astro";
+import { loadDayCamps, inLang } from "../lib/data";
+import { DC_LANGS } from "../lib/site";
+import { sessionPathFor } from "../lib/discover";
+export async function getStaticPaths() {
+  const all = await loadDayCamps();
+  return all.filter(c=>c.dates && c.dates.length > 1).flatMap(sessionGroup=>
+    DC_LANGS.flatMap(lang=>inLang(sessionGroup.dates!,lang).map(camp=>({
+      params:{campSession:sessionPathFor(camp,lang).slice(1)},props:{camp,lang,sessionGroup},
+    }))));
+}
+---
+<CampPage camp={Astro.props.camp} lang={Astro.props.lang} sessionGroup={Astro.props.sessionGroup} />

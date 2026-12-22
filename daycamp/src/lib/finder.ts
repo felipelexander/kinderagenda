@@ -1,6 +1,7 @@
 import { tr } from "./translate";
 import type { Entry } from "./discover";
 import { saved } from "./favorites";
+import { spread } from "./spread";
 import "leaflet/dist/leaflet.css";
 
 const root = document.querySelector<HTMLElement>("#finder")!;
@@ -121,6 +122,14 @@ async function renderMap(matches: Entry[]) {
 }
 
 const grid = cards[0].parentElement!;
+const more = document.createElement("p");
+more.className = "more-big";
+more.hidden = true;
+more.append(document.createElement("button"));
+more.querySelector("button")!.type = "button";
+more.querySelector("button")!.className = "btn";
+more.querySelector("button")!.onclick = () => { grid.setAttribute("data-all",""); more.hidden = true; };
+grid.after(more);
 const originalOrder = entries.map((_,i)=>i);
 const topicButtons = Array.from(form.querySelectorAll<HTMLButtonElement>("[data-topic]"));
 function update() {
@@ -212,6 +221,15 @@ function update() {
     }
     return dates[i].localeCompare(dates[j]);
   });
+  // Nach Datum: höchstens zwei Camps grosser Anbieter hintereinander, der Rest hinter einen Knopf (lib/spread.ts).
+  const spreading = (!get("sort") || get("sort")==="date") && root.dataset.mode!=="saved";
+  const shown = order.filter(id=>!cards[id].hidden);
+  const {main,rest} = spreading ? spread(shown,id=>!!entries[id].big) : {main:shown,rest:[] as number[]};
+  const later = new Set(rest);
+  order.splice(0,order.length,...main,...rest,...order.filter(id=>cards[id].hidden));
+  cards.forEach((card,id)=>card.toggleAttribute("data-more",later.has(id)));
+  more.hidden = !rest.length || grid.hasAttribute("data-all");
+  more.querySelector("button")!.textContent = tr(lang,"Weitere Sportcamps von MS Sports anzeigen","Voir plus de camps sportifs de MS Sports","Show more MS Sports camps","Mostra altri campi sportivi di MS Sports")+` (${rest.length})`;
   if (order.some((id,i)=>grid.children[i]!==cards[id])) {
     const focus = document.activeElement;
     grid.append(...order.map(id=>cards[id]));

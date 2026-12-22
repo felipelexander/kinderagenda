@@ -1,4 +1,5 @@
 ---
+import { spreadOrder, isBig } from "../lib/spread";
 import { tr } from "../lib/translate";
 import {collections} from "../lib/collections";
 import Layout from "../layouts/Layout.astro";
@@ -16,7 +17,8 @@ const fr=lang==="fr";
 const all=await loadDayCamps();
 const pages=localPages(all,lang);
 const page=pages.find(p=>p.id===id)!;
-const {heading,camps,count,canton,period}=page;
+const {heading,count,canton,period}=page;
+const camps=spreadOrder(page.camps,c=>isBig(c.organizer_name));
 const related=pages.filter(p=>p.canton===canton && p.id!==id);
 const alternates=Object.fromEntries(DC_LANGS.flatMap(l=>{
   const other=localPages(all,l).find(p=>p.id===id);

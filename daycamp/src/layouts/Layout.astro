@@ -58,6 +58,9 @@ const imageLabel=Astro.props.previewAlt??tr(lang,"Illustrierte Campaktivitäten"
     {SITE.cfAnalyticsToken && <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: SITE.cfAnalyticsToken })}></script>}
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g,"\\u003c")} />}
     <style is:global>
+      /* lib/spread.ts: zurückgehaltene Camps grosser Anbieter erst nach Klick auf «Weitere Sportcamps» */
+      :not([data-all]) > [data-more] { display:none !important; }
+      .more-big { text-align:center; margin:20px 0; }
       :root { --comic-image: url(/ferien-comic.webp); }
       @media(max-width:700px) { :root { --comic-image: url(/comic-mobile.webp); } }
       :root {

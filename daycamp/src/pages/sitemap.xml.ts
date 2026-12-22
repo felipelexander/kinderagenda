@@ -1,7 +1,7 @@
 import {collections,variants} from "../lib/collections";
 import { brands,brandPath,brandName,brandOf,tagline,disclosure } from "../lib/brands";
 import { localPages } from "../lib/local";
-import { themes, available, topicPath } from "../lib/topics";
+import { activityThemes, available, topicPath } from "../lib/topics";
 import { pathFor, sessionPathFor } from "../lib/discover";
 import { hasLang } from "../../../src/lib/i18n";
 import { guides, guidePath } from "../lib/guides";
@@ -31,7 +31,7 @@ export const GET: APIRoute = async ({ site }) => {
   }
   groups.push(...places.values());
   const sets = DC_LANGS.map(l=>[l,available(all,l,MIN_PER_PAGE)] as const);
-  for (const t of themes) {
+  for (const t of activityThemes) {
     const variants=sets.filter(([,list])=>list.includes(t));
     if (variants.length) groups.push(Object.fromEntries(variants.map(([l])=>[l,topicPath(t,l)])));
   }

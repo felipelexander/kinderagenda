@@ -15,7 +15,7 @@ const camps = spreadOrder(inLang(await loadDayCamps(), lang), c=>isBig(c.organiz
 const alternates = Object.fromEntries(DC_LANGS.map(l => [l, "/catalog/"+l]));
 const title = tr(lang, "Alle Daycamps in der Schweiz", "Tous les camps de jour en Suisse", "All day camps in Switzerland", "Tutti i campi diurni in Svizzera");
 ---
-<Layout {lang} {title} description={T[lang].description} {alternates}>
+<Layout {lang} {title} description={T[lang].description} {alternates} noindex>
   <h1 id="camps">{title}</h1>
   {camps.length > 0 && <Finder {lang} {camps} />}
   <div id="catalog-cards">{camps.map(c => <CampCard camp={c} lang={lang} />)}</div>

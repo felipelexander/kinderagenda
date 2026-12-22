@@ -3,7 +3,7 @@ import type {DcLang} from "./site";
 import {day} from "./discover";
 
 interface Session {
-  key:string;group:string; title:string; url:string; topic:string; town:string|null; zip:string|null;
+  key:string;group:string; title:string; url:string; topic:string; topics:string[]; town:string|null; zip:string|null;
   canton:string|null; start:string; end:string; dates:string; ages:string|null;
   years:number[]|null; min:number|null; max:number|null; price:number|null;
   lunch:boolean|null; half:boolean|null; own:string|null;
@@ -33,7 +33,7 @@ function update(){
     if(s.start<today || s.start<from.value || (until.value && s.end>until.value)) return false;
     if(value("canton") && value("canton")!==s.canton) return false;
     if(town && !normalize(s.town??"").includes(town) && String(s.zip??"")!==town) return false;
-    if(topics.length && !topics.includes(s.topic)) return false;
+    if(topics.length && !s.topics.some(t=>topics.includes(t))) return false;
     if(budget && (s.price==null || s.price>Number(budget))) return false;
     if((data.has("lunch")&&!s.lunch)||(data.has("half")&&!s.half)) return false;
     if(!value("age")) return true;
@@ -70,7 +70,7 @@ function explain(s:Session){
   const reasons:string[]=[];
   const age=data.get("age");
   if(age) reasons.push(tr(lang,"Passt mit "+age+" Jahren","Adapté à "+age+" ans","Fits age "+age,"Adatto a "+age+" anni"));
-  if(data.has("topic")) reasons.push(tr(lang,"Wunschthema","Thème choisi","Chosen interest","Tema scelto")+" · "+s.topic);
+  if(data.has("topic")) reasons.push(tr(lang,"Wunschthema","Thème choisi","Chosen interest","Tema scelto")+" · "+s.topics.filter(t=>data.getAll("topic").includes(t)).join(", "));
   if(from.value || until.value) reasons.push(tr(lang,"Ganz im gewählten Zeitraum","Entièrement dans la période","Fully within your dates","Nel periodo scelto"));
   if(data.get("price") && s.price!=null){
     const margin=Number(data.get("price"))-s.price;

@@ -35,7 +35,7 @@ const link = c.registration_url ?? c.source_url;
 <article class:list={["camp", {preview: !full}]} data-camp={c.slug} data-aliases={c.aliases?.join(" ")}>
   <div class="art">
     <img class="activity-art" src={`/camp-activities/activity-${String(artIndex).padStart(2,"0")}.webp`} alt={full ? tr(lang,"Illustration","Illustration","Illustration","Illustrazione")+" · "+activityLabel(activityOf(c),lang) : ""} loading={full?"eager":"lazy"} fetchpriority={full?"high":"auto"} decoding="async" width="360" height="270" />
-    <span>{topic(c, lang)}</span>
+    <span data-activity-label>{topic(c, lang)}</span>
     <button hidden type="button" data-save aria-pressed="false" aria-label={(tr(lang,"Merken: ", "Favori : ", "Save: ", "Salva: ")) + c.title}>♡</button>
   </div>
   {isOwn(c) && <p class="own">{provider ? <a href={brandPath(provider,lang)}>{brandName(provider)} · {disclosure(lang)} ↗</a> : L.own}</p>}
@@ -109,7 +109,7 @@ const link = c.registration_url ?? c.source_url;
   .info { background: var(--leaf-soft); border-radius: 12px; padding: 14px; }
   .info p, .info ul { margin: 0 0 10px; }
   .art { margin: -18px -20px 16px; position: relative; border-radius: 13px 13px 0 0; overflow: hidden; }
-  .activity-art { display:block; width:100%; height:auto; aspect-ratio:16/10; object-fit:cover; object-position:center; background-color:#ffda54; border-bottom:2px solid var(--ink); }
+  .activity-art { display:block; width:100%; height:auto; aspect-ratio:4/3; object-fit:cover; object-position:center; background-color:#ffda54; border-bottom:2px solid var(--ink); }
   .art span, button { position:absolute; top:12px; background:white; border-radius:30px; font-weight:700; }
   .art span { left:12px; top:auto; bottom:12px; padding:4px 12px; font-size:.85rem; }
   button { right:12px; border:none; width:44px; height:44px; font-size:26px; color:var(--ink); }

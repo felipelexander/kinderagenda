@@ -411,6 +411,8 @@ const siteLd = {
     .count strong { color: var(--ink); font: 700 1.05rem/1 var(--font-body); }
     .empty { margin: 0; padding: 20px; border-radius: var(--radius); border: 2px dashed var(--line); color: var(--muted); }
     .month { display: grid; gap: 14px; }
+    /* Über 500 Karten: der Browser berechnet nur die in Sichtnähe, der Rest folgt beim Scrollen */
+    .results :global(.ticket) { content-visibility: auto; contain-intrinsic-size: auto 150px; }
     .month h2 { font-size: 1.5rem; font-weight: 800; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 14px; }
     .accteaser { padding-block: 8px 4px; }

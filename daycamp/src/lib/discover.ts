@@ -7,6 +7,7 @@ export const pathFor = (c: DayCamp, lang: DcLang) =>
   (tr(lang,"", "/fr", "/en", "/it")) + "/camp/" + encodeURIComponent(c.slug);
 
 import { activityOf, activityLabel } from "./topics";
+import { isBig } from "./spread";
 import { cantonName } from "../../../src/lib/i18n";
 
 export function topic(c:DayCamp,lang:DcLang) {
@@ -50,6 +51,7 @@ function option(c: DayCamp, lang: DcLang) {
     id: c.slug, title: c.title, url: pathFor(c, lang), topic: topic(c, lang),
     lat: c.lat, lon: c.lon, min: c.age_min, max: c.age_max, price: c.price_chf,
     lunch: c.lunch_included, half: c.half_day,
+    big: isBig(c.organizer_name),
     canton:c.canton, years:cohorts(c), startTime:c.day_start, endTime:c.day_end,
     search: [c.title, topic(c,lang), c.canton && cantonName(lang,c.canton),topic(c,"de"),topic(c,"fr"),c.canton && cantonName("de",c.canton),c.canton && cantonName("fr",c.canton), c.organizer_name==="Futurekids" && "Future Kids Computer Camp Computercamp Informatik Informatique Feriencamp Stage",
       c.locality==="Lancy" && "Genève Genf Geneva", c.zip, c.locality, c.canton, c.venue_name, c.organizer_name, ...synonyms.filter(([pattern])=>pattern.test(c.title)).map(([,words])=>words)].join(" "),

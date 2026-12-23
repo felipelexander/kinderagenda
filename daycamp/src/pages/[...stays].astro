@@ -32,12 +32,12 @@ const guide={
  family:t("Bei der Family Workation reisen Eltern mit. Unterkunft und Kinderprogramm bitte zusammen anfragen.","Les parents accompagnent les enfants. Demandez le tarif du logement et du programme enfants.","Parents travel too. Request a combined quote for rooms and children’s activities.","I genitori partecipano. Richiedi un preventivo per alloggio e attività dei bambini."),
  study:t("Vor der Anmeldung Schulstufe und Fach prüfen. Die IB-Kurse von Ecolint sind nur für Year 13.","Vérifiez le niveau et la matière. Les cours IB d’Ecolint sont réservés à Year 13.","Check grade and subject. Ecolint IB courses are restricted to Year 13.","Verifica anno e materia. I corsi IB di Ecolint sono riservati a Year 13.")
 }[k];
-const description=title+" · "+count+" "+t("Angebote","offres","options","offerte")+". "+guide;
+const description=title+" · "+count+" "+(count===1?t("Angebot","offre","option","offerta"):t("Angebote","offres","options","offerte"))+". "+guide;
 const planner=plannerPath(lang)+"?stay="+(days.length&&groups.length?"both":groups.length?"night":"day")+(k==="day"||k==="night"?"":"&interest="+k);
 ---
 <Layout {lang} {alternates} {description} title={title+" | daycamp.ch"} jsonLd={{"@context":"https://schema.org","@type":"CollectionPage",name:title,description,inLanguage:lang,url:new URL(path(k,lang),Astro.site).href}}>
 <article>
-<header><strong>{count} Camps · {days.length+nights.length} {t("Termine","dates","sessions","date")}</strong>
+<header><strong>{count} {count===1?"Camp":"Camps"} · {days.length+nights.length} {t("Termine","dates","sessions","date")}</strong>
 <h1>{title}</h1><p>{guide}</p>
 <a class="go" href={planner}>{t("Alle im Ferienplaner","Tout planifier","Open planner","Apri il piano")} →</a></header>
 {groups.length>0&&<><h2><a href={brandPath("frilingue",lang)}>friLingue</a> · {label("night",lang)}</h2>

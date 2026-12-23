@@ -117,6 +117,14 @@ for(const input of [from,until,budget,drop,pick,...filters,...ages,radius,origin
 get("generate").onclick=()=>{
  proposal.replaceChildren();
  const warn=(message:string)=>{proposal.append(node("p",message));proposal.focus()};
+ if(interest.value==="family"&&stay.value!=="day"){
+  warn(t("Familienpakete mit Eltern brauchen eine individuelle Offerte.","Les séjours avec parents nécessitent un devis.","Stays with parents require a separate quote.","I soggiorni con genitori richiedono un preventivo."));
+  const family=rows.find(s=>s.tags.includes("family")&&matches(s));
+  if(family){
+   const link=node("a",family.name+" ↗");link.href=family.url;proposal.append(link);
+  }
+  return;
+ }
  const children=ages.filter(a=>a.value).map(a=>a.valueAsNumber);
  if(!children.length)return warn(t("Bitte Alter eintragen.","Indiquez les âges.","Enter ages.","Inserisci le età."));
  for(const input of [...ages,from,until,budget,weekly,drop,pick])if(!input.reportValidity())return;
@@ -143,11 +151,11 @@ get("generate").onclick=()=>{
  for(let i=0;i<n;i+=7){
   const start=addDays(a,i),end=addDays(a,Math.min(n-1,i+6));
   const box=node("article");
-  box.append(node("strong",date(start)+" – "+date(end)));
+  box.append(node("strong",start===end?date(start):date(start)+" – "+date(end)));
   for(const s of result.items.filter(s=>s.start<=end&&s.end!>=start)){
    const link=node("a",s.variant||s.name);link.href=s.url;
    const line=node("p");
-   line.append(link," · "+s.town+" · "+s.dates+" · "+(s.overnight?night:s.hours||t("Zeiten prüfen","Horaires à vérifier","Check hours","Verifica orari"))+" · "+
+   line.append(link,(s.variant.includes(s.town)?"":" · "+s.town)+" · "+s.dates+" · "+(s.overnight?night:s.hours||t("Zeiten prüfen","Horaires à vérifier","Check hours","Verifica orari"))+" · "+
     (s.start<start?t("Fortsetzung","Suite","Continued","Continua"):cash(amount(s,kids))));
    if(s.own)line.append(" · "+t("Eigenes Angebot","Notre offre","Our offer","Nostra offerta"));
    box.append(line);

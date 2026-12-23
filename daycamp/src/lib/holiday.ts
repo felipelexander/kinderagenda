@@ -10,7 +10,7 @@ export function weekdays(from:string,to:string){
 }
 export function fits(s:Session,ages:number[],drop:string,pick:string){
  const [a,b]=(s.hours||"").split("–");
- if(drop||pick){
+ if(!s.overnight&&(drop||pick)){
   const time=/^(?:[01]\d|2[0-3]):[0-5]\d$/;
   if(!time.test(a)||!time.test(b)||a>=b||(drop&&a>drop)||(pick&&b<pick))return false;
  }
@@ -21,30 +21,43 @@ export function fits(s:Session,ages:number[],drop:string,pick:string){
  });
 }
 export const amount=(s:Session,kids:number)=>Math.round(s.price!*100)*kids;
-type Plan={cost:number;items:Session[]};
-// For each date and number of weekdays, retain the cheapest non-overlapping itinerary.
-export function suggest(rows:Session[],from:string,to:string,kids:number,limit:number){
+type Plan={days:number;cost:number;spent:number;items:Session[]};
+export const monday=(d:string)=>addDays(d,-((new Date(d).getUTCDay()+6)%7));
+export function withinWeek(s:Session){
+ const dates=weekdays(s.start,s.end||s.start);
+ return dates.length>0&&monday(dates[0])===monday(dates[dates.length-1]);
+}
+// Keep the cheapest itinerary for each coverage and current-week spend.
+// On Monday the weekly allowance resets, including for Sunday arrivals.
+export function suggest(rows:Session[],from:string,to:string,kids:number,limit:number,weekly=Infinity){
  const ends=new Map<string,Session[]>();
  for(const s of rows){
   if(!s.end||s.start<from||s.start>s.end||s.end>to||s.half===true||s.note||s.price==null||!Number.isFinite(s.price)||s.price<0)continue;
+  if(isFinite(weekly)&&!withinWeek(s))continue;
   if(!ends.has(s.end))ends.set(s.end,[]);
   ends.get(s.end)!.push(s);
  }
- const plans=new Map<string,Map<number,Plan>>();
- let current=new Map<number,Plan>([[0,{cost:0,items:[]}]]);
+ const plans=new Map<string,Map<string,Plan>>();
+ let current=new Map<string,Plan>([["0/0",{cost:0,days:0,spent:0,items:[]}]]);
  for(let d=from;d<=to;d=addDays(d,1)){
-  plans.set(d,current);
-  current=new Map(current);
+  const next=new Map<string,Plan>();
+  function keep(p:Plan){
+   const key=p.days+"/"+p.spent;
+   if(p.cost<(next.get(key)?.cost??Infinity))next.set(key,p);
+  }
+  for(const p of current.values())keep(isFinite(weekly)&&d===monday(d)?{...p,spent:0}:p);
+  plans.set(d,new Map(next));
   for(const s of ends.get(d)||[]){
    const n=weekdays(s.start,d).length;
    if(!n)continue;
-   for(const [days,p] of plans.get(s.start)!){
-    const cost=p.cost+amount(s,kids);
-    if(cost<=limit&&cost<(current.get(days+n)?.cost??Infinity))
-     current.set(days+n,{cost,items:[...p.items,s]});
+   const price=amount(s,kids),reset=monday(s.start)!==monday(d);
+   for(const p of plans.get(s.start)!.values()){
+    const spent=isFinite(weekly)?price+(reset?0:p.spent):0;
+    if(p.cost+price<=limit&&spent<=weekly)
+     keep({days:p.days+n,spent,cost:p.cost+price,items:[...p.items,s]});
    }
   }
+  current=next;
  }
- const days=Math.max(...current.keys());
- return {days,...current.get(days)!};
+ return [...current.values()].sort((a,b)=>b.days-a.days||a.cost-b.cost)[0];
 }

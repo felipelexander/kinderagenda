@@ -1,0 +1,16 @@
+---
+import {label,kinds} from "../lib/stays";
+import {tr} from "../lib/translate";
+import type {DcLang} from "../lib/site";
+const {lang}=Astro.props as {lang:DcLang};
+const t=(...v:[string,string,string,string])=>tr(lang,...v);
+---
+<div class="line">
+<label>{t("Campart","Type de camp","Camp type","Tipo di campo")}<select id="stay"><option value="day">{label("day",lang)}</option><option value="night">{label("night",lang)}</option><option value="both">{t("Beides","Les deux","Both","Entrambi")}</option></select></label>
+<label>{t("Interesse","Intérêt","Interest","Interesse")}<select id="interest"><option value="">—</option>{kinds.slice(2).map(k=><option value={k}>{label(k,lang)}</option>)}</select></label>
+<label>{t("Kurssprache","Langue du cours","Course language","Lingua del corso")}<select id="course"><option value="">—</option>{["de","fr","en"].map(code=><option value={code}>{new Intl.DisplayNames([lang],{type:"language"}).of(code)}</option>)}</select></label>
+<label>{t("Reiseziel","Destination","Destination","Destinazione")}<select id="destination"><option value="">—</option><option value="ch">{t("Schweiz","Suisse","Switzerland","Svizzera")}</option><option value="abroad">{t("Ausland","Étranger","Abroad","Estero")}</option></select></label>
+<label>{t("Max. pro Woche für alle","Max. par semaine pour tous","Weekly family limit","Max. a settimana per tutti")} · CHF<input type="number" min="0" step="0.01" id="weekly"/></label>
+</div>
+<p id="nightNote" hidden>{t("Bei Lagern gilt das ganze Reiseziel ohne Umkreis. An- und Abreise müssen in den Zeitraum passen. Bring- und Abholzeiten gelten nur für Tagescamps. Wochenpreis ohne Anreise und Extras. Familienangebote mit Eltern separat anfragen.","Séjours sans limite de distance. Incluez arrivée et départ dans les dates. Horaires uniquement pour les camps de jour. Tarif hors voyage et suppléments. Séjours avec parents sur demande.","Overnight camps ignore the radius. Include arrival and departure in your dates. Daily hours apply only to day camps. Travel and extras excluded. Ask separately about stays with parents.","Campi residenziali senza limite di distanza. Includi arrivo e partenza. Orari solo per i campi diurni. Viaggio ed extra esclusi. Soggiorni con genitori su richiesta.")}</p>
+<small>{t("Sprachfilter nur für bestätigte Kurssprachen. Das Wochenlimit gilt für alle Kinder zusammen je Kalenderwoche, bei Lagern für die Woche nach der Anreise.","Langues confirmées uniquement. Plafond familial par semaine civile, pour les séjours la semaine suivant l’arrivée.","Confirmed course languages only. The family limit applies per calendar week, for overnight camps to the week after arrival.","Solo lingue confermate. Limite familiare per settimana di calendario, per i soggiorni la settimana dopo l’arrivo.")}</small>

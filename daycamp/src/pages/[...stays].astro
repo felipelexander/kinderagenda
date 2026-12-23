@@ -1,0 +1,60 @@
+---
+import Layout from "../layouts/Layout.astro";
+import StayNav from "../components/StayNav.astro";
+import Shortlist from "../components/Shortlist.astro";
+import {label,stays as catalogue,kinds,path,interests,type Kind} from "../lib/stays";
+import {DC_LANGS,type DcLang} from "../lib/site";
+import {loadDayCamps} from "../lib/data";
+import {sessions,unique} from "../lib/insights";
+import {tr} from "../lib/translate";
+import {plannerPath} from "../lib/planner";
+import {brandPath,disclosure} from "../lib/brands";
+export function getStaticPaths(){
+ return kinds.flatMap(k=>DC_LANGS.map(lang=>({params:{stays:path(k,lang).slice(1)},props:{k,lang}})));
+}
+const {lang,k}=Astro.props as {lang:DcLang;k:Kind};
+const t=(...v:[string,string,string,string])=>tr(lang,...v);
+const alternates=Object.fromEntries(DC_LANGS.map(l=>[l,path(k,l)]));
+const nights=catalogue(lang).filter(s=>s.tags.includes(k));
+const groups=[...new Set(nights.map(s=>s.group))].map(g=>nights.filter(s=>s.group===g));
+const days=sessions(await loadDayCamps(),lang).filter(({d})=>interests(d).includes(k));
+const count=unique(days).length+groups.length;
+const title=label(k,lang)+t(" für Kinder und Jugendliche"," pour enfants et ados"," for children and teens"," per bambini e ragazzi");
+const guide={
+ day:t("Wie lange dauert der Weg zur Abholung? Im Planer kannst du Bring- und Abholzeiten vorgeben.","Vérifiez le trajet et réglez les horaires d’accueil dans le planning.","Check the school run and set drop-off and pick-up times in the planner.","Controlla il tragitto e imposta gli orari nel piano."),
+ night:t("Plane auch die Anreise am Sonntag ein. Schweizer Wochen enden hier am Samstag, Bournemouth am Sonntag.","Prévoyez l’arrivée le dimanche. Ces semaines suisses se terminent le samedi, Bournemouth le dimanche.","Allow for Sunday arrival. These Swiss weeks end on Saturday, Bournemouth on Sunday.","Prevedi l’arrivo di domenica. Queste settimane svizzere terminano sabato, Bournemouth domenica."),
+ language:t("Vergleiche die Kurssprache und die Sprache im Alltag. In Bournemouth wohnst du bei einer Gastfamilie.","Comparez langue du cours et du quotidien. À Bournemouth, vous logez en famille.","Compare the lesson language with everyday practice. Bournemouth includes a homestay.","Confronta la lingua del corso e quella quotidiana. A Bournemouth si vive in famiglia."),
+ computer:t("Für den Einstieg lohnt sich ein Blick auf Vorkenntnisse und Leihgeräte.","Vérifiez le niveau requis et le matériel fourni.","Check prerequisites and whether devices are provided.","Verifica i prerequisiti e i dispositivi forniti."),
+ sport:t("Prüfe Ausrüstung und Trainingsniveau. Tennis in Liddes wird mit Sprachunterricht kombiniert.","Vérifiez équipement et niveau. À Liddes, le tennis se combine aux langues.","Check kit and skill levels. Tennis in Liddes includes language lessons.","Controlla attrezzatura e livello. A Liddes il tennis si combina con le lingue."),
+ adventure:t("Für das Abenteuerlager in Liddes braucht es gute Schuhe und Kondition für längere Wanderungen.","À Liddes, prévoyez de bonnes chaussures et plusieurs heures de marche.","Liddes adventure campers need sturdy footwear and stamina for long hikes.","A Liddes servono buone scarpe e resistenza per lunghe camminate."),
+ creative:t("Im ArtCamp Braunwald ergänzen Kunstprojekte den Sprachunterricht am Vormittag.","À Braunwald, les projets artistiques complètent les cours de langue du matin.","Braunwald pairs morning language classes with art projects.","A Braunwald i progetti artistici completano i corsi di lingua del mattino."),
+ winter:t("Vor dem Ski- oder Snowboardcamp Mietmaterial und Skipass prüfen.","Vérifiez location et forfait avant le séjour de ski ou snowboard.","Check rental equipment and lift passes before ski or snowboard camp.","Verifica noleggio e skipass prima del campo di sci o snowboard."),
+ family:t("Bei der Family Workation reisen Eltern mit. Unterkunft und Kinderprogramm bitte zusammen anfragen.","Les parents accompagnent les enfants. Demandez le tarif du logement et du programme enfants.","Parents travel too. Request a combined quote for rooms and children’s activities.","I genitori partecipano. Richiedi un preventivo per alloggio e attività dei bambini."),
+ study:t("Vor der Anmeldung Schulstufe und Fach prüfen. Die IB-Kurse von Ecolint sind nur für Year 13.","Vérifiez le niveau et la matière. Les cours IB d’Ecolint sont réservés à Year 13.","Check grade and subject. Ecolint IB courses are restricted to Year 13.","Verifica anno e materia. I corsi IB di Ecolint sono riservati a Year 13.")
+}[k];
+const description=title+" · "+count+" "+t("Angebote","offres","options","offerte")+". "+guide;
+const planner=plannerPath(lang)+"?stay="+(days.length&&groups.length?"both":groups.length?"night":"day")+(k==="day"||k==="night"?"":"&interest="+k);
+---
+<Layout {lang} {alternates} {description} title={title+" | daycamp.ch"} jsonLd={{"@context":"https://schema.org","@type":"CollectionPage",name:title,description,inLanguage:lang,url:new URL(path(k,lang),Astro.site).href}}>
+<article>
+<header><strong>{count} Camps · {days.length+nights.length} {t("Termine","dates","sessions","date")}</strong>
+<h1>{title}</h1><p>{guide}</p>
+<a class="go" href={planner}>{t("Alle im Ferienplaner","Tout planifier","Open planner","Apri il piano")} →</a></header>
+{groups.length>0&&<><h2><a href={brandPath("frilingue",lang)}>friLingue</a> · {label("night",lang)}</h2>
+<mark>{disclosure(lang)}</mark>
+<p>{t("Standardwoche pro Kind mit Unterkunft und Vollpension. Anreise und Extras separat. Kurssprache, Plätze und Endpreis bei friLingue prüfen.","Semaine standard par enfant en pension complète. Trajet et extras en sus. Confirmez langue, places et tarif auprès de friLingue.","Standard week per child with full board. Travel and extras separate. Confirm language, places and final rate with friLingue.","Settimana standard per bambino con pensione completa. Viaggio ed extra esclusi. Verifica lingua, posti e prezzo con friLingue.")}</p>
+<div class="cards">{groups.map(list=>{
+ const s=list[0];
+ return <section><img src={s.image} alt="" loading="lazy" width="360" height="165"/>
+ <h3>{s.name}</h3><p>{s.town} · {s.canton} · {s.age} {t("Jahre","ans","years","anni")} · {s.languages.join(" / ").toUpperCase()}</p>
+ <details><summary>{list.length} {t("Termine","dates","sessions","date")} · {s.price==null?t("Familienpreis anfragen","Devis famille","Family quote","Preventivo famiglia"):"CHF "+[...new Set(list.map(x=>x.price))].join(" / ")}</summary>
+ {list.map(d=><p><a href={plannerPath(lang)+"?stay=night&camp="+d.id}>{d.dates}</a>{d.price!=null&&" · CHF "+d.price}</p>)}</details>
+ <a class="go" href={s.url}>{t("Bei friLingue ansehen","Voir sur friLingue","View at friLingue","Vedi su friLingue")} ↗</a></section>
+})}</div></>}
+{days.length>0&&<><h2>{label("day",lang)}</h2><Shortlist rows={days} {lang} limit={12}/><a href={planner}>{t("Alle Termine","Toutes les dates","All dates","Tutte le date")} →</a></>}
+<StayNav {lang}/></article></Layout>
+<style>
+article{padding-block:1.4rem;overflow-wrap:anywhere}header,section{padding:1.2rem;border:2px solid;border-radius:22px;background:white;box-shadow:3px 4px #103d38}
+header{background:#ffda54}h1{font-size:clamp(2rem,5vw,3.3rem);margin:.35em 0}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:1rem}img{width:100%;object-fit:cover;border-radius:14px}
+summary,a{cursor:pointer;font-weight:bold;color:#10524a}.go{display:inline-block;color:white;background:#103d38;padding:.75rem 1rem;border-radius:24px;margin-top:.8rem}
+</style>

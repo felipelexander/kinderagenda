@@ -1,4 +1,4 @@
-import {addDays,weekdays,amount,suggest,fits} from "./holiday";
+import {addDays,weekdays,amount,withinWeek,suggest,fits} from "./holiday";
 import {initComparison} from "./compare";
 import {saved} from "./favorites";
 import {tr} from "./translate";
@@ -6,6 +6,7 @@ import type {DcLang} from "./site";
 import {initPlan} from "./weeks";
 
 export interface Session {
+ overnight?:boolean;languages:string[];tags:string[];
  hours:string|null; lunch:boolean|null;
  id:string; group:string; aliases?:string[]; name:string; variant:string; own:boolean;
  url:string; image:string; canton:string; town:string; approx?:boolean; lat:number|null; lon:number|null;
@@ -31,7 +32,7 @@ const origins=new Map<string,number[][]>();
 function coords(s:Session){
  return s.lat!=null && s.lon!=null && (s.lat!==0||s.lon!==0);
 }
-for(const s of rows)if(coords(s)&&s.town){
+for(const s of rows)if(!s.overnight&&coords(s)&&s.town){
  if(!origins.has(s.town))origins.set(s.town,[]);
  origins.get(s.town)!.push([s.lat!,s.lon!]);
 }
@@ -77,9 +78,20 @@ let focus=rows.find(s=>s.id===focusId)?.group;
 let limit=9;
 function refresh(){limit=9;render()}
 const from=get("autoFrom"),until=get("autoUntil"),budget=get("budget"),drop=get("drop"),pick=get("pick"),proposal=get("proposal");
-for(const el of [week,term,liked,mode,radius,drop,pick,...ages])el.oninput=()=>{focus=undefined;refresh()};
+const stay=get("stay"),interest=get("interest"),course=get("course"),destination=get("destination"),weekly=get("weekly");
+const filters=[stay,interest,course,destination,weekly];
+const night=t("Übernachtung","Hébergement","Overnight","Pernottamento");
+stay.value=params.get("stay")==="both"?"both":params.get("stay")==="night"||rows.find(s=>s.id===focusId)?.overnight?"night":"day";
+interest.value=params.get("interest")||"";
+const ceiling=()=>weekly.value?Math.round(weekly.valueAsNumber*100):Infinity;
+function matches(s:Session){
+ return (stay.value==="both"||stay.value===(s.overnight?"night":"day"))&&
+  (!interest.value||s.tags.includes(interest.value))&&(!course.value||s.languages.includes(course.value))&&
+  (!destination.value||(s.canton==="GB")===(destination.value==="abroad"));
+}
+for(const el of [week,term,liked,mode,radius,drop,pick,...filters,...ages])el.oninput=()=>{focus=undefined;refresh()};
 get("clear").onclick=()=>{
- period=null;defaults();proposal.replaceChildren();periodNote.remove();stopGPS();origin.value=week.value=term.value="";liked.checked=false;mode.value="all";radius.value="25";
+ stay.value="day";interest.value=course.value=destination.value=weekly.value="";period=null;defaults();proposal.replaceChildren();periodNote.remove();stopGPS();origin.value=week.value=term.value="";liked.checked=false;mode.value="all";radius.value="25";
  ages.forEach(a=>a.value="");focus=undefined;focusId=null;
  history.replaceState(null,"",location.pathname);refresh();
 };
@@ -99,7 +111,7 @@ function centerPoint(){
  const places=origins.get(origin.value);
  return gps??(places&&[0,1].map(i=>places.reduce((n,p)=>n+p[i],0)/places.length));
 }
-for(const input of [from,until,budget,drop,pick,...ages,radius,origin]){
+for(const input of [from,until,budget,drop,pick,...filters,...ages,radius,origin]){
  input.addEventListener("input",()=>proposal.replaceChildren());
 }
 get("generate").onclick=()=>{
@@ -107,17 +119,17 @@ get("generate").onclick=()=>{
  const warn=(message:string)=>{proposal.append(node("p",message));proposal.focus()};
  const children=ages.filter(a=>a.value).map(a=>a.valueAsNumber);
  if(!children.length)return warn(t("Bitte Alter eintragen.","Indiquez les âges.","Enter ages.","Inserisci le età."));
- for(const input of [...ages,from,until,budget,drop,pick])if(!input.reportValidity())return;
+ for(const input of [...ages,from,until,budget,weekly,drop,pick])if(!input.reportValidity())return;
  const a=from.value,b=until.value,n=days(a,b)+1;
  if(n<1||n>84||a.length!==10||b.length!==10)return warn(t("Bitte 1 bis 84 Tage auswählen.","Sélectionnez 1 à 84 jours.","Choose 1 to 84 days.","Scegli da 1 a 84 giorni."));
- if(drop.value&&pick.value&&drop.value>=pick.value)return warn(t("Abholung muss später sein.","Départ après l’arrivée.","Pick-up must be later.","Il ritiro deve essere successivo."));
+ if(stay.value!=="night"&&drop.value&&pick.value&&drop.value>=pick.value)return warn(t("Abholung muss später sein.","Départ après l’arrivée.","Pick-up must be later.","Il ritiro deve essere successivo."));
  const center=centerPoint();
- if(!center&&!period)return warn(t("Bitte Ausgangspunkt wählen.","Choisissez un point de départ.","Choose an origin.","Scegli la partenza."));
+ if(!center&&!period&&stay.value==="day")return warn(t("Bitte Ausgangspunkt wählen.","Choisissez un point de départ.","Choose an origin.","Scegli la partenza."));
  const kids=children.length,cap=budget.value?Math.round(budget.valueAsNumber*100):Infinity;
  const eligible=rows.filter(s=>s.start>=a&&s.start<=b&&
-  (center?distance(s,center)<=Number(radius.value):s.canton===period!.get("canton")&&(!period!.get("town")||s.town.endsWith(period!.get("town")!)))&&
+  matches(s)&&(s.overnight||(!center&&!period)||(center?distance(s,center)<=Number(radius.value):s.canton===period!.get("canton")&&(!period!.get("town")||s.town.endsWith(period!.get("town")!))))&&
   fits(s,children,drop.value,pick.value));
- const result=suggest(eligible,a,b,kids,cap);
+ const result=suggest(eligible,a,b,kids,cap,ceiling());
  const cash=(v:number)=>new Intl.NumberFormat(lang+"-CH",{style:"currency",currency:"CHF"}).format(v/100);
  const date=(d:string)=>new Intl.DateTimeFormat(lang+"-CH",{day:"numeric",month:"short",timeZone:"UTC"}).format(new Date(d));
  const total=weekdays(a,b).length;
@@ -125,7 +137,7 @@ get("generate").onclick=()=>{
  proposal.append(node("h3",quantity+" · "+result.days+" / "+total+" "+t("Wochentage mit Camp","jours de semaine avec camp","weekdays with camp","giorni feriali con campo")));
  proposal.append(node("strong",cash(result.cost)+(isFinite(cap)?" · "+t("Übrig","Reste","Left","Residuo")+" "+cash(cap-result.cost):"")));
  if(!result.days){
-  const more=isFinite(cap)&&suggest(eligible,a,b,kids,Infinity).days>0;
+  const more=(isFinite(cap)||weekly.value)&&suggest(eligible,a,b,kids,Infinity).days>0;
   proposal.append(node("p",more?t("Kein Termin im Budget. Erhöhe den Betrag.","Budget insuffisant. Augmentez le montant.","No sessions within budget. Increase the amount.","Budget insufficiente. Aumenta l’importo."):t("Kein gemeinsamer Termin. Prüfe Zeitraum, Umkreis und Zeiten.","Aucune date commune. Vérifiez dates, rayon et horaires.","No common session. Check dates, radius and hours.","Nessun turno comune. Verifica date, raggio e orari.")));
  }
  for(let i=0;i<n;i+=7){
@@ -135,7 +147,7 @@ get("generate").onclick=()=>{
   for(const s of result.items.filter(s=>s.start<=end&&s.end!>=start)){
    const link=node("a",s.variant||s.name);link.href=s.url;
    const line=node("p");
-   line.append(link," · "+s.town+" · "+s.dates+" · "+(s.hours||t("Zeiten prüfen","Horaires à vérifier","Check hours","Verifica orari"))+" · "+
+   line.append(link," · "+s.town+" · "+s.dates+" · "+(s.overnight?night:s.hours||t("Zeiten prüfen","Horaires à vérifier","Check hours","Verifica orari"))+" · "+
     (s.start<start?t("Fortsetzung","Suite","Continued","Continua"):cash(amount(s,kids))));
    if(s.own)line.append(" · "+t("Eigenes Angebot","Notre offre","Our offer","Nostra offerta"));
    box.append(line);
@@ -152,19 +164,22 @@ get("generate").onclick=()=>{
 };
 
 function render(){
+ get("nightNote").hidden=stay.value==="day";
+ for(const control of [drop,pick,radius,origin,get("gps")])control.disabled=stay.value==="night";
  const children=ages.filter(a=>a.value!==""||!a.validity.valid).map(a=>a.validity.valid?a.valueAsNumber:NaN);
  const center=centerPoint();
  const q=term.value.trim().toLowerCase();
  const list=rows.filter(s=>{
-  if(s.start<today||focus&&focus!==s.group)return false;
+  if(!matches(s)||s.start<today||focus&&focus!==s.group)return false;
   if(week.value&&(days(week.value,s.start)<0||days(week.value,s.start)>=7))return false;
   if(liked.checked&&!saved.has(s.group)&&!s.aliases?.some(a=>saved.has(a)))return false;
-  if(period&&(s.canton!==period.get("canton")||s.start<period.get("from")!||(s.end||s.start)>period.get("until")!||period.get("town")&&!s.town.endsWith(period.get("town")!)))return false;
+  if(period&&(!s.overnight&&s.canton!==period.get("canton")||s.start<period.get("from")!||(s.end||s.start)>period.get("until")!||!s.overnight&&period.get("town")&&!s.town.endsWith(period.get("town")!)))return false;
   if(q&&![s.name,s.variant,s.town,s.canton].join(" ").toLowerCase().includes(q))return false;
   if(mode.value==="new"&&(!s.added||days(s.added,today)>=30||s.added>today))return false;
   if(mode.value==="soon"&&days(today,s.start)>30)return false;
   if(mode.value==="cheap"&&!rate(s))return false;
-  if(center&&distance(s,center)>Number(radius.value))return false;
+  if(weekly.value&&(s.note||s.price==null||!withinWeek(s)||amount(s,children.length||1)>ceiling()))return false;
+  if(!s.overnight&&center&&distance(s,center)>Number(radius.value))return false;
   return fits(s,children,drop.value,pick.value);
  });
  function score(s:Session){
@@ -188,15 +203,16 @@ function render(){
   card.className="result";img.src=first.image;img.alt="";img.loading="lazy";
   select.setAttribute("aria-label",first.name);
   for(const s of options)select.add(new Option(s.dates+(s.variant!==s.name?" · "+s.variant:""),s.id));
+  if(options.some(s=>s.id===focusId))select.value=focusId!;
   card.append(img,node("h3",first.name),select,info);
   function show(){
    const s=options[select.selectedIndex],r=rate(s),buttons=node("div"),a=node("a",t("Details","Détails","Details","Dettagli"));
    const add=node("button","+ "+t("Plan","Plan","Plan","Piano"));
-   a.href=s.url;buttons.className="line";
+   if(s.overnight)a.textContent="friLingue ↗";a.href=s.url;buttons.className="line";
    add.onclick=()=>{plan.add(s,children.length||1);add.textContent="✓";};
-   const jump=node("a","↑ "+t("Vergleich","Comparatif","Compare","Confronto"));jump.href="#compare";jump.setAttribute("aria-label",t("Zum Vergleich","Comparatif","View comparison","Confronto"));buttons.append(a,add,compare(s),jump);
+   const jump=node("a","↑ "+t("Vergleich","Comparatif","Compare","Confronto"));jump.href="#compare";jump.setAttribute("aria-label",t("Zum Vergleich","Comparatif","View comparison","Confronto"));buttons.append(a);if(!s.tags.includes("family"))buttons.append(add);buttons.append(compare(s),jump);
    const price=s.price==null?"CHF ?":"CHF "+s.price+(s.note?"*":"");
-   info.replaceChildren(node("p",[s.town,center&&(s.approx||!gps?"≈ ":"")+distance(s,center).toFixed(1)+" km",s.age,
+   info.replaceChildren(node("p",[s.town,s.overnight&&night,s.languages.join(" / ").toUpperCase(),!s.overnight&&center&&(s.approx||!gps?"≈ ":"")+distance(s,center).toFixed(1)+" km",s.age,
     s.half===true?t("Halbtags","Demi-journée","Half day","Mezza giornata"):s.half===false?t("Ganztags","Journée","Full day","Giornata"):"",
     s.own&&t("Eigenes Angebot","Notre offre","Our offer","Nostra offerta")].filter(Boolean).join(" · ")),
     node("strong",price+(r?" · ≈ CHF "+Number(r.cost.toFixed(2))+" / "+t("Tag","jour","day","giorno")+" (×"+r.n+")":"")),

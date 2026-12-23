@@ -76,6 +76,7 @@ let focusId=new URLSearchParams(location.search).get("camp");
 let focus=rows.find(s=>s.id===focusId)?.group;
 let limit=9;
 function refresh(){limit=9;render()}
+const from=get("autoFrom"),until=get("autoUntil"),budget=get("budget"),drop=get("drop"),pick=get("pick"),proposal=get("proposal");
 for(const el of [week,term,liked,mode,radius,drop,pick,...ages])el.oninput=()=>{focus=undefined;refresh()};
 get("clear").onclick=()=>{
  period=null;defaults();proposal.replaceChildren();periodNote.remove();stopGPS();origin.value=week.value=term.value="";liked.checked=false;mode.value="all";radius.value="25";
@@ -86,7 +87,6 @@ get("more").onclick=()=>{limit+=12;render()};
 function node<K extends keyof HTMLElementTagNameMap>(tag:K,text=""){
  const el=document.createElement(tag);el.textContent=text;return el;
 }
-const from=get("autoFrom"),until=get("autoUntil"),budget=get("budget"),drop=get("drop"),pick=get("pick"),proposal=get("proposal");
 from.min=until.min=today;
 function defaults(){
  from.value=period?.get("from")||"";
@@ -146,7 +146,7 @@ get("generate").onclick=()=>{
  }
  if(result.days){
   const accept=node("button",t("In meinen Plan übernehmen","Ajouter à mon planning","Use this plan","Usa questo piano"));
-  accept.onclick=()=>plan.replace(result.items,kids,a,Math.ceil(n/7));proposal.append(accept);
+  accept.onclick=()=>plan.replace(result.items,kids,a,Math.ceil(n/7),b);proposal.append(accept);
  }
  proposal.focus();
 };

@@ -1,4 +1,5 @@
 ---
+import AutoPlan from "../components/AutoPlan.astro";
 import {locate} from "../lib/locations";
 import Layout from "../layouts/Layout.astro";
 import {plannerName,plannerPath} from "../lib/planner";
@@ -27,8 +28,18 @@ const rows=inLang(await loadDayCamps(),lang).flatMap(c=>inLang(c.dates??[c],lang
 ---
 <Layout lang={lang} title={title+" · Camp Radar | daycamp.ch"} description={intro} alternates={paths}>
 <article id="family" lang={lang}>
-<header><a href="#weeks">↓ {title}</a><a href="#compare">{t("Vergleich","Comparatif","Compare","Confronto")} ↓</a><h1>Camp Radar &amp; {title}</h1><p>{intro}</p></header>
+<header><a href="#weeks">↓ {title}</a><a href="#compare">{t("Vergleich","Comparatif","Compare","Confronto")} ↓</a><h1>{t("Plane meine Schulferien","Planifier mes vacances scolaires","Plan my school holidays","Pianifica le mie vacanze scolastiche")}</h1><p>{intro}</p></header>
 <section>
+<p>{t("Alter im Campjahr für alle Kinder am selben Termin","Âges atteints dans l’année du camp pour une même session","Ages reached in the camp year for the same session","Età compiute nell’anno del campo per lo stesso turno")}</p>
+<div class="line">{[1,2,3,4].map(i=><label>{t("Kind","Enfant","Child","Bambino")} {i}<input class="years" type="number" min="0" max="19" placeholder="–"/></label>)}</div>
+<div class="line">
+<label>{t("Ausgangspunkt","Départ","Origin","Partenza")}<select id="origin"></select></label>
+<label>{t("Luftlinie","À vol d’oiseau","Straight line","Linea d’aria")}<select id="radius">{[10,25,50].map(x=><option value={x} selected={x===25}>{x} km</option>)}</select></label>
+<button id="gps">◎ {t("Mein Standort","Ma position","My location","La mia posizione")}</button>
+<button id="clear">{t("Zurücksetzen","Réinitialiser","Reset","Azzera")}</button>
+</div>
+<AutoPlan {lang}/>
+<h2>{t("Einzelne Camps suchen","Chercher un camp","Search individual camps","Cerca singoli campi")}</h2>
 <div class="line">
 <label>{t("Camp oder Ort","Camp ou lieu","Camp or town","Campo o luogo")}<input type="search" id="term"/></label>
 <label>{t("Ansicht","Vue","View","Vista")}<select id="mode">
@@ -39,14 +50,6 @@ const rows=inLang(await loadDayCamps(),lang).flatMap(c=>inLang(c.dates??[c],lang
 </select></label>
 <label>{t("Campstart innerhalb von 7 Tagen ab","Début des 7 jours de recherche","Starts within 7 days from","Inizio nei 7 giorni dal")}<input id="windowStart" type="date"/></label>
 <label><input id="liked" type="checkbox"/> ♥ {t("Merkliste","Favoris","Favourites","Preferiti")}</label>
-</div>
-<p>{t("Alter im Campjahr für alle Kinder am selben Termin","Âges atteints dans l’année du camp pour une même session","Ages reached in the camp year for the same session","Età compiute nell’anno del campo per lo stesso turno")}</p>
-<div class="line">{[1,2,3,4].map(i=><label>{t("Kind","Enfant","Child","Bambino")} {i}<input class="years" type="number" min="0" max="18" placeholder="–"/></label>)}</div>
-<div class="line">
-<label>{t("Ausgangspunkt","Départ","Origin","Partenza")}<select id="origin"></select></label>
-<label>{t("Luftlinie","À vol d’oiseau","Straight line","Linea d’aria")}<select id="radius">{[10,25,50].map(x=><option value={x} selected={x===25}>{x} km</option>)}</select></label>
-<button id="gps">◎ {t("Mein Standort","Ma position","My location","La mia posizione")}</button>
-<button id="clear">{t("Zurücksetzen","Réinitialiser","Reset","Azzera")}</button>
 </div>
 <small>{t("Orte basieren auf Camp-Koordinaten. Standort bleibt im Browser. Tagespreis ≈ Preis pro Kind geteilt durch Mo–Fr innerhalb eines Termins derselben Woche ohne Tarifhinweis. Feiertage und Extras prüfen.","Lieux estimés selon les camps. Position locale. Prix par jour ≈ prix par enfant divisé par les jours lun–ven d’une même semaine sans tarif spécial. Vérifiez jours fériés et extras.","Towns use camp coordinates. Location stays in your browser. Daily estimate divides the listed child price by weekdays within a single week without rate notes. Check holidays and extras.","Località stimate dai campi. Posizione solo nel browser. Stima giornaliera per bambino sui giorni lun–ven della stessa settimana senza note tariffarie. Verifica festivi ed extra.")}</small>
 <p><small>≈ {t("PLZ oder Ortsmitte","NPA ou centre","Postal area or town centre","CAP o centro")} · <a href="https://www.geonames.org/">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)</small></p>

@@ -115,8 +115,15 @@ export function initPlan(rows:Session[],lang:DcLang,today:string){
   a.download="daycamp.ics";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
  };
  render();
- return (s:Session,count:number)=>{
+ function replace(items:Session[],count:number,start:string,weeks:number){
+  if((p.family.length||Object.keys(p.camps).length)&&!confirm(t("Gespeicherten Plan inklusive Familienferien ersetzen?","Remplacer le planning et les vacances en famille ?","Replace saved plan including family holidays?","Sostituire il piano incluse le vacanze in famiglia?")))return;
+  p.first=start;p.length=weeks;p.family=[];
+  p.camps=Object.fromEntries(items.map(s=>[s.id,count]));
+  update();el("weeks").scrollIntoView({block:"start"});
+ }
+ function add(s:Session,count:number){
   if(!Object.keys(p.camps).length&&!p.family.length&&first.value===today)p.first=s.start;
   p.camps[s.id]=count;update();el("sum").scrollIntoView({block:"center"});
- };
+ }
+ return {replace,add};
 }

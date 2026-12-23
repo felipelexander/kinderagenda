@@ -39,9 +39,14 @@ export function scan(feed,xml,rows,today,reviewed=new Set()){
  }
  return [...items.values()];
 }
-export async function discover(rows,today,reviewed){
+export async function discover(rows,today,reviewed,weekly){
  return Promise.all(feeds.map(async feed=>{
   try{
+   if(feed[0]==="Ecolint"&&weekly){
+    const ids=new Set(rows.filter(r=>r.organizer_name==="Ecolint").map(r=>new URL(r.source_url).searchParams.get("v")));
+    const items=weekly.rows.filter(r=>r.start>=today&&!ids.has(r.id)).map(r=>({name:feed[0],url:"https://www.ecolint-camps.ch"+r.path,title:r.path.split("/").pop().split("?")[0].replace(/-/g," ")+" · "+r.start}));
+    return {name:feed[0],items,ok:true};
+   }
    const res=await fetch(feed[1],{redirect:"error",signal:AbortSignal.timeout(10000)});
    if(!res.ok)throw Error("unavailable");
    const items=scan(feed,await res.text(),rows,today,reviewed);

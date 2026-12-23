@@ -1,0 +1,629 @@
+{
+  "checked": "2026-12-23T07:34:28.955Z",
+  "asOf": "2026-12-23T07:34:28.955Z",
+  "rows": [
+    {
+      "id": "5447",
+      "path": "/en/camps/gymnastics-19?v=5447",
+      "start": "2027-02-15",
+      "end": "2027-02-19",
+      "price": 640
+    },
+    {
+      "id": "5448",
+      "path": "/en/camps/creative-play-22?v=5448",
+      "start": "2027-02-15",
+      "end": "2027-02-19",
+      "price": 640
+    },
+    {
+      "id": "5449",
+      "path": "/en/camps/creative-play-half-day-21?v=5449",
+      "start": "2027-02-15",
+      "end": "2027-02-19",
+      "price": 370
+    },
+    {
+      "id": "5450",
+      "path": "/en/camps/multi-activity-32?v=5450",
+      "start": "2027-02-15",
+      "end": "2027-02-19",
+      "price": 640
+    },
+    {
+      "id": "5451",
+      "path": "/en/camps/multi-activity-half-day-32?v=5451",
+      "start": "2027-02-15",
+      "end": "2027-02-19",
+      "price": 370
+    },
+    {
+      "id": "5452",
+      "path": "/en/camps/multi-sports-30?v=5452",
+      "start": "2027-02-15",
+      "end": "2027-02-19",
+      "price": 640
+    },
+    {
+      "id": "5453",
+      "path": "/en/camps/multi-sports-half-day-29?v=5453",
+      "start": "2027-02-15",
+      "end": "2027-02-19",
+      "price": 370
+    },
+    {
+      "id": "5454",
+      "path": "/en/camps/creative-play-23?v=5454",
+      "start": "2027-02-15",
+      "end": "2027-02-19",
+      "price": 640
+    },
+    {
+      "id": "5455",
+      "path": "/en/camps/creative-play-half-day-22?v=5455",
+      "start": "2027-02-15",
+      "end": "2027-02-19",
+      "price": 370
+    },
+    {
+      "id": "5456",
+      "path": "/en/camps/multi-activity-33?v=5456",
+      "start": "2027-02-15",
+      "end": "2027-02-19",
+      "price": 640
+    },
+    {
+      "id": "5457",
+      "path": "/en/camps/multi-activity-half-day-33?v=5457",
+      "start": "2027-02-15",
+      "end": "2027-02-19",
+      "price": 370
+    },
+    {
+      "id": "5458",
+      "path": "/en/camps/multi-sports-31?v=5458",
+      "start": "2027-02-15",
+      "end": "2027-02-19",
+      "price": 640
+    },
+    {
+      "id": "5459",
+      "path": "/en/camps/multi-sports-half-day-30?v=5459",
+      "start": "2027-02-15",
+      "end": "2027-02-19",
+      "price": 370
+    },
+    {
+      "id": "5460",
+      "path": "/en/camps/street-dance-dance-17?v=5460",
+      "start": "2027-02-15",
+      "end": "2027-02-19",
+      "price": 640
+    },
+    {
+      "id": "5461",
+      "path": "/en/camps/robotics-25?v=5461",
+      "start": "2027-02-15",
+      "end": "2027-02-19",
+      "price": 640
+    },
+    {
+      "id": "5462",
+      "path": "/en/camps/ecolint-football-camp-4-7-years-old-27?v=5462",
+      "start": "2027-02-15",
+      "end": "2027-02-19",
+      "price": 640
+    },
+    {
+      "id": "5463",
+      "path": "/en/camps/ecolint-football-camp-7-13-years-old-16?v=5463",
+      "start": "2027-02-15",
+      "end": "2027-02-19",
+      "price": 640
+    },
+    {
+      "id": "5464",
+      "path": "/en/camps/ecolint-football-camp-4-7-years-old-28?v=5464",
+      "start": "2027-02-15",
+      "end": "2027-02-19",
+      "price": 640
+    },
+    {
+      "id": "5465",
+      "path": "/en/camps/ped-day-one-day-multi-activity-15?v=5465",
+      "start": "2027-01-25",
+      "end": "2027-01-25",
+      "price": 100
+    },
+    {
+      "id": "5466",
+      "path": "/en/camps/ped-day-one-day-multi-sports-14?v=5466",
+      "start": "2027-01-25",
+      "end": "2027-01-25",
+      "price": 100
+    },
+    {
+      "id": "5467",
+      "path": "/en/camps/ped-day-one-day-multi-sports-16?v=5467",
+      "start": "2027-01-25",
+      "end": "2027-01-25",
+      "price": 100
+    },
+    {
+      "id": "5468",
+      "path": "/en/camps/ped-day-one-day-multi-activity-17?v=5468",
+      "start": "2027-01-25",
+      "end": "2027-01-25",
+      "price": 100
+    },
+    {
+      "id": "5469",
+      "path": "/en/camps/ped-day-one-day-multi-activity-16?v=5469",
+      "start": "2027-01-25",
+      "end": "2027-01-25",
+      "price": 100
+    },
+    {
+      "id": "5470",
+      "path": "/en/camps/ped-day-one-day-multi-sports-15?v=5470",
+      "start": "2027-01-25",
+      "end": "2027-01-25",
+      "price": 100
+    },
+    {
+      "id": "5471",
+      "path": "/en/camps/creative-play-24?v=5471",
+      "start": "2027-03-30",
+      "end": "2027-04-02",
+      "price": 520
+    },
+    {
+      "id": "5473",
+      "path": "/en/camps/creative-play-24?v=5473",
+      "start": "2027-04-05",
+      "end": "2027-04-09",
+      "price": 650
+    },
+    {
+      "id": "5474",
+      "path": "/en/camps/creative-play-half-day-23?v=5474",
+      "start": "2027-03-30",
+      "end": "2027-04-02",
+      "price": 320
+    },
+    {
+      "id": "5475",
+      "path": "/en/camps/creative-play-half-day-23?v=5475",
+      "start": "2027-04-05",
+      "end": "2027-04-09",
+      "price": 390
+    },
+    {
+      "id": "5476",
+      "path": "/en/camps/foot-kids?v=5476",
+      "start": "2027-03-30",
+      "end": "2027-04-02",
+      "price": 520
+    },
+    {
+      "id": "5477",
+      "path": "/en/camps/foot-kids?v=5477",
+      "start": "2027-04-05",
+      "end": "2027-04-09",
+      "price": 650
+    },
+    {
+      "id": "5478",
+      "path": "/en/camps/multi-activity-34?v=5478",
+      "start": "2027-03-30",
+      "end": "2027-04-02",
+      "price": 520
+    },
+    {
+      "id": "5479",
+      "path": "/en/camps/multi-activity-34?v=5479",
+      "start": "2027-04-05",
+      "end": "2027-04-09",
+      "price": 650
+    },
+    {
+      "id": "5481",
+      "path": "/en/camps/multi-activity-half-day-34?v=5481",
+      "start": "2027-04-05",
+      "end": "2027-04-09",
+      "price": 390
+    },
+    {
+      "id": "5482",
+      "path": "/en/camps/gym-dance-25?v=5482",
+      "start": "2027-04-05",
+      "end": "2027-04-09",
+      "price": 650
+    },
+    {
+      "id": "5483",
+      "path": "/en/camps/multi-sports-kids-12?v=5483",
+      "start": "2027-04-05",
+      "end": "2027-04-09",
+      "price": 650
+    },
+    {
+      "id": "5484",
+      "path": "/en/camps/multi-sports-kids-half-day-13?v=5484",
+      "start": "2027-04-05",
+      "end": "2027-04-09",
+      "price": 390
+    },
+    {
+      "id": "5485",
+      "path": "/en/camps/multi-sports-32?v=5485",
+      "start": "2027-03-30",
+      "end": "2027-04-02",
+      "price": 520
+    },
+    {
+      "id": "5486",
+      "path": "/en/camps/multi-sports-32?v=5486",
+      "start": "2027-04-05",
+      "end": "2027-04-09",
+      "price": 650
+    },
+    {
+      "id": "5487",
+      "path": "/en/camps/multi-sports-half-day-31?v=5487",
+      "start": "2027-03-30",
+      "end": "2027-04-02",
+      "price": 320
+    },
+    {
+      "id": "5488",
+      "path": "/en/camps/multi-sports-half-day-31?v=5488",
+      "start": "2027-04-05",
+      "end": "2027-04-09",
+      "price": 390
+    },
+    {
+      "id": "5489",
+      "path": "/en/camps/ecolint-football-camp?v=5489",
+      "start": "2027-03-30",
+      "end": "2027-04-02",
+      "price": 520
+    },
+    {
+      "id": "5490",
+      "path": "/en/camps/ecolint-football-camp?v=5490",
+      "start": "2027-04-05",
+      "end": "2027-04-09",
+      "price": 650
+    },
+    {
+      "id": "5491",
+      "path": "/en/camps/street-dance-dance-18?v=5491",
+      "start": "2027-03-30",
+      "end": "2027-04-02",
+      "price": 520
+    },
+    {
+      "id": "5492",
+      "path": "/en/camps/street-dance-dance-18?v=5492",
+      "start": "2027-04-05",
+      "end": "2027-04-09",
+      "price": 650
+    },
+    {
+      "id": "5493",
+      "path": "/en/camps/gymnastics-20?v=5493",
+      "start": "2027-03-30",
+      "end": "2027-04-02",
+      "price": 520
+    },
+    {
+      "id": "5494",
+      "path": "/en/camps/gymnastics-20?v=5494",
+      "start": "2027-04-05",
+      "end": "2027-04-09",
+      "price": 650
+    },
+    {
+      "id": "5495",
+      "path": "/en/camps/musical-fun-5?v=5495",
+      "start": "2027-04-05",
+      "end": "2027-04-09",
+      "price": 650
+    },
+    {
+      "id": "5496",
+      "path": "/en/camps/robotics-26?v=5496",
+      "start": "2027-03-30",
+      "end": "2027-04-02",
+      "price": 528
+    },
+    {
+      "id": "5497",
+      "path": "/en/camps/robotics-26?v=5497",
+      "start": "2027-04-05",
+      "end": "2027-04-09",
+      "price": 660
+    },
+    {
+      "id": "5498",
+      "path": "/en/camps/wall-climbing-half-day-7?v=5498",
+      "start": "2027-04-05",
+      "end": "2027-04-09",
+      "price": 390
+    },
+    {
+      "id": "5499",
+      "path": "/en/camps/fashion-design-10?v=5499",
+      "start": "2027-04-05",
+      "end": "2027-04-09",
+      "price": 710
+    },
+    {
+      "id": "5500",
+      "path": "/en/camps/film-making-photo-14?v=5500",
+      "start": "2027-04-05",
+      "end": "2027-04-09",
+      "price": 660
+    },
+    {
+      "id": "5501",
+      "path": "/en/camps/multi-activity-35?v=5501",
+      "start": "2027-03-30",
+      "end": "2027-04-02",
+      "price": 520
+    },
+    {
+      "id": "5502",
+      "path": "/en/camps/multi-activity-35?v=5502",
+      "start": "2027-04-05",
+      "end": "2027-04-09",
+      "price": 650
+    },
+    {
+      "id": "5503",
+      "path": "/en/camps/multi-activity-half-day-35?v=5503",
+      "start": "2027-03-30",
+      "end": "2027-04-02",
+      "price": 320
+    },
+    {
+      "id": "5504",
+      "path": "/en/camps/multi-activity-half-day-35?v=5504",
+      "start": "2027-04-05",
+      "end": "2027-04-09",
+      "price": 390
+    },
+    {
+      "id": "5505",
+      "path": "/en/camps/multi-sports-33?v=5505",
+      "start": "2027-03-30",
+      "end": "2027-04-02",
+      "price": 520
+    },
+    {
+      "id": "5506",
+      "path": "/en/camps/multi-sports-33?v=5506",
+      "start": "2027-04-05",
+      "end": "2027-04-09",
+      "price": 650
+    },
+    {
+      "id": "5507",
+      "path": "/en/camps/multi-sports-half-day-33?v=5507",
+      "start": "2027-03-30",
+      "end": "2027-04-02",
+      "price": 320
+    },
+    {
+      "id": "5508",
+      "path": "/en/camps/multi-sports-half-day-33?v=5508",
+      "start": "2027-04-05",
+      "end": "2027-04-09",
+      "price": 390
+    },
+    {
+      "id": "5509",
+      "path": "/en/camps/robotics-27?v=5509",
+      "start": "2027-04-05",
+      "end": "2027-04-09",
+      "price": 660
+    },
+    {
+      "id": "5510",
+      "path": "/en/camps/creative-play-25?v=5510",
+      "start": "2027-03-30",
+      "end": "2027-04-02",
+      "price": 520
+    },
+    {
+      "id": "5511",
+      "path": "/en/camps/creative-play-25?v=5511",
+      "start": "2027-04-05",
+      "end": "2027-04-09",
+      "price": 650
+    },
+    {
+      "id": "5512",
+      "path": "/en/camps/creative-play-half-day-24?v=5512",
+      "start": "2027-03-30",
+      "end": "2027-04-02",
+      "price": 320
+    },
+    {
+      "id": "5513",
+      "path": "/en/camps/creative-play-half-day-24?v=5513",
+      "start": "2027-04-05",
+      "end": "2027-04-09",
+      "price": 390
+    },
+    {
+      "id": "5514",
+      "path": "/en/camps/foot-kids-0?v=5514",
+      "start": "2027-03-30",
+      "end": "2027-04-02",
+      "price": 520
+    },
+    {
+      "id": "5515",
+      "path": "/en/camps/foot-kids-0?v=5515",
+      "start": "2027-04-05",
+      "end": "2027-04-09",
+      "price": 650
+    },
+    {
+      "id": "5516",
+      "path": "/fr/camps/multi-activites-50?v=5516",
+      "start": "2027-03-30",
+      "end": "2027-04-02",
+      "price": 520
+    },
+    {
+      "id": "5517",
+      "path": "/en/camps/multi-activity-36?v=5517",
+      "start": "2027-04-05",
+      "end": "2027-04-09",
+      "price": 650
+    },
+    {
+      "id": "5518",
+      "path": "/en/camps/multi-activity-half-day-36?v=5518",
+      "start": "2027-03-30",
+      "end": "2027-04-02",
+      "price": 320
+    },
+    {
+      "id": "5519",
+      "path": "/en/camps/multi-activity-half-day-36?v=5519",
+      "start": "2027-04-05",
+      "end": "2027-04-09",
+      "price": 390
+    },
+    {
+      "id": "5520",
+      "path": "/en/camps/introduction-swimming-multi-activity-8?v=5520",
+      "start": "2027-04-05",
+      "end": "2027-04-09",
+      "price": 710
+    },
+    {
+      "id": "5521",
+      "path": "/en/camps/gym-dance-26?v=5521",
+      "start": "2027-04-05",
+      "end": "2027-04-09",
+      "price": 650
+    },
+    {
+      "id": "5522",
+      "path": "/en/camps/sciences-1?v=5522",
+      "start": "2027-04-05",
+      "end": "2027-04-09",
+      "price": 660
+    },
+    {
+      "id": "5523",
+      "path": "/fr/camps/multi-sports-33?v=5523",
+      "start": "2027-03-30",
+      "end": "2027-04-02",
+      "price": 520
+    },
+    {
+      "id": "5524",
+      "path": "/en/camps/multi-sports-34?v=5524",
+      "start": "2027-04-05",
+      "end": "2027-04-09",
+      "price": 650
+    },
+    {
+      "id": "5525",
+      "path": "/en/camps/multi-sports-half-day-32?v=5525",
+      "start": "2027-03-30",
+      "end": "2027-04-02",
+      "price": 320
+    },
+    {
+      "id": "5526",
+      "path": "/en/camps/multi-sports-half-day-32?v=5526",
+      "start": "2027-04-05",
+      "end": "2027-04-09",
+      "price": 390
+    },
+    {
+      "id": "5527",
+      "path": "/en/camps/visual-arts-8?v=5527",
+      "start": "2027-04-05",
+      "end": "2027-04-09",
+      "price": 710
+    },
+    {
+      "id": "5528",
+      "path": "/en/camps/gymnastics-21?v=5528",
+      "start": "2027-03-30",
+      "end": "2027-04-02",
+      "price": 520
+    },
+    {
+      "id": "5529",
+      "path": "/en/camps/gymnastics-21?v=5529",
+      "start": "2027-04-05",
+      "end": "2027-04-09",
+      "price": 650
+    },
+    {
+      "id": "5530",
+      "path": "/en/camps/robotics-28?v=5530",
+      "start": "2027-03-30",
+      "end": "2027-04-02",
+      "price": 528
+    },
+    {
+      "id": "5531",
+      "path": "/en/camps/robotics-28?v=5531",
+      "start": "2027-04-05",
+      "end": "2027-04-09",
+      "price": 660
+    },
+    {
+      "id": "5532",
+      "path": "/en/camps/biology-hl-ib-revision-camps-y13-students-only-0?v=5532",
+      "start": "2027-02-16",
+      "end": "2027-02-17",
+      "price": 600
+    },
+    {
+      "id": "5533",
+      "path": "/en/camps/physics-hl-sl-ib-revision-camps-y13-students-only?v=5533",
+      "start": "2027-02-18",
+      "end": "2027-02-19",
+      "price": 600
+    },
+    {
+      "id": "5534",
+      "path": "/en/camps/mathematics-ai-sl-ib-revision-camps-y13-students-only-1?v=5534",
+      "start": "2027-02-18",
+      "end": "2027-02-19",
+      "price": 600
+    },
+    {
+      "id": "5535",
+      "path": "/en/camps/mathematics-aa-sl-ib-revision-camps-y13-students-only-1?v=5535",
+      "start": "2027-02-18",
+      "end": "2027-02-19",
+      "price": 600
+    },
+    {
+      "id": "5536",
+      "path": "/en/camps/chemistry-hl-sl-ib-revision-camps-y13-students-only?v=5536",
+      "start": "2027-02-16",
+      "end": "2027-02-17",
+      "price": 600
+    },
+    {
+      "id": "5537",
+      "path": "/en/camps/economics-hl-sl-ib-revision-camps-y13-students-only?v=5537",
+      "start": "2027-02-16",
+      "end": "2027-02-17",
+      "price": 600
+    }
+  ]
+}

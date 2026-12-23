@@ -1,3 +1,4 @@
+import {catalogueRows} from "./ecolint";
 import {reviewedRows} from "./reviewed.mjs";
 // Daycamps aus denselben Daten wie familymap.ch (Schema kinderagenda, nur veröffentlichte Einträge).
 // Ein Event ist ein Daycamp, wenn camp_kind = 'day' ist, oder – solange es nicht eingeordnet ist –
@@ -101,7 +102,7 @@ function program(c: DayCamp) {
 }
 
 export function groupDayCamps(rows: DayCamp[], now: string): DayCamp[] {
-  const camps = reviewedRows(rows).filter(c => isDayCamp(c) && (c.ends_at ?? c.starts_at) >= now).map(localCopy);
+  const camps = reviewedRows(catalogueRows(rows,now)).filter(c => isDayCamp(c) && (c.ends_at ?? c.starts_at) >= now).map(localCopy);
   // Retain previously published series URLs as well as individual links.
   const legacy = new Map<string,string>();
   for (const series of groupSeries(camps,now).upcoming) {

@@ -20,3 +20,8 @@ assert.equal(suggest(rows,a,b,2,56010).days,5);
 for(const change of [{price:null},{note:true},{half:true},{end:null},{end:"2027-07-17"}])
  assert.equal(suggest([{...base,...change}],a,b,2,Infinity).days,0);
 assert.equal(suggest([{...base,end:b}],a,b,2,Infinity).days,10);
+const night={...base,start:"2027-07-04",end:"2027-07-10",hours:null,overnight:true};
+assert.ok(fits(night,[7,11],"07:00","19:00"));
+assert.equal(suggest([night],night.start,b,2,Infinity,59999).days,0);
+assert.equal(suggest([night,second],night.start,b,2,Infinity,60000).days,10);
+assert.equal(suggest([{...base,end:a},{...base,start:"2027-07-06"}],a,b,2,Infinity,60000).days,4);

@@ -1,0 +1,10 @@
+---
+import {kinds,label,path} from "../lib/stays";
+import type {DcLang} from "../lib/site";
+import {tr} from "../lib/translate";
+const {lang}=Astro.props as {lang:DcLang};
+---
+<nav aria-label={tr(lang,"Camparten","Types de camps","Camp types","Tipi di campo")}>
+{kinds.map(k=><a href={path(k,lang)}>{label(k,lang)}</a>)}
+</nav>
+<style>nav{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.2rem 0}nav a{color:#103d38;font-weight:700;background:#e3f5ee;border-radius:24px;padding:.55rem .9rem;text-decoration:none}nav a:nth-child(2),nav a:hover{background:#ffda54}</style>

@@ -1,4 +1,5 @@
 ---
+import StayNav from "./StayNav.astro";
 import {plannerPath,plannerName} from "../lib/planner";
 import { spreadOrder, isBig } from "../lib/spread";
 import { brands,brandPath,brandName,brandOf,tagline,disclosure } from "../lib/brands";
@@ -46,12 +47,14 @@ const jsonLd = camps.length ? {
 } : undefined;
 ---
 <Layout lang={lang} title={title} description={description} alternates={alternates} noindex={dateCount < MIN_PER_PAGE} jsonLd={jsonLd}>
+ 
   {(!theme && !canton) ? <CampIntro lang={lang} count={dateCount} links={links} /> : <section class="hero">
     <h1>{heading}</h1>
     <p class="lead">{theme || name ? description : L.lead}</p>
     <a class="btn" href="#camps">{tr(lang,"Daycamp finden", "Trouver un camp", "Find a day camp", "Trova un campo diurno")} ↓</a>
     <a class="submit" href={SITE.submitUrl}>{L.submit}</a>
   </section>}
+  {!theme && !canton && <StayNav {lang}/>}
   {!theme && !canton && <aside class="partners">
     <a href={PATHS[lang].about}>{disclosure(lang)} ↗</a>
     <div>{brands.map(b=><a class="offer" href={brandPath(b,lang)}>

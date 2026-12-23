@@ -1,4 +1,6 @@
 ---
+import StayFilters from "../components/StayFilters.astro";
+import {stays,interests} from "../lib/stays";
 import AutoPlan from "../components/AutoPlan.astro";
 import {locate} from "../lib/locations";
 import Layout from "../layouts/Layout.astro";
@@ -18,7 +20,7 @@ const t=(...v:[string,string,string,string])=>tr(lang,...v);
 const title=plannerName(lang);
 const intro=t("Findet eine Woche für alle Geschwister. Vergleicht Wege und Kosten und seht, welche Ferientage noch offen sind.","Trouvez une semaine pour toute la fratrie. Comparez distances et prix et repérez les jours encore libres.","Find a week for all siblings. Compare distances and costs and see which days are still open.","Trova una settimana per tutti i fratelli. Confronta distanze e costi e scopri i giorni ancora liberi.");
 const rows=inLang(await loadDayCamps(),lang).flatMap(c=>inLang(c.dates??[c],lang).map(d=>({
- id:d.id, group:c.slug, aliases:c.aliases, name:c.title, variant:d.title, own:isOwn(d),
+ tags:interests(d),languages:d.id.startsWith("ecolint-ib-")?["en"]:[],id:d.id, group:c.slug, aliases:c.aliases, name:c.title, variant:d.title, own:isOwn(d),
  url:c.dates?sessionPathFor(d,lang):pathFor(c,lang), image:art(activityArt[activityOf(d)?.[0]??"other"]),
  canton:d.canton,town:[d.zip,d.locality].filter(Boolean).join(" "), ...locate(d),
  start:day(d.starts_at),end:d.ends_at?day(d.ends_at):null, added:d.created_at?day(d.created_at):null,
@@ -30,6 +32,7 @@ const rows=inLang(await loadDayCamps(),lang).flatMap(c=>inLang(c.dates??[c],lang
 <article id="family" lang={lang}>
 <header><a href="#weeks">↓ {title}</a><a href="#compare">{t("Vergleich","Comparatif","Compare","Confronto")} ↓</a><h1>{t("Plane meine Schulferien","Planifier mes vacances scolaires","Plan my school holidays","Pianifica le mie vacanze scolastiche")}</h1><p>{intro}</p></header>
 <section>
+<StayFilters {lang}/>
 <p>{t("Alter im Campjahr für alle Kinder am selben Termin","Âges atteints dans l’année du camp pour une même session","Ages reached in the camp year for the same session","Età compiute nell’anno del campo per lo stesso turno")}</p>
 <div class="line">{[1,2,3,4].map(i=><label>{t("Kind","Enfant","Child","Bambino")} {i}<input class="years" type="number" min="0" max="19" placeholder="–"/></label>)}</div>
 <div class="line">
@@ -75,7 +78,7 @@ const rows=inLang(await loadDayCamps(),lang).flatMap(c=>inLang(c.dates??[c],lang
 <ul>{rows.filter((r,i)=>rows.findIndex(x=>x.group===r.group)===i).slice(0,24).map(r=><li><a href={r.url}>{r.name} · {r.town} · {r.dates}</a></li>)}</ul></details>
 <button id="more" hidden>{t("Mehr Camps","Plus de camps","More camps","Altri campi")}</button>
 </article>
-<script type="application/json" is:inline id="family-data" set:html={JSON.stringify(rows).replace(/</g,"\\u003c")}></script>
+<script type="application/json" is:inline id="family-data" set:html={JSON.stringify([...rows,...stays(lang)]).replace(/</g,"\\u003c")}></script>
 <script>import "../lib/family";</script>
 </Layout>
 <style is:global>

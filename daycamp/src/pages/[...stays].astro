@@ -1,4 +1,5 @@
 ---
+import {gallery,detail} from "../lib/premium";
 import Layout from "../layouts/Layout.astro";
 import StayNav from "../components/StayNav.astro";
 import Shortlist from "../components/Shortlist.astro";
@@ -45,11 +46,11 @@ const planner=plannerPath(lang)+"?stay="+(days.length&&groups.length?"both":grou
 <p>{t("Standardwoche pro Kind mit Unterkunft und Vollpension. Anreise und Extras separat. Kurssprache, Plätze und Endpreis bei friLingue prüfen.","Semaine standard par enfant en pension complète. Trajet et extras en sus. Confirmez langue, places et tarif auprès de friLingue.","Standard week per child with full board. Travel and extras separate. Confirm language, places and final rate with friLingue.","Settimana standard per bambino con pensione completa. Viaggio ed extra esclusi. Verifica lingua, posti e prezzo con friLingue.")}</p>
 <div class="cards">{groups.map(list=>{
  const s=list[0];
- return <section><img src={s.image} alt="" loading="lazy" width="360" height="165"/>
+ return <section><img src={gallery(s)[0]} alt="" loading="lazy" width="360" height="165"/>
  <h3>{s.name}</h3><p>{s.town} · {s.canton} · {s.age} {t("Jahre","ans","years","anni")} · {s.languages.join(" / ").toUpperCase()}</p>
  <details><summary>{list.length} {t("Termine","dates","sessions","date")} · {s.price==null?t("Familienpreis anfragen","Devis famille","Family quote","Preventivo famiglia"):"CHF "+[...new Set(list.map(x=>x.price))].join(" / ")}</summary>
  {list.map(d=><p><a href={plannerPath(lang)+"?stay=night&camp="+d.id}>{d.dates}</a>{d.price!=null&&" · CHF "+d.price}</p>)}</details>
- <a class="go" href={s.url}>{t("Bei friLingue ansehen","Voir sur friLingue","View at friLingue","Vedi su friLingue")} ↗</a></section>
+ <a class="go" href={detail(s.group,lang)}>{t("Programm und Anmeldung","Programme et inscription","Programme and registration","Programma e iscrizione")} →</a></section>
 })}</div></>}
 {days.length>0&&<><h2>{label("day",lang)}</h2><Shortlist rows={days} {lang} limit={12}/><a href={planner}>{t("Alle Termine","Toutes les dates","All dates","Tutte le date")} →</a></>}
 <StayNav {lang}/></article></Layout>

@@ -1,0 +1,22 @@
+---
+import type {DayCamp} from "../lib/data";
+import type {DcLang} from "../lib/site";
+import {tr} from "../lib/translate";
+const {camp,lang,tech}=Astro.props as {camp:DayCamp;lang:DcLang;tech:boolean};
+const t=(...v:[string,string,string,string])=>tr(lang,...v);
+const module=camp.title.toLowerCase();
+const focus=module.includes("spike")?t("Roboter bauen und mit SPIKE programmieren.","Construire et programmer des robots SPIKE.","Build and program SPIKE robots.","Costruire e programmare robot SPIKE."):
+ module.includes("minecraft")?t("In Minecraft bauen und programmieren.","Construire et programmer dans Minecraft.","Build and code in Minecraft.","Costruire e programmare in Minecraft."):
+ module.includes("roblox")?t("Mit Roblox Studio eigene Spielideen umsetzen.","Créer des jeux avec Roblox Studio.","Turn ideas into games with Roblox Studio.","Creare giochi con Roblox Studio."):camp.title;
+---
+<section>
+<h2>{t("Die Campwoche","La semaine","Your camp week","La settimana")}</h2>
+<p>{tech?focus:t("Sprachunterricht in kleinen Gruppen am Vormittag. Das Ganztagesprogramm ergänzt Workshops, Spiele und Ausflüge.","Langues en petits groupes le matin. La journée complète comprend ateliers, jeux et sorties.","Morning language classes in small groups. Full days add workshops, games and excursions.","Lingue in piccoli gruppi al mattino. La giornata intera comprende laboratori, giochi e gite.")}</p>
+<p>{tech?t("Wähle den Wochenkurs am Vor- oder Nachmittag. Zeiten, Alter und Kurskosten stehen beim jeweiligen Termin.","Choisissez une semaine de matinées ou d’après-midi. Consultez horaires, âge et tarif par session.","Choose a week of mornings or afternoons. Each session lists hours, age and fees.","Scegli una settimana di mattine o pomeriggi. Consulta orari, età e prezzo per ogni turno."):t("Richtpreise pro Kind und Woche für Frühling bis Herbst. Halbtag CHF 650, ganzer Tag CHF 750. Aktuellen Tarif anfragen.","Tarifs indicatifs par enfant et semaine du printemps à l’automne. Demi-journée CHF 650, journée CHF 750. Confirmez le tarif.","Indicative spring to autumn rates per child per week. Half days CHF 650, full days CHF 750. Confirm current rates.","Prezzi indicativi a settimana per bambino da primavera ad autunno. Mezza giornata CHF 650, giornata CHF 750. Confermare la tariffa.")}</p>
+<h2>FAQ</h2>
+<details><summary>{t("Übernachten die Kinder hier?","Les enfants dorment-ils sur place ?","Is this residential?","Si pernotta sul posto?")}</summary>
+<p>{t("Nein, die Kinder werden nach dem Programm abgeholt. Eine Unterkunft ist nicht enthalten.","Non, récupérez les enfants après le programme. Hébergement non inclus.","No. Collect children after the activities. Accommodation is not included.","No. Ritiro dopo le attività, alloggio escluso.")}</p></details>
+<details><summary>{t("Wie buche ich?","Comment réserver ?","How do I book?","Come prenotare?")}</summary>
+<p>{tech?t("Öffne den passenden Termin bei Futurekids. Für zwei Kurse am selben Tag die Mittagsbetreuung separat prüfen.","Ouvrez la session chez Futurekids. Pour deux cours par jour, vérifiez l’accueil à midi.","Open your session at Futurekids. Check lunch supervision separately if combining two classes.","Apri il turno su Futurekids. Per due corsi verifica la sorveglianza a pranzo."):t("Woche und Standort bei Family Hostel anfragen. Die angezeigten Saisonzeiträume sind keine Platzbestätigung.","Demandez la semaine et le lieu à Family Hostel. Les périodes ne garantissent pas de place.","Ask Family Hostel for your week and location. Season dates do not guarantee a place.","Richiedi settimana e sede a Family Hostel. Le date non garantiscono un posto.")}</p></details>
+</section>
+<style>section{background:#e4f7ef;padding:1rem;border-radius:16px;margin:1rem 0;line-height:1.55}summary{cursor:pointer;font-weight:bold}details{padding:.5rem 0;border-top:1px dashed #42766a}h2{font-size:1.2rem;margin:.25rem 0}</style>

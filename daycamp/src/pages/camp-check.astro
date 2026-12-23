@@ -3,17 +3,18 @@ import Layout from "../layouts/Layout.astro";
 import {loadDayCamps} from "../lib/data";
 import {day} from "../lib/discover";
 import {discover} from "../lib/scout.mjs";
+import weekly from "../lib/weekly.json";
 import audit from "../lib/check-2026-12-22.tsv?raw";
 const entries=audit.trim().split("\n").map(row=>row.split("\t"));
 const reviewed=new Set(entries.filter(([status])=>status!=="aufgenommen").map(([,url])=>url));
 const all=await loadDayCamps();
 const today=day(new Date().toISOString());
-const feeds=await discover(all.flatMap(c=>[c,...(c.dates||[])]),today,reviewed);
+const feeds=await discover(all.flatMap(c=>[c,...(c.dates||[])]),today,reviewed,weekly);
 ---
 <Layout lang="de" title="Camp-Fundstücke | daycamp.ch" description="Öffentliche Quellen für die redaktionelle Prüfung" alternates={{de:"/camp-check"}} noindex>
 <article>
 <a href="/dashboard">← Dashboard</a>
-<h1>Neue Camp-Hinweise</h1>
+<h1>Neue Camp-Hinweise</h1><p>Ecolint · 419 Links geprüft, sechs IB-Kurse für Year 13 aufgenommen. Aktuelles Kursverzeichnis vom {weekly.asOf.slice(0,10)}.</p>
 <p>Abgleich vom {today} mit veröffentlichten Angeboten. Die Suche läuft bei jedem Website-Build. Bekannte Quell- und Buchungslinks sowie gleiche FamilyMap-Einträge werden übersprungen. Andere URLs können auf dasselbe Camp verweisen.</p>
 <p>Bitte Ferienbetreuung ohne Übernachtung, Termin, Ort und Anbieter prüfen. Der Status bleibt in diesem Browser. Eine Markierung veröffentlicht nichts.</p>
 <section><strong>Vorprüfung vom 22. Dezember 2026 · {entries.length} Hinweise</strong>

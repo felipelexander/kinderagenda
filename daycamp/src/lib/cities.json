@@ -1,0 +1,352 @@
+[
+ {
+  "name": "Zürich",
+  "code": "ZH",
+  "zip": "8001",
+  "lat": 47.3723,
+  "lon": 8.5425
+ },
+ {
+  "name": "Genève",
+  "code": "GE",
+  "zip": "1201",
+  "lat": 46.2098,
+  "lon": 6.1439
+ },
+ {
+  "name": "Basel",
+  "code": "BS",
+  "zip": "4051",
+  "lat": 47.5551,
+  "lon": 7.585
+ },
+ {
+  "name": "Lausanne",
+  "code": "VD",
+  "zip": "1003",
+  "lat": 46.5206,
+  "lon": 6.6319
+ },
+ {
+  "name": "Bern",
+  "code": "BE",
+  "zip": "3011",
+  "lat": 46.9477,
+  "lon": 7.4458
+ },
+ {
+  "name": "Winterthur",
+  "code": "ZH",
+  "zip": "8400",
+  "lat": 47.5008,
+  "lon": 8.726
+ },
+ {
+  "name": "Luzern",
+  "code": "LU",
+  "zip": "6003",
+  "lat": 47.0483,
+  "lon": 8.3011
+ },
+ {
+  "name": "St. Gallen",
+  "code": "SG",
+  "zip": "9000",
+  "lat": 47.4234,
+  "lon": 9.3728
+ },
+ {
+  "name": "Lugano",
+  "code": "TI",
+  "zip": "6900",
+  "lat": 46.0085,
+  "lon": 8.9523
+ },
+ {
+  "name": "Biel/Bienne",
+  "code": "BE",
+  "zip": "2502",
+  "lat": 47.142,
+  "lon": 7.2481
+ },
+ {
+  "name": "Thun",
+  "code": "BE",
+  "zip": "3600",
+  "lat": 46.7549,
+  "lon": 7.6258
+ },
+ {
+  "name": "Bellinzona",
+  "code": "TI",
+  "zip": "6500",
+  "lat": 46.1999,
+  "lon": 9.0225
+ },
+ {
+  "name": "Köniz",
+  "code": "BE",
+  "zip": "3098",
+  "lat": 46.9227,
+  "lon": 7.4146
+ },
+ {
+  "name": "La Chaux-de-Fonds",
+  "code": "NE",
+  "zip": "2300",
+  "lat": 47.101,
+  "lon": 6.8263
+ },
+ {
+  "name": "Fribourg",
+  "code": "FR",
+  "zip": "1700",
+  "lat": 46.8051,
+  "lon": 7.1553
+ },
+ {
+  "name": "Schaffhausen",
+  "code": "SH",
+  "zip": "8200",
+  "lat": 47.7036,
+  "lon": 8.6346
+ },
+ {
+  "name": "Chur",
+  "code": "GR",
+  "zip": "7000",
+  "lat": 46.8564,
+  "lon": 9.5288
+ },
+ {
+  "name": "Neuchâtel",
+  "code": "NE",
+  "zip": "2000",
+  "lat": 46.9944,
+  "lon": 6.9271
+ },
+ {
+  "name": "Vernier",
+  "code": "GE",
+  "zip": "1214",
+  "lat": 46.213,
+  "lon": 6.0805
+ },
+ {
+  "name": "Uster",
+  "code": "ZH",
+  "zip": "8610",
+  "lat": 47.3532,
+  "lon": 8.7216
+ },
+ {
+  "name": "Sion",
+  "code": "VS",
+  "zip": "1950",
+  "lat": 46.2314,
+  "lon": 7.3584
+ },
+ {
+  "name": "Lancy",
+  "code": "GE",
+  "zip": "1212",
+  "lat": 46.1897,
+  "lon": 6.1158
+ },
+ {
+  "name": "Emmen",
+  "code": "LU",
+  "zip": "6020",
+  "lat": 47.0866,
+  "lon": 8.2862
+ },
+ {
+  "name": "Zug",
+  "code": "ZG",
+  "zip": "6300",
+  "lat": 47.1486,
+  "lon": 8.5344
+ },
+ {
+  "name": "Yverdon-les-Bains",
+  "code": "VD",
+  "zip": "1400",
+  "lat": 46.778,
+  "lon": 6.6405
+ },
+ {
+  "name": "Rapperswil-Jona",
+  "code": "SG",
+  "zip": "8640",
+  "lat": 47.2282,
+  "lon": 8.8234
+ },
+ {
+  "name": "Dübendorf",
+  "code": "ZH",
+  "zip": "8600",
+  "lat": 47.3972,
+  "lon": 8.6206
+ },
+ {
+  "name": "Dietikon",
+  "code": "ZH",
+  "zip": "8953",
+  "lat": 47.402,
+  "lon": 8.3982
+ },
+ {
+  "name": "Kriens",
+  "code": "LU",
+  "zip": "6010",
+  "lat": 47.0323,
+  "lon": 8.2819
+ },
+ {
+  "name": "Montreux",
+  "code": "VD",
+  "zip": "1820",
+  "lat": 46.4518,
+  "lon": 6.9408
+ },
+ {
+  "name": "Frauenfeld",
+  "code": "TG",
+  "zip": "8500",
+  "lat": 47.5559,
+  "lon": 8.8984
+ },
+ {
+  "name": "Wil",
+  "code": "SG",
+  "zip": "9500",
+  "lat": 47.4622,
+  "lon": 9.0517
+ },
+ {
+  "name": "Wetzikon",
+  "code": "ZH",
+  "zip": "8620",
+  "lat": 47.3243,
+  "lon": 8.8047
+ },
+ {
+  "name": "Meyrin",
+  "code": "GE",
+  "zip": "1217",
+  "lat": 46.2322,
+  "lon": 6.0791
+ },
+ {
+  "name": "Bulle",
+  "code": "FR",
+  "zip": "1630",
+  "lat": 46.6206,
+  "lon": 7.0566
+ },
+ {
+  "name": "Kreuzlingen",
+  "code": "TG",
+  "zip": "8280",
+  "lat": 47.6398,
+  "lon": 9.1727
+ },
+ {
+  "name": "Aarau",
+  "code": "AG",
+  "zip": "5000",
+  "lat": 47.3897,
+  "lon": 8.0482
+ },
+ {
+  "name": "Nyon",
+  "code": "VD",
+  "zip": "1260",
+  "lat": 46.3863,
+  "lon": 6.2264
+ },
+ {
+  "name": "Baden",
+  "code": "AG",
+  "zip": "5400",
+  "lat": 47.4741,
+  "lon": 8.3002
+ },
+ {
+  "name": "Carouge",
+  "code": "GE",
+  "zip": "1227",
+  "lat": 46.1826,
+  "lon": 6.1406
+ },
+ {
+  "name": "Riehen",
+  "code": "BS",
+  "zip": "4125",
+  "lat": 47.5778,
+  "lon": 7.6476
+ },
+ {
+  "name": "Horgen",
+  "code": "ZH",
+  "zip": "8810",
+  "lat": 47.2487,
+  "lon": 8.5848
+ },
+ {
+  "name": "Vevey",
+  "code": "VD",
+  "zip": "1800",
+  "lat": 46.463,
+  "lon": 6.8476
+ },
+ {
+  "name": "Martigny",
+  "code": "VS",
+  "zip": "1920",
+  "lat": 46.1029,
+  "lon": 7.0749
+ },
+ {
+  "name": "Olten",
+  "code": "SO",
+  "zip": "4600",
+  "lat": 47.3489,
+  "lon": 7.9064
+ },
+ {
+  "name": "Solothurn",
+  "code": "SO",
+  "zip": "4500",
+  "lat": 47.21,
+  "lon": 7.5323
+ },
+ {
+  "name": "Locarno",
+  "code": "TI",
+  "zip": "6600",
+  "lat": 46.1608,
+  "lon": 8.803
+ },
+ {
+  "name": "Morges",
+  "code": "VD",
+  "zip": "1110",
+  "lat": 46.5134,
+  "lon": 6.4957
+ },
+ {
+  "name": "Delémont",
+  "code": "JU",
+  "zip": "2800",
+  "lat": 47.3662,
+  "lon": 7.3475
+ },
+ {
+  "name": "Brig-Glis",
+  "code": "VS",
+  "zip": "3900",
+  "lat": 46.3001,
+  "lon": 7.9206
+ }
+]

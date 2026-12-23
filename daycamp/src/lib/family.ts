@@ -1,9 +1,11 @@
+import {initComparison} from "./compare";
 import {saved} from "./favorites";
 import {tr} from "./translate";
 import type {DcLang} from "./site";
 import {initPlan} from "./weeks";
 
 export interface Session {
+ hours:string|null; lunch:boolean|null;
  id:string; group:string; aliases?:string[]; name:string; variant:string; own:boolean;
  url:string; image:string; canton:string; town:string; approx?:boolean; lat:number|null; lon:number|null;
  start:string; end:string|null; added:string|null; dates:string; age:string;
@@ -23,6 +25,7 @@ function rate(s:Session){
  if(weekday && n>0 && weekday+n<=6)return {cost:s.price/n,n};
 }
 const plan=initPlan(rows,lang,today);
+const compare=initComparison(rows,lang,rate);
 const origins=new Map<string,number[][]>();
 function coords(s:Session){
  return s.lat!=null && s.lon!=null && (s.lat!==0||s.lon!==0);
@@ -130,7 +133,7 @@ function render(){
    const add=node("button","+ "+t("Plan","Plan","Plan","Piano"));
    a.href=s.url;buttons.className="line";
    add.onclick=()=>{plan(s,children.length||1);add.textContent="✓";};
-   buttons.append(a,add);
+   const jump=node("a","↑ "+t("Vergleich","Comparatif","Compare","Confronto"));jump.href="#compare";jump.setAttribute("aria-label",t("Zum Vergleich","Comparatif","View comparison","Confronto"));buttons.append(a,add,compare(s),jump);
    const price=s.price==null?"CHF ?":"CHF "+s.price+(s.note?"*":"");
    info.replaceChildren(node("p",[s.town,center&&(s.approx||!gps?"≈ ":"")+distance(s,center).toFixed(1)+" km",s.age,
     s.half===true?t("Halbtags","Demi-journée","Half day","Mezza giornata"):s.half===false?t("Ganztags","Journée","Full day","Giornata"):"",

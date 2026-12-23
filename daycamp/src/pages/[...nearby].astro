@@ -1,0 +1,66 @@
+---
+import Layout from "../layouts/Layout.astro";
+import {cities,cityPath,type City} from "../lib/regions";
+import {DC_LANGS,type DcLang} from "../lib/site";
+import {tr} from "../lib/translate";
+import {loadDayCamps,isOwn} from "../lib/data";
+import {disclosure} from "../lib/brands";
+import {townName,schoolCalendar,seasons} from "../lib/local";
+import {sessions,unique,priceRows,stats,route} from "../lib/insights";
+import {ageLabel,dateLabel,pathFor,sessionPathFor,day} from "../lib/discover";
+import {locate} from "../lib/locations";
+import {mapPath} from "../lib/atlas";
+import {plannerPath} from "../lib/planner";
+import borders from "../lib/borders.json";
+export function getStaticPaths(){return cities.flatMap(c=>DC_LANGS.map(lang=>({params:{nearby:cityPath(lang,c).slice(1)},props:{lang,c}})))}
+const {lang,c}=Astro.props as {lang:DcLang;c:City};
+const t=(...v:[string,string,string,string])=>tr(lang,...v);
+const alternates=Object.fromEntries(DC_LANGS.map(l=>[l,cityPath(l,c)]));
+const name=townName(c.name,lang);
+const title=t("Feriencamps rund um ","Camps de vacances autour de ","Day camps near ","Campi diurni vicino a ")+name;
+const distance=(p:{lat:number;lon:number})=>111.2*Math.hypot((p.lon-c.lon)*Math.cos(c.lat*Math.PI/180),p.lat-c.lat);
+const points=sessions(await loadDayCamps(),lang).flatMap(row=>{
+ const {lat,lon}=locate(row.d);
+ return lat&&lon?[{...row,lat,lon,km:distance({lat,lon})}]:[];
+}).sort((a,b)=>a.km-b.km);
+const radius=[10,25,50,100].find(n=>unique(points.filter(p=>p.km<=n)).length>=4)??100;
+const rows=points.filter(p=>p.km<=radius);
+const best=unique(rows) as typeof points;
+const picks=best.slice(0,10);
+const prices=stats(priceRows(rows).filter(r=>r.d.half_day===false));
+const description=title+" · "+best.length+" Camps · "+radius+" km · "+t("Termine, Alter und Preise im Vergleich","Dates, âges et tarifs","Compare dates, ages and prices","Date, età e prezzi");
+const today=day(new Date().toISOString());
+const holidays=schoolCalendar.filter(p=>p.canton===c.code&&(!p.town||p.town===c.name)&&!p.region&&p.end>=today).sort((a,b)=>a.start.localeCompare(b.start)).slice(0,3);
+const x=(p:City|typeof points[number])=>(p.lon-5.8)*150;
+const y=(p:City|typeof points[number])=>(47.9-p.lat)*220;
+---
+<Layout {lang} {alternates} title={title+" | daycamp.ch"} {description}>
+<article>
+<header><div><strong>{c.code} · {radius} km · {best.length} Camps</strong>
+<h1>{title}</h1>
+<p>{t("Ungefähre Luftlinie ab Ortszentrum. Bitte prüfe den genauen Treffpunkt.","Distance à vol d’oiseau depuis le centre. Vérifiez le lieu de rendez-vous.","Approximate straight-line distance from the centre. Check the meeting point.","Distanza indicativa in linea d’aria dal centro. Verifica il ritrovo.")}</p>
+<a href={mapPath(lang)+"?canton="+c.code}>{t("Karte öffnen","Voir la carte","Open map","Apri la mappa")} · {c.code} →</a></div>
+<svg viewBox="0 0 730 475" role="img" aria-label={title}>
+{Object.entries(borders).map(([code,d])=><path d={d} fill={code===c.code?"#ffda54":"#b7e6da"} stroke="#fff" fill-rule="evenodd"/>)}
+{picks.map(p=><circle cx={x(p)} cy={y(p)} r="6" fill="#113e42"><title>{p.d.title}</title></circle>)}
+<circle cx={x(c)} cy={y(c)} r="12" fill="none" stroke="#d43723" stroke-width="5"/></svg></header>
+<small>© <a href="https://github.com/codeforgermany/click_that_hood/blob/main/public/data/switzerland.geojson">Click That 'Hood</a> · <a href="https://www.geonames.org/">GeoNames</a> <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small>
+<h2>{t("Schulferien","Vacances scolaires","School holidays","Vacanze scolastiche")} · <a href={route(lang,c.code)}>{c.code} →</a></h2>
+<p>{t("Daten bei der Schule prüfen. 2028 provisorisch.","Vérifiez auprès de l’école. 2028 provisoire.","Confirm with your school. 2028 provisional.","Verifica con la scuola. 2028 provvisorio.")}</p>
+{holidays.map(p=><p>{seasons[p.season][DC_LANGS.indexOf(lang)]} · {dateLabel(lang,p.start,p.end)}</p>)}
+<h2>{t("Die nächsten Standorte","Sites les plus proches","Closest locations","Sedi più vicine")}</h2>
+{prices&&prices.n>=3&&<p><a href={route(lang,"prices")}>{t("Median pro Ganztag","Médiane par journée complète","Median per full day","Mediana per giornata intera")}</a> · CHF {prices.median} (n = {prices.n})</p>}
+<div class="cards">{picks.map(({group,d,km})=><section>
+<strong>≈ {km.toFixed(1)} km · {d.locality}</strong>
+<h3><a href={group.dates?sessionPathFor(d,lang):pathFor(group,lang)}>{d.title}</a></h3>
+{isOwn(d)&&<mark>{disclosure(lang)}</mark>}
+<p>{[dateLabel(lang,d.starts_at,d.ends_at),ageLabel(d,lang),d.price_chf!=null&&!d.price_note?"CHF "+d.price_chf:""].filter(Boolean).join(" · ")}</p>
+<a href={plannerPath(lang)+"?camp="+encodeURIComponent(d.id)}>＋ {t("Planen","Planifier","Plan","Pianifica")}</a></section>)}</div>
+<nav>{cities.filter(o=>o.name!==c.name).sort((a,b)=>distance(a)-distance(b)).slice(0,4).map(o=><a href={cityPath(lang,o)}>{townName(o.name,lang)} → </a>)}</nav>
+</article></Layout>
+<style>
+article{padding-block:2rem}header,.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:1rem}
+header,section{border-radius:22px;padding:1.3rem;background:#e3f6fb;border:2px solid;overflow-wrap:anywhere}
+section{background:white;box-shadow:3px 4px #13383c}strong{background:#ffda54;padding:.25rem;border-radius:6px}
+svg{width:100%;max-height:255px}a{color:#115956;font-weight:bold}nav{display:flex;gap:1rem;flex-wrap:wrap;margin:2rem 0}
+</style>

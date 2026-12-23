@@ -1,4 +1,5 @@
 ---
+import {monthlyPath} from "../lib/regions";
 import {categories,posts,meta} from "../lib/blog";
 import {guidePath} from "../lib/guides";
 import {art} from "../lib/collections";
@@ -12,6 +13,7 @@ const t=(...v:[string,string,string,string])=>tr(lang,...v);
 <div class="mast"><div><small>DAYCAMP.CH / BLOG</small>
 <h1>{t("Ferien mit Kindern","Vacances en famille","Holidays with kids","Vacanze con i bambini")}</h1></div>
 <a href={plannerPath(lang)}>{plannerName(lang)} →</a></div>
+<a style="display:inline-block;padding:.8rem;background:#ffda54;color:#143333;border-radius:14px;font-weight:bold" href={monthlyPath(lang)}>Camp Radar · {t("Tipps des Monats","Sélection du mois","Monthly picks","Scelte del mese")} →</a>
 <div class="filters">
 <label>{t("Blog durchsuchen","Chercher un article","Search articles","Cerca articoli")}
 <input type="search" placeholder={t("z. B. Zürich, Kosten, Robotik","Ex. Genève, prix, robotique","Try Zurich, costs, robotics","Es. Zurigo, costi, robotica")}/></label>

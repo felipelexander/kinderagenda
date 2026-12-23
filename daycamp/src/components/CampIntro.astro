@@ -1,4 +1,5 @@
 ---
+import {plannerPath} from "../lib/planner";
 import { tr } from "../lib/translate";
 import type { DcLang } from "../lib/site";
 import { topicPath, type Activity } from "../lib/topics";
@@ -16,7 +17,8 @@ const scenes=[
       <strong class="tag">{tr(lang,"Daycamps in der Schweiz", "Camps de jour en Suisse", "Day camps in Switzerland", "Campi diurni in Svizzera")}</strong>
       <h1>{tr(lang,"Was machen wir", "On fait quoi", "What shall we do", "Cosa facciamo")} <em>{tr(lang,"in den Ferien?", "ces vacances ?", "these holidays?", "in vacanza?")}</em></h1>
       <p>{tr(lang,"Morgens ins Camp, abends ins eigene Bett. Im Daycamp entdecken Kinder neue Hobbys und sind tagsüber betreut. Ihr wählt, was zu eurer Familie passt.", "Le matin au camp, le soir à la maison. Les enfants découvrent de nouvelles passions, encadrés pendant la journée. À vous de choisir la formule qui convient à votre famille.", "Camp by day, home at night. Children explore new interests with supervision during the day. Choose a programme that suits your family.", "Al campo di giorno, a casa la sera. I bambini scoprono nuove passioni insieme agli animatori. Scegliete il programma adatto alla vostra famiglia.")}</p>
-      <div class="actions"><a class="go" href="#camps">{tr(lang,"Camp finden", "Trouver un camp", "Find a camp", "Trova un campo")} ↓</a>
+      <div class="actions"><a class="go" href={plannerPath(lang)}>{tr(lang,"Plane meine Schulferien","Planifier mes vacances scolaires","Plan my school holidays","Pianifica le mie vacanze scolastiche")} →</a>
+      <a href="#camps">{tr(lang,"Camp finden", "Trouver un camp", "Find a camp", "Trova un campo")} ↓</a>
       <a href="#warum">{tr(lang,"Warum ein Daycamp?", "Pourquoi un camp de jour ?", "Why a day camp?", "Perché un campo diurno?")}</a></div>
     </div>
     <div class="cover"><div class="picture"></div><span class="bubble">{tr(lang,"Los geht’s!", "C’est parti !", "Let’s go!", "Si parte!")}</span>

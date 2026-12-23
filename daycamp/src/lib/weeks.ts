@@ -5,7 +5,7 @@ import {tr} from "./translate";
 function plus(day:string,n:number){
  return new Date(Date.parse(day)+n*86400000).toISOString().slice(0,10);
 }
-type Plan={first:string; length:number; family:string[]; camps:Record<string,number>};
+type Plan={until?:string;first:string; length:number; family:string[]; camps:Record<string,number>};
 const key="daycamp.plan.v1";
 function read(today:string):Plan{
  try{
@@ -27,7 +27,7 @@ export function initPlan(rows:Session[],lang:DcLang,today:string){
  const selection=()=>rows.filter(s=>p.camps[s.id]>0).sort((a,b)=>a.start.localeCompare(b.start));
  function events(){
   return [...selection().map(s=>({start:s.start,end:s.end||s.start,title:s.variant+" · "+s.town+" ×"+p.camps[s.id],link:new URL(s.url,location.origin).href,id:s.id})),
-   ...p.family.map(start=>({start,end:plus(start,6),title:family,link:"",id:start}))].sort((a,b)=>a.start.localeCompare(b.start));
+   ...p.family.map(start=>({start,end:p.until&&start<=p.until&&plus(start,6)>p.until?p.until:plus(start,6),title:family,link:"",id:start}))].sort((a,b)=>a.start.localeCompare(b.start));
  }
  function update(){
   notice.textContent="";el("copyplan").hidden=true;
@@ -50,12 +50,12 @@ export function initPlan(rows:Session[],lang:DcLang,today:string){
   calendar.replaceChildren();chosen.replaceChildren();
   const entries=events(),visible=new Set<string>();
   for(let w=0;w<p.length;w++){
-   const start=plus(p.first,w*7),end=plus(start,6);
+   const start=plus(p.first,w*7),end=p.until&&p.until<plus(start,6)?p.until:plus(start,6);
    visible.add(start);
    const open:string[]=[];
    for(let j=0;j<7;j++){
     const date=plus(start,j),day=new Date(date).getUTCDay();
-    if(day>0&&day<6&&!entries.some(e=>e.start<=date&&e.end>=date))open.push(short(date));
+    if(date<=end&&day>0&&day<6&&!entries.some(e=>e.start<=date&&e.end>=date))open.push(short(date));
    }
    const div=line(short(start)+" – "+short(end)+" · "+(open.length?t("Offen","Libres","Open","Liberi")+" "+open.join(", "):t("Termine Mo–Fr","Dates lun–ven","Dates Mon–Fri","Date lun–ven")));
    const b=button(family,()=>toggle(start));b.setAttribute("aria-pressed",String(p.family.includes(start)));
@@ -87,10 +87,10 @@ export function initPlan(rows:Session[],lang:DcLang,today:string){
   el("sum").textContent="≈ CHF "+Number(sum.toFixed(2))+(unknown?" + "+unknown+" "+t("ohne Preis","sans prix","unpriced","senza prezzo"):"");
   el("export").disabled=!entries.length;
  }
- first.onchange=()=>{if(first.value&&first.value.length===10)p.first=first.value;update()};
- length.onchange=()=>{p.length=+length.value;update()};
+ first.onchange=()=>{delete p.until;if(first.value&&first.value.length===10)p.first=first.value;update()};
+ length.onchange=()=>{delete p.until;p.length=+length.value;update()};
  el("share").onclick=async()=>{
-  const text=["daycamp.ch · "+p.first+" – "+plus(p.first,p.length*7-1),...events().map(e=>[e.start+" – "+e.end,e.title,e.link].join("\n")),el("sum").textContent].join("\n\n");
+  const text=["daycamp.ch · "+p.first+" – "+(p.until||plus(p.first,p.length*7-1)),...events().map(e=>[e.start+" – "+e.end,e.title,e.link].join("\n")),el("sum").textContent].join("\n\n");
   try{
    if(navigator.share)await navigator.share({text});
    else {await navigator.clipboard.writeText(text);notice.textContent=t("Kopiert","Copié","Copied","Copiato")}
@@ -115,8 +115,15 @@ export function initPlan(rows:Session[],lang:DcLang,today:string){
   a.download="daycamp.ics";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
  };
  render();
- return (s:Session,count:number)=>{
-  if(!Object.keys(p.camps).length&&!p.family.length&&first.value===today)p.first=s.start;
+ function replace(items:Session[],count:number,start:string,weeks:number,until:string){
+  if((p.family.length||Object.keys(p.camps).length)&&!confirm(t("Gespeicherten Plan inklusive Familienferien ersetzen?","Remplacer le planning et les vacances en famille ?","Replace saved plan including family holidays?","Sostituire il piano incluse le vacanze in famiglia?")))return;
+  p.until=until;p.first=start;p.length=weeks;p.family=[];
+  p.camps=Object.fromEntries(items.map(s=>[s.id,count]));
+  update();el("weeks").scrollIntoView({block:"start"});
+ }
+ function add(s:Session,count:number){
+  if(!Object.keys(p.camps).length&&!p.family.length&&first.value===today&&!p.until)p.first=s.start;
   p.camps[s.id]=count;update();el("sum").scrollIntoView({block:"center"});
- };
+ }
+ return {replace,add};
 }

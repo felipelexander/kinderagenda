@@ -1,4 +1,6 @@
 ---
+import {cities,cityPath} from "../lib/regions";
+import {townName} from "../lib/local";
 import Layout from "../layouts/Layout.astro";
 import {mapTitle,mapPath} from "../lib/atlas";
 import {DC_LANGS,type DcLang} from "../lib/site";
@@ -37,6 +39,7 @@ const codes=Object.keys(borders).sort((a,b)=>cantonName(lang,a).localeCompare(ca
 <small>{t("Kanton anklicken. Punkte zeigen ungefähre Orte. Angebote ohne Koordinaten bleiben in der Liste.","Cliquez sur un canton. Points approximatifs. Les camps sans coordonnées restent dans la liste.","Select a canton. Dots are approximate. Camps without coordinates remain listed.","Scegli un cantone. Punti indicativi. I campi senza coordinate restano in elenco.")} · <a href="https://github.com/codeforgermany/click_that_hood/blob/main/public/data/switzerland.geojson">Click That 'Hood</a> · <a href="https://www.geonames.org/">GeoNames</a> <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small>
 </div><div><h2 aria-live="polite" id="map-count">{items.length} Camps</h2>
 <div id="map-list">{items.slice(0,12).map(i=><a href={i.url}>{i.name} · {i.town}</a>)}</div></div></div>
+<h2>{t("Camps im Umkreis","Camps à proximité","Nearby camps","Campi nei dintorni")}</h2><nav class="grid">{cities.map(c=><a href={cityPath(lang,c)}>{townName(c.name,lang)}</a>)}</nav>
 </article>
 <script type="application/json" is:inline id="atlas-data" set:html={JSON.stringify(items).replace(/</g,"\\u003c")}></script>
 <script>
@@ -73,6 +76,7 @@ function draw(){
 paths.forEach(p=>p.onclick=()=>{region.value=region.value===p.dataset.code?"":p.dataset.code!;draw()});
 for(const e of [q,age,region])e.oninput=draw;
 root.querySelector<HTMLButtonElement>("#reset-map")!.onclick=()=>{q.value=age.value=region.value="";draw()};
+if(Array.from(region.options).some(o=>o.value===new URLSearchParams(location.search).get("canton")))region.value=new URLSearchParams(location.search).get("canton")!;
 draw();
 </script>
 </Layout>

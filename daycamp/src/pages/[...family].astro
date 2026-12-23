@@ -22,12 +22,12 @@ const rows=inLang(await loadDayCamps(),lang).flatMap(c=>inLang(c.dates??[c],lang
  canton:d.canton,town:[d.zip,d.locality].filter(Boolean).join(" "), ...locate(d),
  start:day(d.starts_at),end:d.ends_at?day(d.ends_at):null, added:d.created_at?day(d.created_at):null,
  dates:dateLabel(lang,d.starts_at,d.ends_at),age:ageLabel(d,lang),years:cohorts(d),min:d.age_min,max:d.age_max,
- price:d.price_chf,note:!!d.price_note,half:d.half_day
+ price:d.price_chf,note:!!d.price_note,half:d.half_day,lunch:d.lunch_included,hours:d.day_start&&d.day_end?d.day_start.slice(0,5)+"–"+d.day_end.slice(0,5):null
 })));
 ---
 <Layout lang={lang} title={title+" · Camp Radar | daycamp.ch"} description={intro} alternates={paths}>
 <article id="family" lang={lang}>
-<header><a href="#weeks">↓ {title}</a><h1>Camp Radar &amp; {title}</h1><p>{intro}</p></header>
+<header><a href="#weeks">↓ {title}</a><a href="#compare">{t("Vergleich","Comparatif","Compare","Confronto")} ↓</a><h1>Camp Radar &amp; {title}</h1><p>{intro}</p></header>
 <section>
 <div class="line">
 <label>{t("Camp oder Ort","Camp ou lieu","Camp or town","Campo o luogo")}<input type="search" id="term"/></label>
@@ -53,6 +53,9 @@ const rows=inLang(await loadDayCamps(),lang).flatMap(c=>inLang(c.dates??[c],lang
 <a href="#matches" id="jump">↓ Camps</a>
 <p id="geo" role="status"></p>
 </section>
+<section id="compare"><h2>{t("Camps vergleichen","Comparer les camps","Compare camps","Confronta i campi")} <span role="status" id="compareCount"></span></h2>
+<p>{t("Wähle unten bis zu vier Termine. Die Auswahl bleibt auf diesem Gerät. Ein Strich bedeutet, dass die Angabe fehlt.","Sélectionnez jusqu’à quatre dates ci-dessous. Choix enregistré sur cet appareil. Un tiret indique une donnée manquante.","Select up to four sessions below. Saved on this device. A dash means information is missing.","Scegli fino a quattro date qui sotto. Scelta salvata sul dispositivo. Un trattino indica dati mancanti.")}</p>
+<div style="overflow:auto" tabindex="0"><table id="comparison"></table></div><button hidden id="clearCompare">{t("Vergleich leeren","Tout retirer","Clear comparison","Svuota confronto")}</button></section>
 <section id="weeks">
 <h2>{title}</h2>
 <div class="line"><label>{t("Erster Tag","Premier jour","First day","Primo giorno")}<input type="date" id="first"/></label>
@@ -87,6 +90,7 @@ const rows=inLang(await loadDayCamps(),lang).flatMap(c=>inLang(c.dates??[c],lang
 #family button{cursor:pointer;font-weight:700;background:#ffda54}
 #family button:is(:hover,[aria-pressed=true]){color:white;background:#135858}
 #family .years{max-width:6rem}
+#family #compare{scroll-margin-top:100px;min-width:0;background:#fff6cf}#comparison{border-spacing:2px;text-align:left}#comparison :is(td,th){padding:.6rem;background:white;min-width:166px;overflow-wrap:anywhere}#comparison tr>:first-child{position:sticky;left:0;min-width:85px;max-width:105px;background:#def5ec}#comparison button{margin-top:.5rem}#family button:disabled{opacity:.5;cursor:not-allowed}
 #family #matches{scroll-margin-top:100px}#family #weeks{background:#def5ec;scroll-margin-top:90px}
 #family .week{border-bottom:1px solid #abc;padding-bottom:.5rem;justify-content:space-between}
 #family #results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,295px),1fr));gap:1rem}

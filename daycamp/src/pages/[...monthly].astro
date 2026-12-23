@@ -1,0 +1,43 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Shortlist from "../components/Shortlist.astro";
+import {monthlyPath} from "../lib/regions";
+import {DC_LANGS,type DcLang} from "../lib/site";
+import {tr} from "../lib/translate";
+import {loadDayCamps} from "../lib/data";
+import {sessions,unique} from "../lib/insights";
+import {day} from "../lib/discover";
+import {art} from "../lib/collections";
+import {plannerPath,plannerName} from "../lib/planner";
+export function getStaticPaths(){return DC_LANGS.map(lang=>({params:{monthly:monthlyPath(lang).slice(1)},props:{lang}}))}
+const {lang}=Astro.props as {lang:DcLang};
+const t=(...v:[string,string,string,string])=>tr(lang,...v);
+const alternates=Object.fromEntries(DC_LANGS.map(l=>[l,monthlyPath(l)]));
+const now=new Date(),today=day(now.toISOString());
+const month=(date:string)=>new Intl.DateTimeFormat(lang+"-CH",{month:"long",year:"numeric",timeZone:"Europe/Zurich"}).format(new Date(date));
+const all=sessions(await loadDayCamps(),lang).filter(({d})=>day(d.starts_at)>=today);
+const next=all.find(({d})=>day(d.starts_at).slice(0,7)>today.slice(0,7))??all[0];
+const key=next?day(next.d.starts_at).slice(0,7):today.slice(0,7);
+const rows=all.filter(({d})=>day(d.starts_at).startsWith(key));
+const regions=new Set(rows.map(r=>r.d.canton).filter(Boolean));
+const picks=unique(rows).filter(({d})=>regions.delete(d.canton));
+const budget=rows.filter(({d})=>d.price_chf!=null&&d.price_chf>=0&&d.price_chf<400&&!d.price_note).sort((a,b)=>a.d.price_chf!-b.d.price_chf!);
+const fresh=all.filter(({d})=>d.created_at&&Date.parse(d.created_at)<=+now&&Date.parse(d.created_at)>+now-30*86400000).sort((a,b)=>b.d.created_at!.localeCompare(a.d.created_at!));
+const title="Camp Radar · "+month(today);
+const m=month(key+"-01"),n=unique(rows).length;
+const description=t("Ferienplanung für "+m+" mit "+n+" Camps und "+rows.length+" Terminen in der Schweiz.","Pour "+m+", retrouvez "+n+" camps et "+rows.length+" dates en Suisse.","Plan for "+m+" with "+n+" camps and "+rows.length+" dates across Switzerland.","Per "+m+" trovi "+n+" campi e "+rows.length+" date in Svizzera.");
+---
+<Layout {lang} {alternates} title={title+" | daycamp.ch"} {description} jsonLd={{"@context":"https://schema.org","@type":"BlogPosting",headline:title,description,dateModified:now.toISOString(),author:{"@type":"Organization",name:"daycamp.ch"}}}>
+<article>
+<img src={art(14)} alt=""/>
+<h1>{title}</h1><p>{description}</p>
+{picks.length>0&&<><h2>{m} · {t("Streifzug durch die Kantone","Tour des cantons","Around the cantons","Giro dei cantoni")}</h2>
+<p>{t("Wir zeigen pro Kanton den ersten Start im Monat. Passt die Woche zu euren Schulferien? Prüft auch, ob ihr die Abholzeit nach der Arbeit schafft.","Voici le premier départ du mois par canton. Vérifiez les vacances de votre école et le trajet après le travail.","Here’s the first start in each featured canton. Check your school dates and allow time to reach pick-up after work.","Ecco il primo inizio del mese per ogni cantone selezionato. Verifica il calendario scolastico e il tempo per il ritiro dopo il lavoro.")}</p>
+<Shortlist {lang} rows={picks} limit={4}/></>}
+{budget.length>0&&<><h2>{m} · {t("Unter","Moins de","Under","Meno di")} CHF 400</h2>
+<p>{t("Ein kurzer Kurs kann pro Tag teurer sein als eine ganze Woche. Vergleicht Dauer, Mittagessen und Betreuungszeiten.","Un stage court peut coûter plus cher par jour. Comparez durée, repas et horaires.","Short courses can cost more per day. Compare duration, lunches and hours of care.","Un corso breve può costare di più al giorno. Confronta durata, pranzo e orari.")}</p>
+<Shortlist {lang} rows={budget} limit={4}/></>}
+{fresh.length>0&&<><h2>{t("Neu in den letzten 30 Tagen","Ajouts des 30 derniers jours","Added in the last 30 days","Novità degli ultimi 30 giorni")}</h2><Shortlist {lang} rows={fresh} limit={4}/></>}
+<a href={plannerPath(lang)+"#compare"}>{plannerName(lang)} →</a>
+</article></Layout>
+<style>article{max-width:760px;padding-block:2rem;line-height:1.6}img{width:100%;height:220px;object-fit:cover;border-radius:24px}h2{margin-top:2rem}article>a{display:inline-block;padding:1rem;background:#ffda54;border-radius:14px;color:#123;font-weight:bold}</style>

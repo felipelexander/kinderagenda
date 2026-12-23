@@ -1,0 +1,14 @@
+---
+const {images,name}=Astro.props as {images:string[];name:string};
+---
+<div class="strip">
+{images.map((src,i)=><a href={src} target="_blank" rel="noopener"><img src={src} loading={i?"lazy":"eager"} alt={name+" · "+(i+1)} width="800" height="450"/></a>)}
+</div>
+<style>
+.strip{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:.5rem;margin:1rem 0;aspect-ratio:2.4}
+.strip a{min-height:0;min-width:0;overflow:hidden;border-radius:16px;background:#dbf4ee}
+.strip a:first-child{grid-row:span 2}
+.strip img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .25s}
+.strip a:hover img{transform:scale(1.04)}
+@media(max-width:550px){.strip{aspect-ratio:1.3;grid-template-columns:1.65fr 1fr}}
+</style>

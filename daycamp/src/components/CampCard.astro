@@ -1,4 +1,7 @@
 ---
+import DayProgramme from "./DayProgramme.astro";
+import PhotoStrip from "./PhotoStrip.astro";
+import {photos} from "../lib/premium";
 import { brands,brandPath,brandName,brandOf,tagline,disclosure } from "../lib/brands";
 import { tr } from "../lib/translate";
 import { activityOf, activityArt,activityLabel } from "../lib/topics";
@@ -30,11 +33,16 @@ const mapUrl = c.lat != null && c.lon != null
   ? `https://www.google.com/maps/search/?api=1&query=${c.lat},${c.lon}`
   : null;
 const otherDates = c.dates?.slice(1) ?? [];
-const link = c.registration_url ?? c.source_url;
+const link = provider==="frilingue"&&/family-?hostel[.]ch\/daycamp/.test(c.source_url)?"https://familyhostel.ch/"+(lang==="de"?"":lang+"/")+"daycamp":c.registration_url ?? c.source_url;
+const images=photos(provider==="futurekids"?"future":c.locality==="Braunwald"?"braunwald":"liddes");
+if(provider==="futurekids"&&/spike/i.test(c.title))images[0]="/brands/spike.webp";
+const choose=provider&&otherDates.length;
+const action=provider==="frilingue"?tr(lang,"Woche anfragen","Demander une semaine","Request a week","Richiedi una settimana"):L.register;
+
 ---
 <article class:list={["camp", {preview: !full}]} data-camp={c.slug} data-aliases={c.aliases?.join(" ")}>
   <div class="art">
-    <img class="activity-art" src={`/camp-activities/activity-${String(artIndex).padStart(2,"0")}.webp`} alt={full ? tr(lang,"Illustration","Illustration","Illustration","Illustrazione")+" · "+activityLabel(activityOf(c),lang) : ""} loading={full?"eager":"lazy"} fetchpriority={full?"high":"auto"} decoding="async" width="360" height="270" />
+    {full&&provider?<PhotoStrip {images} name={brandName(provider)}/>:<img class="activity-art" src={provider?images[0]:`/camp-activities/activity-${String(artIndex).padStart(2,"0")}.webp`} alt={full ? tr(lang,"Illustration","Illustration","Illustration","Illustrazione")+" · "+activityLabel(activityOf(c),lang) : ""} loading={full?"eager":"lazy"} fetchpriority={full?"high":"auto"} decoding="async" width="360" height="270" />}
     <span data-activity-label>{topic(c, lang)}</span>
     <button hidden type="button" data-save aria-pressed="false" aria-label={(tr(lang,"Merken: ", "Favori : ", "Save: ", "Salva: ")) + c.title}>♡</button>
   </div>
@@ -43,7 +51,8 @@ const link = c.registration_url ?? c.source_url;
   <p class="when"><span data-date>{dateLabel(lang,c.starts_at,c.ends_at)}</span>{c.locality && ` · ${c.locality}`}{c.canton && ` (${c.canton})`}{c.venue_name && <span class="venue">{c.venue_name}</span>}</p>
   {(summary(c, lang) || c.dates) && <p class="intro">{summary(c, lang)}</p>}
   {(facts.length > 0 || c.dates) && <ul class="facts">{facts.map((f) => <li>{f}</li>)}</ul>}
-  <details open={full}>
+  {full&&provider&&<DayProgramme camp={c} {lang} tech={provider==="futurekids"}/>}
+  <details id={"dates-"+c.slug} open={full}>
     <summary hidden={full}>
       <span class="more">{otherDates.length ? (lang==="en" ? `View all ${otherDates.length+1} options` : lang==="it" ? `Vedi tutte le ${otherDates.length+1} opzioni` : lang==="fr" ? `Voir les ${otherDates.length+1} options` : `Alle ${otherDates.length+1} Varianten ansehen`) : (tr(lang,"Details anzeigen", "Voir les détails", "Show details", "Mostra dettagli"))}</span>
       <span class="less">{tr(lang,"Details ausblenden", "Masquer les détails", "Hide details", "Nascondi dettagli")}</span>
@@ -70,7 +79,7 @@ const link = c.registration_url ?? c.source_url;
     </div>
   </details>
   <p class="foot">
-    <a class="btn" href={link} rel="nofollow noopener" target="_blank">{L.register}</a>
+    {choose?<a class="btn" href={(full?"":pathFor(c,lang))+"#dates-"+c.slug}>{tr(lang,"Termin wählen","Choisir une date","Choose session","Scegli data")}</a>:<a class="btn" href={link} rel="nofollow noopener" target="_blank">{action}</a>}
     {c.organizer_name && <span class="org">{c.organizer_name}</span>}
   </p>
   {!full && <label hidden class="compare"><input type="checkbox" data-compare /> {tr(lang,"Vergleichen", "Comparer", "Compare", "Confronta")}</label>}

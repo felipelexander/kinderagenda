@@ -1,4 +1,6 @@
 ---
+import {brandOf} from "../lib/brands";
+import {gallery,detail} from "../lib/premium";
 import StayFilters from "../components/StayFilters.astro";
 import {stays,interests} from "../lib/stays";
 import AutoPlan from "../components/AutoPlan.astro";
@@ -21,7 +23,7 @@ const title=plannerName(lang);
 const intro=t("Findet eine Woche für alle Geschwister. Vergleicht Wege und Kosten und seht, welche Ferientage noch offen sind.","Trouvez une semaine pour toute la fratrie. Comparez distances et prix et repérez les jours encore libres.","Find a week for all siblings. Compare distances and costs and see which days are still open.","Trova una settimana per tutti i fratelli. Confronta distanze e costi e scopri i giorni ancora liberi.");
 const rows=inLang(await loadDayCamps(),lang).flatMap(c=>inLang(c.dates??[c],lang).map(d=>({
  tags:interests(d),languages:d.id.startsWith("ecolint-ib-")?["en"]:[],id:d.id, group:c.slug, aliases:c.aliases, name:c.title, variant:d.title, own:isOwn(d),
- url:c.dates?sessionPathFor(d,lang):pathFor(c,lang), image:art(activityArt[activityOf(d)?.[0]??"other"]),
+ url:c.dates?sessionPathFor(d,lang):pathFor(c,lang), image:brandOf(d)==="futurekids"?(/spike/i.test(d.title)?"/brands/spike.webp":"/brands/future0.webp"):brandOf(d)==="frilingue"?(d.locality==="Braunwald"?"/brands/braunwald0.webp":"/brands/liddes0.webp"):art(activityArt[activityOf(d)?.[0]??"other"]),
  canton:d.canton,town:[d.zip,d.locality].filter(Boolean).join(" "), ...locate(d),
  start:day(d.starts_at),end:d.ends_at?day(d.ends_at):null, added:d.created_at?day(d.created_at):null,
  dates:dateLabel(lang,d.starts_at,d.ends_at),age:ageLabel(d,lang),years:cohorts(d),min:d.age_min,max:d.age_max,
@@ -78,7 +80,7 @@ const rows=inLang(await loadDayCamps(),lang).flatMap(c=>inLang(c.dates??[c],lang
 <ul>{rows.filter((r,i)=>rows.findIndex(x=>x.group===r.group)===i).slice(0,24).map(r=><li><a href={r.url}>{r.name} · {r.town} · {r.dates}</a></li>)}</ul></details>
 <button id="more" hidden>{t("Mehr Camps","Plus de camps","More camps","Altri campi")}</button>
 </article>
-<script type="application/json" is:inline id="family-data" set:html={JSON.stringify([...rows,...stays(lang)]).replace(/</g,"\\u003c")}></script>
+<script type="application/json" is:inline id="family-data" set:html={JSON.stringify([...rows,...stays(lang).map(s=>({...s,image:gallery(s)[0],url:detail(s.group,lang)+"#"+s.id}))]).replace(/</g,"\\u003c")}></script>
 <script>import "../lib/family";</script>
 </Layout>
 <style is:global>

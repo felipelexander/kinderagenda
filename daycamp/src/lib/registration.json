@@ -1,0 +1,325 @@
+{
+ "sprachcamp-braunwald": [
+  {
+   "lang": "de",
+   "season": "Sommer",
+   "price": 950,
+   "sport": "",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=de_216&ag=1&la=22&li=22&ci=113&si=216&ki=4244&pi=67624&cd=1&sei=4967"
+  },
+  {
+   "lang": "en",
+   "season": "Sommer",
+   "price": 950,
+   "sport": "",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=de_216&ag=1&la=22&li=22&ci=113&si=216&ki=4245&pi=67632&cd=1&sei=4969"
+  },
+  {
+   "lang": "fr",
+   "season": "Sommer",
+   "price": 950,
+   "sport": "",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=de_216&ag=1&la=22&li=22&ci=113&si=216&ki=4246&pi=67640&cd=1&sei=4971"
+  }
+ ],
+ "sprachcamp-schwarzsee": [
+  {
+   "lang": "de",
+   "season": "Sommer",
+   "price": 1550,
+   "sport": "",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=de_17&ag=1&la=22&li=22&ci=16&si=17&ki=4258&pi=67751&cd=1&sei=4995"
+  },
+  {
+   "lang": "fr",
+   "season": "Sommer",
+   "price": 1550,
+   "sport": "",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=de_17&ag=1&la=22&li=22&ci=16&si=17&ki=4259&pi=67757&cd=1&sei=4997"
+  },
+  {
+   "lang": "de",
+   "season": "Sommer",
+   "price": 1750,
+   "sport": "",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=de_17&ag=1&la=22&li=22&ci=16&si=17&ki=4260&pi=67763&cd=1&sei=4999"
+  },
+  {
+   "lang": "fr",
+   "season": "Sommer",
+   "price": 1750,
+   "sport": "",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=de_17&ag=1&la=22&li=22&ci=16&si=17&ki=4261&pi=67769&cd=1&sei=5001"
+  }
+ ],
+ "feriensprachkurs": [
+  {
+   "lang": "fr",
+   "season": "Sommer",
+   "price": 1250,
+   "sport": "",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=fr_71&ag=1&la=21&li=22&ci=63&si=71&ki=4276&pi=67982&cd=1&sei=5052"
+  },
+  {
+   "lang": "de",
+   "season": "Sommer",
+   "price": 1250,
+   "sport": "",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=fr_71&ag=1&la=21&li=22&ci=63&si=71&ki=4277&pi=67998&cd=1&sei=5054"
+  },
+  {
+   "lang": "en",
+   "season": "Sommer",
+   "price": 1250,
+   "sport": "",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=fr_71&ag=1&la=21&li=22&ci=63&si=71&ki=4278&pi=68014&cd=1&sei=5056"
+  }
+ ],
+ "skicamp-wallis-franzoesisch-lernen": [
+  {
+   "lang": "de",
+   "season": "Winter",
+   "price": 1300,
+   "sport": "Ski",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=de_84&ag=1&la=22&li=22&ci=63&si=84&ki=4158&pi=66577&cd=1&sei=4707"
+  },
+  {
+   "lang": "fr",
+   "season": "Winter",
+   "price": 1300,
+   "sport": "Ski",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=de_84&ag=1&la=22&li=22&ci=63&si=84&ki=4159&pi=66581&cd=1&sei=4708"
+  },
+  {
+   "lang": "en",
+   "season": "Winter",
+   "price": 1300,
+   "sport": "Ski",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=de_84&ag=1&la=22&li=22&ci=63&si=84&ki=4161&pi=66573&cd=1&sei=4706"
+  },
+  {
+   "lang": "de",
+   "season": "Winter",
+   "price": 1300,
+   "sport": "Snowboard",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=de_84&ag=1&la=22&li=22&ci=63&si=84&ki=4162&pi=66593&cd=1&sei=4711"
+  },
+  {
+   "lang": "fr",
+   "season": "Winter",
+   "price": 1300,
+   "sport": "Snowboard",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=de_84&ag=1&la=22&li=22&ci=63&si=84&ki=4164&pi=66601&cd=1&sei=4713"
+  },
+  {
+   "lang": "en",
+   "season": "Winter",
+   "price": 1300,
+   "sport": "Snowboard",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=de_84&ag=1&la=22&li=22&ci=63&si=84&ki=4165&pi=66609&cd=1&sei=4715"
+  }
+ ],
+ "sprachaufenthalt-franzosisch-schuler": [
+  {
+   "lang": "de",
+   "season": "Sommer",
+   "price": 1400,
+   "sport": "",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=de_20&ag=1&la=22&li=22&ci=19&si=20&ki=4236&pi=67535&cd=1&sei=4949"
+  },
+  {
+   "lang": "fr",
+   "season": "Sommer",
+   "price": 1400,
+   "sport": "",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=de_20&ag=1&la=22&li=22&ci=19&si=20&ki=4237&pi=67541&cd=1&sei=4951"
+  }
+ ],
+ "bournemouth-feriensprachkurse-englisch": [
+  {
+   "lang": "en",
+   "season": "Sommer",
+   "price": 1730,
+   "sport": "",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=en_39&ag=1&la=20&li=44&ci=34&si=39&ki=4306&pi=68425&cd=1&sei=5115"
+  }
+ ],
+ "artcamp-feriencamp": [
+  {
+   "lang": "de",
+   "season": "Sommer",
+   "price": 1150,
+   "sport": "",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=de_82&ag=1&la=22&li=22&ci=113&si=82&ki=4251&pi=67680&cd=1&sei=4981"
+  },
+  {
+   "lang": "en",
+   "season": "Sommer",
+   "price": 1150,
+   "sport": "",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=de_82&ag=1&la=22&li=22&ci=113&si=82&ki=4252&pi=67688&cd=1&sei=4983"
+  },
+  {
+   "lang": "fr",
+   "season": "Sommer",
+   "price": 1150,
+   "sport": "",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=de_82&ag=1&la=22&li=22&ci=113&si=82&ki=4253&pi=67696&cd=1&sei=4985"
+  }
+ ],
+ "sommercamp-abenteuer-feriencamp": [
+  {
+   "lang": "fr",
+   "season": "Sommer",
+   "price": 1500,
+   "sport": "",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=fr_58&ag=1&la=21&li=22&ci=63&si=58&ki=4255&pi=67713&cd=1&sei=4989"
+  },
+  {
+   "lang": "fr",
+   "season": "Herbst",
+   "price": 1300,
+   "sport": "",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=fr_58&ag=1&la=21&li=22&ci=63&si=58&ki=4255&pi=69804&cd=1&sei=5302"
+  },
+  {
+   "lang": "en",
+   "season": "Sommer",
+   "price": 1500,
+   "sport": "",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=fr_58&ag=1&la=21&li=22&ci=63&si=58&ki=4256&pi=67727&cd=1&sei=4991"
+  },
+  {
+   "lang": "en",
+   "season": "Herbst",
+   "price": 1300,
+   "sport": "",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=fr_58&ag=1&la=21&li=22&ci=63&si=58&ki=4256&pi=69808&cd=1&sei=5303"
+  },
+  {
+   "lang": "de",
+   "season": "Sommer",
+   "price": 1500,
+   "sport": "",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=fr_58&ag=1&la=21&li=22&ci=63&si=58&ki=4257&pi=67741&cd=1&sei=4993"
+  },
+  {
+   "lang": "de",
+   "season": "Herbst",
+   "price": 1300,
+   "sport": "",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=fr_58&ag=1&la=21&li=22&ci=63&si=58&ki=4257&pi=69812&cd=1&sei=5304"
+  }
+ ],
+ "frilingue-open-tennis-camp": [
+  {
+   "lang": "fr",
+   "season": "Frühling",
+   "price": 1200,
+   "sport": "",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=fr_189&ag=1&la=21&li=22&ci=63&si=189&ki=4189&pi=66779&cd=1&sei=4762"
+  },
+  {
+   "lang": "fr",
+   "season": "Sommer",
+   "price": 1400,
+   "sport": "",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=fr_189&ag=1&la=21&li=22&ci=63&si=189&ki=4189&pi=67956&cd=1&sei=5048"
+  },
+  {
+   "lang": "fr",
+   "season": "Herbst",
+   "price": 1200,
+   "sport": "",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=fr_189&ag=1&la=21&li=22&ci=63&si=189&ki=4189&pi=69795&cd=1&sei=5299"
+  },
+  {
+   "lang": "de",
+   "season": "Frühling",
+   "price": 1200,
+   "sport": "",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=fr_189&ag=1&la=21&li=22&ci=63&si=189&ki=4190&pi=66798&cd=1&sei=4766"
+  },
+  {
+   "lang": "de",
+   "season": "Sommer",
+   "price": 1400,
+   "sport": "",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=fr_189&ag=1&la=21&li=22&ci=63&si=189&ki=4190&pi=67962&cd=1&sei=5049"
+  },
+  {
+   "lang": "de",
+   "season": "Herbst",
+   "price": 1200,
+   "sport": "",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=fr_189&ag=1&la=21&li=22&ci=63&si=189&ki=4190&pi=69798&cd=1&sei=5300"
+  },
+  {
+   "lang": "en",
+   "season": "Frühling",
+   "price": 1200,
+   "sport": "",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=fr_189&ag=1&la=21&li=22&ci=63&si=189&ki=4191&pi=66817&cd=1&sei=4770"
+  },
+  {
+   "lang": "en",
+   "season": "Sommer",
+   "price": 1400,
+   "sport": "",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=fr_189&ag=1&la=21&li=22&ci=63&si=189&ki=4191&pi=67968&cd=1&sei=5050"
+  },
+  {
+   "lang": "en",
+   "season": "Herbst",
+   "price": 1200,
+   "sport": "",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=fr_189&ag=1&la=21&li=22&ci=63&si=189&ki=4191&pi=69801&cd=1&sei=5301"
+  }
+ ],
+ "feriensprachreise": [
+  {
+   "lang": "en",
+   "season": "Frühling",
+   "price": 1050,
+   "sport": "",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=en_70&ag=1&la=20&li=22&ci=63&si=70&ki=4192&pi=66826&cd=1&sei=4772"
+  },
+  {
+   "lang": "de",
+   "season": "Frühling",
+   "price": 1050,
+   "sport": "",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=en_70&ag=1&la=20&li=22&ci=63&si=70&ki=4193&pi=66834&cd=1&sei=4774"
+  },
+  {
+   "lang": "fr",
+   "season": "Frühling",
+   "price": 1050,
+   "sport": "",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=en_70&ag=1&la=20&li=22&ci=63&si=70&ki=4194&pi=66843&cd=1&sei=4776"
+  }
+ ],
+ "schulersprachreise-herbstcamp": [
+  {
+   "lang": "fr",
+   "season": "Herbst",
+   "price": 1050,
+   "sport": "",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=fr_77&ag=1&la=21&li=22&ci=63&si=77&ki=4361&pi=69749&cd=1&sei=5285"
+  },
+  {
+   "lang": "en",
+   "season": "Herbst",
+   "price": 1050,
+   "sport": "",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=fr_77&ag=1&la=21&li=22&ci=63&si=77&ki=4362&pi=69757&cd=1&sei=5287"
+  },
+  {
+   "lang": "de",
+   "season": "Herbst",
+   "price": 1050,
+   "sport": "",
+   "url": "https://www.frilingue.ch/anmeldung-sprachaufenthalt?sk=fr_77&ag=1&la=21&li=22&ci=63&si=77&ki=4363&pi=69765&cd=1&sei=5289"
+  }
+ ]
+}

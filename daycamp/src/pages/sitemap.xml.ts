@@ -1,3 +1,5 @@
+import {detail} from "../lib/premium";
+import {stays} from "../lib/stays";
 import {path as stayPath,kinds} from "../lib/stays";
 import {cities,cityPath,monthlyPath} from "../lib/regions";
 import {mapPath,west,westPath} from "../lib/atlas";
@@ -20,6 +22,7 @@ export const GET: APIRoute = async ({ site }) => {
   const all = await loadDayCamps();
   const abs = (p: string) => new URL(p, site).href;
   const groups: Record<string, string>[] = [
+    ...[...new Set(stays("de").map(s=>s.group))].map(g=>Object.fromEntries(DC_LANGS.map(l=>[l,detail(g,l)]))),
     ...kinds.map(k=>Object.fromEntries(DC_LANGS.map(l=>[l,stayPath(k,l)]))),
     ...cities.map(c=>Object.fromEntries(DC_LANGS.map(l=>[l,cityPath(l,c)]))),Object.fromEntries(DC_LANGS.map(l=>[l,monthlyPath(l)])),
     Object.fromEntries(DC_LANGS.map(l=>[l,mapPath(l)])),

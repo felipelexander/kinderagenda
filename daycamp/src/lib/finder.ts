@@ -182,9 +182,10 @@ function update() {
       card.querySelector("[data-date]")!.textContent = match.label;
       const art=card.querySelector<HTMLImageElement>(".activity-art")!;
       const src="/camp-activities/activity-"+String(v.art).padStart(2,"0")+".webp";
-      if(art.getAttribute("src")!==src) art.setAttribute("src",src);
+      if(!art.getAttribute("src")?.startsWith("/brands/")&&art.getAttribute("src")!==src) art.setAttribute("src",src);
       card.querySelector("[data-activity-label]")!.textContent=v.topic;
-      card.querySelector<HTMLAnchorElement>(".btn")!.href = match.href;
+      const action=card.querySelector<HTMLAnchorElement>(".btn")!;
+      if(!action.hash.startsWith("#dates-")) action.href=match.href;
       card.querySelector<HTMLAnchorElement>("[data-source]")!.href=v.source;
       card.querySelector(".intro")!.textContent=v.intro || "";
       const facts=[v.rows[2][1],v.rows[3][1],v.rows[4][1],v.half && tr(lang,"Halbtags", "Demi-journée", "Half day", "Mezza giornata"),
@@ -268,4 +269,3 @@ window.addEventListener("pageshow",event=>{if(event.persisted){selection();updat
 root.hidden = false;
 selection();
 update();
-

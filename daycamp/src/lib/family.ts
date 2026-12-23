@@ -216,7 +216,7 @@ function render(){
   function show(){
    const s=options[select.selectedIndex],r=rate(s),buttons=node("div"),a=node("a",t("Details","Détails","Details","Dettagli"));
    const add=node("button","+ "+t("Plan","Plan","Plan","Piano"));
-   if(s.overnight)a.textContent="friLingue ↗";a.href=s.url;buttons.className="line";
+   a.href=s.url;buttons.className="line";
    add.onclick=()=>{plan.add(s,children.length||1);add.textContent="✓";};
    const jump=node("a","↑ "+t("Vergleich","Comparatif","Compare","Confronto"));jump.href="#compare";jump.setAttribute("aria-label",t("Zum Vergleich","Comparatif","View comparison","Confronto"));buttons.append(a);if(!s.tags.includes("family"))buttons.append(add);buttons.append(compare(s),jump);
    const price=s.price==null?"CHF ?":"CHF "+s.price+(s.note?"*":"");

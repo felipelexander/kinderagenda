@@ -1,0 +1,62 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PhotoStrip from "../components/PhotoStrip.astro";
+import {DC_LANGS,type DcLang} from "../lib/site";
+import {tr} from "../lib/translate";
+import {stays,path,label} from "../lib/stays";
+import {detail,gallery,booking,programme} from "../lib/premium";
+import {plannerPath} from "../lib/planner";
+import {disclosure} from "../lib/brands";
+export function getStaticPaths(){
+ return DC_LANGS.flatMap(lang=>[...new Set(stays(lang).map(s=>s.group))].map(group=>({params:{residential:detail(group,lang).slice(1)},props:{lang,group}})));
+}
+const {lang,group}=Astro.props as {lang:DcLang;group:string};
+const t=(...v:[string,string,string,string])=>tr(lang,...v);
+const alternates=Object.fromEntries(DC_LANGS.map(l=>[l,detail(group,l)]));
+const rows=stays(lang).filter(r=>r.group===group),s=rows[0],images=gallery(s);
+const description=programme(s,lang);
+const language=new Intl.DisplayNames([lang],{type:"language"});
+const stay=s.canton==="GB"?t("Gastfamilie mit Vollpension","Famille d’accueil en pension complète","Host family with full board","Famiglia ospitante con pensione completa"):t("Unterkunft mit Vollpension","Hébergement en pension complète","Accommodation with full board","Alloggio con pensione completa");
+const quote=t("Familienpreis anfragen","Demander un devis famille","Request a family quote","Preventivo famiglia");
+const title=s.name+" · "+s.town+" | daycamp.ch";
+---
+<Layout {lang} {alternates} {title} {description} jsonLd={{"@context":"https://schema.org","@type":"WebPage",name:title,description,image:images.map(i=>new URL(i,Astro.site).href)}}>
+<article>
+<a href={path("night",lang)}>← {label("night",lang)}</a> · <mark>{disclosure(lang)}</mark>
+<h1>{s.name}</h1>
+<strong>{s.town} · {s.age} {t("Jahre","ans","years","anni")} · {s.languages.map(c=>language.of(c)).join(" / ")}</strong>
+<PhotoStrip {images} name={s.name}/>
+<div class="columns"><div>
+<h2>{t("Deine Campwoche","Ta semaine","Your week","La tua settimana")}</h2><p>{description}</p>
+<h2>{t("Unterkunft","Hébergement","Accommodation","Alloggio")}</h2>
+<p>{stay} · {s.canton==="GB"?t("Sonntag bis Sonntag","Dimanche au dimanche","Sunday to Sunday","Da domenica a domenica"):t("Sonntag bis Samstag","Dimanche au samedi","Sunday to Saturday","Da domenica a sabato")}</p>
+<a href={s.url}>{t("Programm bei friLingue","Programme friLingue","Programme at friLingue","Programma friLingue")} ↗</a>
+<h2>FAQ</h2>
+<details><summary>{t("Was kostet die Anreise?","Et le trajet ?","Is travel included?","Il viaggio è incluso?")}</summary><p>{t("Anreise und optionale Extras separat einplanen. Prüfe Transfers vor der Buchung.","Prévoyez trajet et options en plus. Vérifiez les transferts.","Budget separately for travel and extras. Check transfers before booking.","Viaggio ed extra a parte. Verifica i trasferimenti.")}</p></details>
+<details><summary>{t("Ist mein Platz reserviert?","Ma place est-elle réservée ?","Is my place reserved?","Il posto è riservato?")}</summary><p>{t("Nein. Datum, freie Plätze und Endpreis bei friLingue bestätigen.","Non. Confirmez date, places et tarif chez friLingue.","No. Confirm dates, places and final price with friLingue.","No. Conferma data, posti e prezzo con friLingue.")}</p></details>
+</div><section>
+<h2>{t("Termine und Preise","Dates et tarifs","Dates and prices","Date e prezzi")}</h2>
+<p>{s.price==null?quote:t("Standardpreis pro Kind und Woche. Startdatum im Anmeldeformular wählen.","Tarif par enfant et semaine. Choisissez la date dans le formulaire.","Standard rate per child per week. Select your start date on the registration form.","Prezzo per bambino a settimana. Seleziona la data nel modulo.")}</p>
+{rows.map((r,i)=><details id={r.id} open={!i}><summary>{r.dates} {r.price!=null&&" · CHF "+r.price}</summary>
+{booking(r).map(o=><a class="cta" href={o.url} rel="nofollow">{t("Anmelden","Inscription","Register","Iscrizione")} · {language.of(o.lang)} {o.sport} ↗</a>)}
+{r.price==null?<a class="cta" href={r.url}>{quote} ↗</a>:<a href={plannerPath(lang)+"?stay=night&camp="+r.id}>＋ {t("Planen","Planifier","Plan","Pianifica")}</a>}
+</details>)}
+</section></div></article>
+<script>
+function reveal(){
+ const target=document.getElementById(location.hash.slice(1));
+ if(target instanceof HTMLDetailsElement){
+  document.querySelectorAll("section details").forEach(d=>d.removeAttribute("open"));
+  target.open=true;target.scrollIntoView({block:"center"});
+ }
+}
+reveal();window.addEventListener("hashchange",reveal);
+</script>
+</Layout>
+<style>
+article{padding-block:2rem;overflow-wrap:anywhere}h1{font-size:clamp(2rem,5vw,3.7rem);margin:.35em 0}
+.columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:1.5rem}
+section{background:#e2f6ef;border:2px solid;border-radius:22px;padding:1rem;box-shadow:4px 4px #103d38}
+details{padding:.85rem 0;border-top:1px dashed #53736e}summary,a{font-weight:700;cursor:pointer;color:#103d38}
+.cta{display:block;background:#ffda54;border:2px solid;border-radius:12px;padding:.65rem;margin:.6rem 0;text-decoration:none}
+</style>

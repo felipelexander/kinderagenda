@@ -1,5 +1,6 @@
 ---
 import {plannerPath,plannerName} from "../lib/planner";
+import {brandOf,disclosure} from "../lib/brands";
 import Layout from "../layouts/Layout.astro";
 import CampCard from "./CampCard.astro";
 import { PATHS, DC_LANGS, type DcLang } from "../lib/site";
@@ -32,6 +33,20 @@ const related=inLang(all,lang).filter(c=>c.slug!==(sessionGroup ?? camp).slug).m
   const score=(sameTopic?8:0)+(sameTown?6:sameRegion?3:0)+(ageOverlap?2:0);
   return {c,score};
 }).filter(x=>x.score>2).sort((a,b)=>b.score-a.score||a.c.starts_at.localeCompare(b.c.starts_at)).slice(0,3);
+// A paid placement must not displace the existing independent list.
+const anchor=sessionGroup??camp;
+const recommendation=brandOf(anchor)?null:inLang(all,lang).flatMap(g=>{
+ if(!brandOf(g)||g.slug===anchor.slug)return [];
+ return inLang(g.dates??[g],lang).flatMap(d=>{
+  const local=d.locality&&d.locality===camp.locality;
+  const region=d.canton&&d.canton===camp.canton;
+  const topic=activity&&activityOf(d)===activity;
+  const compatible=(d.age_min??0)<=(camp.age_max??99)&&(camp.age_min??0)<=(d.age_max??99);
+  if(!compatible||(!local&&!region)||!topic)return [];
+  const overlap=day(d.starts_at)<=day(camp.ends_at||camp.starts_at)&&day(d.ends_at||d.starts_at)>=day(camp.starts_at);
+  return [{d,url:g.dates?sessionPathFor(d,lang):pathFor(g,lang),score:(local?2:0)+(overlap?3:0)}];
+ });
+}).sort((a,b)=>b.score-a.score||a.d.starts_at.localeCompare(b.d.starts_at))[0];
 // Group overviews are useful to families, but Google Event rich results
 // require one distinct URL for each actual session.
 const jsonLd = IS_DEMO ? undefined : camp.dates?.length && camp.dates.length > 1 ? {
@@ -58,6 +73,11 @@ const officialOrganizer=organizerWebsite(camp);
       {officialOrganizer && <a href={officialOrganizer} target="_blank" rel="noopener noreferrer">{tr(lang,"Website des Anbieters","Site de l’organisateur","Provider website","Sito dell’organizzatore")} ↗</a>}
       {regional && <a href={regional.path}>{regional.title} →</a>}
     </nav>
+    {recommendation&&<aside><h2>{disclosure(lang)} · {activityLabel(activity,lang)}</h2>
+      <a data-pick={brandOf(recommendation.d)} href={recommendation.url}>
+       <strong>{recommendation.d.title} →</strong>
+       <span>{recommendation.d.locality} · {dateLabel(lang,recommendation.d.starts_at,recommendation.d.ends_at)}</span>
+      </a></aside>}
     {related.length>0 && <aside><h2>{tr(lang,"Ähnliche Camps","Camps similaires","Similar camps","Campi simili")}</h2>
       {related.map(({c})=><a href={pathFor(c,lang)}>
         <img loading="lazy" width="88" height="66" alt="" src={art(activityArt[activityOf(c)?.[0]??"other"])}/>

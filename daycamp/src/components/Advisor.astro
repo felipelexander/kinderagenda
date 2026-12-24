@@ -1,4 +1,7 @@
 ---
+import {stays,label} from "../lib/stays";
+import {detail} from "../lib/premium";
+import {sessionPathFor} from "../lib/discover";
 import MailAlert from "./MailAlert.astro";
 import {tr} from "../lib/translate";
 import {PATHS,type DcLang} from "../lib/site";
@@ -10,22 +13,31 @@ import {cantonName} from "../../../src/lib/i18n";
 interface Props { lang:DcLang; camps:DayCamp[] }
 const {lang,camps}=Astro.props;
 const t=(...args:[string,string,string,string])=>tr(lang,...args);
-const sessions=camps.flatMap(c=>(c.dates?.length?c.dates:[c]).map(d=>({
-  key:d.slug,group:c.slug,url:pathFor(c,lang),title:d.title,topic:topic(d,lang),topics:activityKeys(d).map(k=>activityKeyName(k,lang)),
+const daily=camps.flatMap(c=>(c.dates?.length?c.dates:[c]).map(d=>({
+  brand:brandOf(c),night:false,key:d.slug,group:c.slug,url:c.dates?sessionPathFor(d,lang):pathFor(c,lang),title:d.title,topic:topic(d,lang),topics:activityKeys(d).map(k=>activityKeyName(k,lang)),
   town:d.locality,zip:d.zip,canton:d.canton,start:day(d.starts_at),end:day(d.ends_at||d.starts_at),
   dates:dateLabel(lang,d.starts_at,d.ends_at),ages:ageLabel(d,lang),years:cohorts(d),
   min:d.age_min,max:d.age_max,price:d.price_chf,half:d.half_day,lunch:d.lunch_included,
   own:brandOf(c)?disclosure(lang):null
 })));
+const overnight=stays(lang).map(s=>({
+ key:s.id,group:s.group,title:s.name,url:detail(s.group,lang)+"#"+s.id,night:true,brand:"frilingue",topic:label("night",lang),
+ topics:s.tags.filter(k=>k!=="night").map(k=>k==="language"?activityKeyName("sprachen",lang):k==="sport"?activityKeyName("sport",lang):label(k as keyof typeof import("../lib/stays").labels,lang)),
+ town:s.town,zip:null,canton:s.canton,start:s.start,end:s.end!,dates:s.dates,ages:s.age,years:null,min:s.min,max:s.max,price:s.price,
+ half:false,lunch:true,own:disclosure(lang)
+}));
+const sessions=[...daily,...overnight];
 const topics=[...new Set(sessions.flatMap(d=>d.topics))].sort((a,b)=>a.localeCompare(b,lang));
 const places=[...new Set(sessions.flatMap(d=>d.town?[d.town]:[]))].sort();
 const codes=[...new Set(sessions.flatMap(d=>d.canton?[d.canton]:[]))].sort();
+const labelFor=label;
 const labels=[
  t("Wie alt wird dein Kind im Campjahr?","Quel âge aura votre enfant cette année-là ?","How old will your child turn in the camp year?","Quanti anni compirà nell’anno del campo?"),
  t("Wo soll das Camp sein?","Où cherchez-vous un camp ?","Where should the camp be?","Dove cercate il campo?"),
  t("Wann habt ihr Zeit?","Quand êtes-vous libres ?","When are you free?","Quando siete liberi?"),
  t("Was macht deinem Kind Spass?","Qu’est-ce qui lui plaît ?","What does your child enjoy?","Cosa piace a tuo figlio?"),
- t("Was passt ins Budget?","Quel est votre budget ?","What fits your budget?","Qual è il vostro budget?")
+ t("Was passt ins Budget?","Quel est votre budget ?","What fits your budget?","Qual è il vostro budget?"),
+ t("Mit Übernachtung?","Avec hébergement ?","Staying overnight?","Con pernottamento?")
 ];
 const half=t("Halbtags","Demi-journée","Half day","Mezza giornata");
 const lunch=t("Mit Mittagessen","Repas inclus","Lunch included","Pranzo incluso");
@@ -39,13 +51,13 @@ const lunch=t("Mit Mittagessen","Repas inclus","Lunch included","Pranzo incluso"
    <button type="button" id="forget">{t("Löschen","Supprimer","Delete","Elimina")}</button>
  </aside>
  <form>
-  <div class="progress"><b id="step"></b><progress max="5" value="1" aria-label={t("Fortschritt","Progression","Progress","Progresso")}></progress></div>
+  <div class="progress"><b id="step"></b><progress max="6" value="1" aria-label={t("Fortschritt","Progression","Progress","Progresso")}></progress></div>
   {labels.map((label,i)=><fieldset hidden={i!==0}>
-   <legend tabindex="-1"><span class="badge" aria-hidden="true">{["🎂","📍","📅","🎨","💰"][i]}</span>{label}</legend>
+   <legend tabindex="-1"><span class="badge" aria-hidden="true">{["🎂","📍","📅","🎨","💰","🏕️"][i]}</span>{label}</legend>
    {i===0 && <label>{t("Alter in Jahren","Âge en années","Age in years","Età in anni")}<input name="age" type="number" inputmode="numeric" min="0" max="18" placeholder="8"/></label>}
    {i===1 && <>
     <label>{t("Kanton","Canton","Canton","Cantone")}<select name="canton"><option value="">{t("Alle","Tous","All","Tutti")}</option>
-    {codes.map(code=><option value={code}>{code==="LI"?"Liechtenstein":cantonName(lang,code)}</option>)}</select></label>
+    {codes.map(code=><option value={code}>{code==="GB"?"UK":code==="LI"?"Liechtenstein":cantonName(lang,code)}</option>)}</select></label>
     <label>{t("Ort oder PLZ","Lieu ou NPA","Town or postcode","Località o CAP")}<input name="q" type="search" list="towns"/></label>
     <datalist id="towns">{places.map(place=><option value={place}/>)}</datalist>
    </>}
@@ -62,6 +74,8 @@ const lunch=t("Mit Mittagessen","Repas inclus","Lunch included","Pranzo incluso"
     <label>{t("Maximaler Angebotspreis in CHF","Prix maximum en CHF","Maximum listed price in CHF","Prezzo massimo in CHF")}<input type="number" name="price" min="0" step="any" inputmode="decimal"/></label>
     <div class="choices"><label><input type="checkbox" name="half"/>{half}</label><label><input type="checkbox" name="lunch"/>{lunch}</label></div>
    </>}
+   {i===5&&<label>{t("Campart","Type de camp","Camp type","Tipo di campo")}<select name="stay">
+    <option value="">{t("Beides möglich","Les deux","Either","Entrambi")}</option><option value="day">{labelFor("day",lang)}</option><option value="night">{labelFor("night",lang)}</option></select></label>}
   </fieldset>)}
   <p role="status"><b id="count"></b> {t("passende Camps","camps compatibles","matching camps","campi compatibili")}</p>
   <div class="actions">
@@ -79,7 +93,7 @@ const lunch=t("Mit Mittagessen","Repas inclus","Lunch included","Pranzo incluso"
     <p>{t("Camp-Alarm speichert eine Suche mit deinen Antworten in diesem Browser. Neue Termine siehst du beim nächsten Besuch des Beraters. Kein E-Mail-Versand.","Une recherche et tes réponses restent dans ce navigateur. Reviens ici pour voir les nouvelles dates. Aucun e-mail.","Save one search and its answers in this browser. Return to the advisor to see new dates. No email is sent.","Salva una ricerca con le risposte nel browser. Torna qui per vedere le nuove date. Nessuna e-mail.")}</p>
     <button type="button" id="save-watch">{t("Camp-Alarm speichern oder ersetzen","Enregistrer ou remplacer l’alerte","Save or replace alert","Salva o sostituisci avviso")}</button>
   </aside>
-  <MailAlert {lang}/>
+  <div id="advisor-mail"><MailAlert {lang}/></div>
   <button id="edit" type="button">{t("Antworten ändern","Modifier mes réponses","Edit answers","Modifica risposte")}</button>
  </div>
  <p role="alert" hidden id="storage-error">{t("Browserspeicher nicht verfügbar.","Stockage indisponible.","Browser storage unavailable.","Memoria non disponibile.")}</p>

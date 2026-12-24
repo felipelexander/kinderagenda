@@ -21,7 +21,7 @@ const quote=t("Familienpreis anfragen","Demander un devis famille","Request a fa
 const title=s.name+" · "+s.town+" | daycamp.ch";
 ---
 <Layout {lang} {alternates} {title} {description} jsonLd={{"@context":"https://schema.org","@type":"WebPage",name:title,description,image:images.map(i=>new URL(i,Astro.site).href)}}>
-<article>
+<article data-programme="frilingue">
 <a href={path("night",lang)}>← {label("night",lang)}</a> · <mark>{disclosure(lang)}</mark>
 <h1>{s.name}</h1>
 <strong>{s.town} · {s.age} {t("Jahre","ans","years","anni")} · {s.languages.map(c=>language.of(c)).join(" / ")}</strong>

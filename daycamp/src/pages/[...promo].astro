@@ -1,0 +1,48 @@
+---
+import Layout from "../layouts/Layout.astro";
+import {DC_LANGS,PATHS,type DcLang} from "../lib/site";
+import {offers,matchOffer,distinct,promoPath,promoName,availablePromos} from "../lib/promotions";
+import {loadDayCamps} from "../lib/data";
+import {disclosure} from "../lib/brands";
+import {plannerPath} from "../lib/planner";
+import {tr} from "../lib/translate";
+export async function getStaticPaths(){
+ const all=await loadDayCamps();
+ return availablePromos(all).flatMap(i=>DC_LANGS.map(lang=>({params:{promo:promoPath(i,lang).slice(1)},props:{i,lang}})));
+}
+const {i,lang}=Astro.props as {i:number;lang:DcLang};
+const all=await loadDayCamps(),title=promoName(i,lang);
+const alternates=Object.fromEntries(DC_LANGS.map(l=>[l,promoPath(i,l)]));
+const t=(...v:[string,string,string,string])=>tr(lang,...v);
+const rows=offers(all,lang).filter(p=>matchOffer(i,p));
+const cards=distinct(rows);
+const description=[
+ t("Plane die Anreise am Sonntag mit ein und wähle Englisch im Kursformular.","Prévoyez une arrivée dimanche et choisissez anglais dans le formulaire.","Include Sunday arrival and select English on the course form.","Prevedi l’arrivo domenica e seleziona inglese nel modulo."),
+ t("Für die erste Woche ohne Eltern vorab Zimmeraufteilung und Abendbetreuung klären.","Pour un premier séjour, vérifiez chambres et encadrement du soir.","For a first stay away, check room sharing and evening supervision.","Per la prima volta fuori casa verifica camere e sorveglianza serale."),
+ t("Vergleiche Minecraft-Projekte und Kurszeiten. Prüfe vorab, ob ein eigenes Konto nötig ist.","Comparez les projets Minecraft et vérifiez si un compte est nécessaire.","Compare Minecraft projects and ask whether a personal account is needed.","Confronta i progetti Minecraft e verifica se serve un account."),
+ t("In Basel bauen Kinder mit SPIKE Modelle und programmieren ihre Bewegungen. Prüfe die Altersgruppe pro Projekt.","À Bâle, les enfants construisent et programment des robots SPIKE. Vérifiez les âges.","In Basel children build and code SPIKE robots. Check the age range for each project.","A Basilea i bambini costruiscono e programmano robot SPIKE. Controlla le età."),
+ t("Für AI Studio lohnt sich vorab die Frage, welche Werkzeuge die Gruppe nutzt und ob ein Login nötig ist.","Demandez quels outils et comptes sont nécessaires pour AI Studio.","Check which AI Studio tools require accounts before signing up.","Verifica quali strumenti di AI Studio richiedono un account."),
+ t("Wähle Französisch im Anmeldeformular und kläre, welche Sprache bei Ausflügen gesprochen wird.","Choisissez français et renseignez-vous sur la langue des sorties.","Select French and ask which language is used on outings.","Scegli francese e chiedi quale lingua si usa nelle gite."),
+ t("Vergleiche Unterricht, Ausflüge und Unterkunft. Die Wochen in der Schweiz laufen von Sonntag bis Samstag.","Comparez cours, sorties et logement. En Suisse du dimanche au samedi.","Compare lessons, outings and accommodation. Swiss stays run Sunday to Saturday.","Confronta lezioni, gite e alloggio. In Svizzera da domenica a sabato."),
+ t("Bournemouth bietet Gastfamilien. Für englische Ferien in der Schweiz die verfügbaren Kurssprachen genau prüfen.","À Bournemouth, séjour en famille. Vérifiez les langues des séjours suisses.","Compare UK homestays with Swiss lakeside programmes. Check teaching languages before booking.","Confronta famiglie ospitanti inglesi e soggiorni svizzeri. Verifica le lingue."),
+ t("Wähle zwischen Robotik und digitalen Welten. Bei zwei Halbtagen die Mittagsbetreuung klären.","Robotique ou mondes virtuels ? Vérifiez l’accueil à midi si vous combinez deux cours.","Choose robotics or game worlds. Check lunch cover when combining two sessions.","Robotica o mondi virtuali? Verifica la pausa pranzo tra due corsi."),
+ t("Family Hostel nennt CHF 75 Geschwisterrabatt pro Kind. Gültigkeit für eure Woche vor der Anmeldung bestätigen lassen.","Family Hostel indique CHF 75 de réduction par enfant pour les fratries. Confirmez les conditions.","Family Hostel lists a CHF 75 sibling discount per child. Confirm eligibility for your week.","Family Hostel indica CHF 75 di sconto per figlio. Conferma la validità per la settimana.")
+][i];
+---
+<Layout {lang} {title} {alternates} {description} jsonLd={{"@context":"https://schema.org","@type":"ItemList",name:title,itemListElement:cards.map((p,j)=>({"@type":"ListItem",position:j+1,name:p.name,url:new URL(p.url,Astro.site).href}))}}>
+<article>
+<mark>{disclosure(lang)}</mark><h1>{title}</h1><p>{description}</p>
+<a href={PATHS[lang].advisor}>{t("Campberater","Conseiller","Camp advisor","Consulente")} →</a> · <a href={plannerPath(lang)+"?stay=both"}>{t("Ferien planen","Planifier","Plan holidays","Pianifica")} →</a>
+<div class="grid">{cards.map(p=><section>
+<img width="360" height="200" src={p.image} alt={p.name} loading="lazy"/>
+<h2>{p.name}</h2><p>{p.town} · {p.age}</p>
+{rows.filter(s=>s.group===p.group).map(s=><a class="date" data-pick={s.brand} href={s.url}>{s.dates} · {s.price!=null?"CHF "+s.price:t("Preis anfragen","Sur demande","Request price","Su richiesta")} →</a>)}
+</section>)}</div>
+<nav>{availablePromos(all).filter(n=>n!==i).map(n=><a href={promoPath(n,lang)}>{promoName(n,lang)} →</a>)}</nav>
+</article></Layout>
+<style>
+article{padding:1.5rem 0;overflow-wrap:anywhere}h1{font-size:clamp(2rem,5vw,3rem);margin:.4em 0}h2{font-size:1.25rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:1.2rem;margin:1.8rem 0}
+section{border:2px solid;border-radius:22px;background:white;box-shadow:3px 4px;padding:1rem}img{width:100%;object-fit:cover;border-radius:14px}
+a{font-weight:bold;color:#104c45}.date{display:block;margin:.5rem 0;padding:.65rem;border-radius:14px;background:#dff7ee;text-decoration:none}.date:hover,mark{background:#ffda54}nav{display:flex;flex-wrap:wrap;gap:1rem}
+</style>

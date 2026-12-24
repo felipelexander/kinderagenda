@@ -141,7 +141,7 @@ const imageLabel=Astro.props.previewAlt??tr(lang,"Illustrierte Campaktivitäten"
         <a href={P.quiz}>{tr(lang,"Camp-Quiz","Quiz des camps","Camp quiz","Quiz dei campi")}</a>
       </nav>
     </header>
-    <main class="wrap"><slot /></main>
+    <main class="wrap"><slot />{alternates[lang]===P.legal&&<p>{tr(lang,"Für die Angebotsstatistik zählen wir Seitenaufrufe und Klicks nach Marke und grober Herkunft über Supabase. Die Zähler enthalten keine Nutzerkennungen, Suchtexte oder Antworten des Campberaters. Do Not Track und Global Privacy Control werden berücksichtigt.","Nous comptons les vues et clics par marque et provenance générale via Supabase, sans identifiants, recherches ni réponses au questionnaire. Do Not Track et Global Privacy Control sont respectés.","We count views and clicks by brand and broad source via Supabase. Counters exclude personal identifiers, search text and advisor answers. We respect Do Not Track and Global Privacy Control.","Contiamo visite e clic per marchio e provenienza generale tramite Supabase, senza identificativi, ricerche o risposte. Rispettiamo Do Not Track e Global Privacy Control.")}</p>}</main>
     <footer>
       <div class="wrap bottom">
         <div><a class="brand" href={P.home}>daycamp<span>.ch</span></a>
@@ -167,6 +167,6 @@ const imageLabel=Astro.props.previewAlt??tr(lang,"Illustrierte Campaktivitäten"
       </div>
     </footer>
     <Campy {lang}/>
-    <script>import "../lib/metrics";</script>
+    <script>import "../lib/metrics";import "../lib/sales";</script>
   </body>
 </html>

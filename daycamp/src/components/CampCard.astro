@@ -40,7 +40,7 @@ const choose=provider&&otherDates.length;
 const action=provider==="frilingue"?tr(lang,"Woche anfragen","Demander une semaine","Request a week","Richiedi una settimana"):L.register;
 
 ---
-<article class:list={["camp", {preview: !full}]} data-camp={c.slug} data-aliases={c.aliases?.join(" ")}>
+<article class:list={["camp", {preview: !full}]} data-owner={provider} data-programme={full?provider:undefined} data-camp={c.slug} data-aliases={c.aliases?.join(" ")}>
   <div class="art">
     {full&&provider?<PhotoStrip {images} name={brandName(provider)}/>:<img class="activity-art" src={provider?images[0]:`/camp-activities/activity-${String(artIndex).padStart(2,"0")}.webp`} alt={full ? tr(lang,"Illustration","Illustration","Illustration","Illustrazione")+" · "+activityLabel(activityOf(c),lang) : ""} loading={full?"eager":"lazy"} fetchpriority={full?"high":"auto"} decoding="async" width="360" height="270" />}
     <span data-activity-label>{topic(c, lang)}</span>

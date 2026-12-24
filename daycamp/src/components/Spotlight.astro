@@ -1,0 +1,34 @@
+---
+import {offers,availablePromos,promoName,promoPath,distinct} from "../lib/promotions";
+import {brandName,brandPath,disclosure,type Brand} from "../lib/brands";
+import {PATHS,type DcLang} from "../lib/site";
+import {tr} from "../lib/translate";
+import type {DayCamp} from "../lib/data";
+const {all,lang}=Astro.props as {all:DayCamp[],lang:DcLang};
+const t=(...v:[string,string,string,string])=>tr(lang,...v);
+const cards=(["frilingue","futurekids"] as Brand[]).flatMap(b=>{
+ const rows=offers(all,lang).filter(p=>p.brand===b&&p.price!=null&&(b==="futurekids"||p.night));
+ const min=rows.sort((a,b)=>a.price!-b.price!)[0];
+ return min?[min]:[];
+});
+---
+<section>
+<div class="top"><h2>{disclosure(lang)}</h2><a class="ask" href={PATHS[lang].advisor}>{t("Welches Camp passt zu uns?","Quel camp choisir ?","Which camp fits us?","Quale campo scegliere?")} →</a></div>
+<div class="promos">{cards.map(p=><article>
+<img src={p.image} width="560" height="280" alt={p.name} loading="lazy"/>
+<div><strong>{brandName(p.brand)} · {t("ab","dès","from","da")} CHF {p.price}</strong>
+<h3>{p.night?t("Sprachen lernen und in den Bergen übernachten","Langues et nuits à la montagne","Language adventures in the mountains","Lingue e avventure in montagna"):t("Roboter bauen und eigene Spiele erfinden","Créer des robots et des jeux","Build robots and design games","Costruisci robot e inventa giochi")}</h3>
+<p>{p.name} · {p.town} · {p.dates}</p>
+<a class="book" data-pick={p.brand} href={p.url}>{t("Zur Anmeldung","Inscription","Registration","Iscrizione")} →</a>
+<a data-pick={p.brand} href={brandPath(p.brand,lang)}>{t("Alle Camps","Tous les camps","All camps","Tutti i campi")}</a></div>
+</article>)}</div>
+<details><summary>{t("Campideen für eure Ferien","Idées de vacances","Holiday ideas","Idee per le vacanze")}</summary><nav>{availablePromos(all).map(i=><a href={promoPath(i,lang)}>{promoName(i,lang)} →</a>)}</nav></details>
+</section>
+<style>
+section{margin:1.4rem 0;color:#103d38}.top,nav{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:space-between;margin-bottom:1rem}h2{margin:0}
+.promos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,335px),1fr));gap:1.3rem}
+article{border:2px solid;border-radius:24px;background:#dff7ee;box-shadow:4px 4px;overflow:hidden;display:flex;flex-direction:column}
+article+article{background:#fff1d4}img{width:100%;height:clamp(160px,22vw,255px);object-fit:cover}
+article div{padding:1rem;flex:1}h3{font-size:1.45rem;line-height:1.15;margin:.55rem 0}p{font-size:.92rem}
+a,summary{color:inherit;font-weight:bold;cursor:pointer}.book,.ask{display:inline-block;text-decoration:none;padding:.7rem 1rem;border-radius:26px;background:#103d38;color:white;margin-right:.75rem}.ask{background:#ffda54;color:#103d38}details{margin:1.3rem 0}nav{margin-top:.8rem}
+</style>

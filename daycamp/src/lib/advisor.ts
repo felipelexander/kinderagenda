@@ -3,6 +3,7 @@ import type {DcLang} from "./site";
 import {day} from "./discover";
 
 interface Session {
+  night:boolean;brand?:string;
   key:string;group:string; title:string; url:string; topic:string; topics:string[]; town:string|null; zip:string|null;
   canton:string|null; start:string; end:string; dates:string; ages:string|null;
   years:number[]|null; min:number|null; max:number|null; price:number|null;
@@ -30,6 +31,7 @@ function update(){
   const budget=value("price");
   const today=day(new Date().toISOString());
   const eligible=sessions.filter(s=>{
+    if(value("stay")&&s.night!==(value("stay")==="night"))return false;
     if(s.start<today || s.start<from.value || (until.value && s.end>until.value)) return false;
     if(value("canton") && value("canton")!==s.canton) return false;
     if(town && !normalize(s.town??"").includes(town) && String(s.zip??"")!==town) return false;
@@ -67,7 +69,8 @@ function showStep(n:number,focus=true){
 function explain(s:Session){
   const lang=document.documentElement.lang.split("-")[0] as DcLang;
   const data=new FormData(form);
-  const reasons:string[]=[];
+  const reasons:string[]=[s.night?tr(lang,"Mit Übernachtung","Avec hébergement","Overnight stay","Con pernottamento"):tr(lang,"Tagescamp","Camp de jour","Day camp","Campo diurno")];
+  if(s.town&&(data.get("q")||data.get("canton")))reasons.push(s.town);
   const age=data.get("age");
   if(age) reasons.push(tr(lang,"Passt mit "+age+" Jahren","Adapté à "+age+" ans","Fits age "+age,"Adatto a "+age+" anni"));
   if(data.has("topic")) reasons.push(tr(lang,"Wunschthema","Thème choisi","Chosen interest","Tema scelto")+" · "+s.topics.filter(t=>data.getAll("topic").includes(t)).join(", "));
@@ -82,11 +85,11 @@ function explain(s:Session){
 function append(){
   const labels=el("#extras").dataset;
   const first=shown;
-  for(const s of matches.slice(first,first+5)){
+  for(const s of matches.slice(first,first+3)){
     const card=el<HTMLTemplateElement>("#choice").content.firstElementChild!.cloneNode(true) as HTMLElement;
     card.querySelector("small")!.textContent=["#"+(++shown),s.own].filter(Boolean).join(" · ");
     card.querySelector("h3 a")!.textContent=s.title;
-    card.querySelectorAll("a").forEach(a=>a.href=s.url);
+    card.querySelectorAll("a").forEach(a=>{a.href=s.url;if(s.brand)a.dataset.pick=s.brand});
     card.querySelector(".when")!.textContent=s.dates;
     card.querySelector(".why")!.textContent=[
       s.topic,[s.zip,s.town,s.canton].filter(Boolean).join(" "),s.ages,
@@ -168,6 +171,8 @@ form.onsubmit=event=>{
   results();
 };
 function results(){
+  el("#advisor-mail").hidden=new FormData(form).get("stay")!=="day";
+  if(matches.length)document.dispatchEvent(new Event("daycamp:advice"));
   form.hidden=true;
   el("#picks").hidden=false;
   el("#empty").hidden=matches.length>0;

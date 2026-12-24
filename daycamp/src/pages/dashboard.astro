@@ -1,4 +1,5 @@
 ---
+import SalesReport from "../components/SalesReport.astro";
 import Layout from "../layouts/Layout.astro";
 import {loadDayCamps} from "../lib/data";
 import {locate} from "../lib/locations";
@@ -12,6 +13,7 @@ const stats=[["Camps",groups.length],["Termine",rows.length],["Anbieter",new Set
 <small>DAYCAMP.CH · {day(new Date().toISOString())}</small><h1>Reichweite & Angebot</h1>
 <nav><a href="/camp-check">Camp-Hinweise prüfen →</a><a href="/karte">Karte</a><a href="/fr/romandie/suisse-romande">Romandie</a></nav>
 <div class="tiles">{stats.map(([name,n])=><div><strong>{n}</strong>{name}</div>)}</div>
+<SalesReport/>
 <section><h2>Technische Sichtbarkeit</h2>
 <p id="coverage" role="status">Prüfung läuft …</p>
 <a href="/sitemap.xml">Sitemap</a> · <a href="/robots.txt">Crawler-Regeln</a> · <a href="/llms.txt">KI-Verzeichnis</a> · <a href="/providers.json">Anbieter</a>
@@ -23,12 +25,12 @@ const stats=[["Camps",groups.length],["Termine",rows.length],["Anbieter",new Set
 <section><h2>KI-Zugriffe, Camp-Aufrufe & Weiterleitungen</h2>
 <p>Importiere aggregierte Ereignisse deiner Webanalyse im Format <code>event,category,count</code>. KI-Zugriffe beruhen auf erkennbaren Verweisen oder Kampagnen. Ein Klick ist keine Buchung.</p>
 <details><summary>Messung und Datenformat</summary>
-<p>Die Website stellt die Ereignisse über <code>daycamp:metric</code> und eine vorhandene <code>dataLayer</code> bereit. Für eine zentrale Erfassung muss ein Analytics-Empfänger eingerichtet sein.</p>
+<p>Die Website stellt die Ereignisse über <code>daycamp:metric</code> und eine vorhandene <code>dataLayer</code> bereit. Diese optionale Schnittstelle ist unabhängig von den aggregierten Zählern im Verkaufsbericht.</p>
 <ul><li>daycamp_ai · chatgpt, perplexity, claude, gemini oder copilot</li><li>daycamp_camp · Camp-Kürzel</li><li>daycamp_outbound · Zieldomain</li><li>daycamp_alert · confirmed</li></ul>
 <p>Je Kombination eine Zeile mit der Gesamtsumme. Zeitraum im Export wählen.</p></details>
 <label>CSV für Ereignisse <input type="file" accept=".csv,.tsv" id="traffic"/></label>
 <div id="visits" aria-live="polite">Noch keine Ereignisdaten importiert.</div></section>
-<p>Importe werden nur in diesem Tab verarbeitet. Beim Neuladen verschwinden sie.</p>
+<p>Die CSV-Dateien für Suchleistung und Webanalyse bleiben in diesem Tab. Bestätigte Tagesmeldungen im Admin-Bericht werden gespeichert.</p>
 </article>
 <script>import "../lib/dashboard";</script>
 </Layout>

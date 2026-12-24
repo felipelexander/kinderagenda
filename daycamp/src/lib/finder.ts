@@ -130,6 +130,10 @@ more.querySelector("button")!.type = "button";
 more.querySelector("button")!.className = "btn";
 more.querySelector("button")!.onclick = () => { grid.setAttribute("data-all",""); more.hidden = true; };
 grid.after(more);
+const suggestion=document.createElement("a");
+suggestion.hidden=true;
+suggestion.style.cssText="background:#ffedab;color:#103d38;padding:12px;border-radius:16px;font-weight:bold;overflow-wrap:anywhere";
+root.querySelector("#results")!.after(suggestion);
 const originalOrder = entries.map((_,i)=>i);
 const topicButtons = Array.from(form.querySelectorAll<HTMLButtonElement>("[data-topic]"));
 function update() {
@@ -225,6 +229,17 @@ function update() {
   // Nach Datum: höchstens zwei Camps grosser Anbieter hintereinander, der Rest hinter einen Knopf (lib/spread.ts).
   const spreading = (!get("sort") || get("sort")==="date") && root.dataset.mode!=="saved";
   const shown = order.filter(id=>!cards[id].hidden);
+  const pick=shown.find(i=>cards[i].dataset.owner);
+  const filtered=["q","age","topic","from","until","canton","price","drop","pickup"].some(k=>get(k));
+  suggestion.hidden=true;
+  if(filtered&&pick!=null&&!root.dataset.mode){
+    const card=cards[pick];
+    const variant=card.querySelector<HTMLAnchorElement>("[data-match] a[href*='/session']");
+    suggestion.dataset.pick=card.dataset.owner;
+    suggestion.href=variant?.href||entries[pick].url;
+    suggestion.textContent=tr(lang,"Passendes Eigenangebot","Notre offre compatible","Our matching camp","La nostra proposta")+" · "+entries[pick].title+" · "+card.querySelector("[data-date]")!.textContent+" →";
+    suggestion.hidden=false;
+  }
   const {main,rest} = spreading ? spread(shown,id=>!!entries[id].big) : {main:shown,rest:[] as number[]};
   const later = new Set(rest);
   order.splice(0,order.length,...main,...rest,...order.filter(id=>cards[id].hidden));

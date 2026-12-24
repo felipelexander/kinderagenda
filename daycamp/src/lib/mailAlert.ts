@@ -32,6 +32,7 @@ if(signup){
   e.preventDefault();
   const source=document.querySelector<HTMLFormElement>("#match > form")!;
   const data=new FormData(source);
+  data.delete("stay");
   const filters={...Object.fromEntries(data),topic:data.getAll("topic")};
   const email=signup.querySelector<HTMLInputElement>("[type=email]")!.value.trim();
   button.disabled=true;status.textContent="…";

@@ -1,0 +1,100 @@
+<section id="sales">
+<h2>Verkauf · daycamp.ch</h2>
+<p>Nur für bestehende Administratoren. Die Anmeldung gilt für diese Seite und wird beim Neuladen verworfen.</p>
+<form id="sales-login">
+<label>E-Mail <input required type="email" autocomplete="username" name="email"/></label>
+<label>Passwort <input required type="password" autocomplete="current-password" name="password"/></label>
+<button>Bericht öffnen</button>
+</form>
+<div id="sales-report" hidden>
+<label>Zeitraum <select id="range"><option value="7">7 Tage</option><option value="30" selected>30 Tage</option><option value="90">90 Tage</option></select></label>
+<div id="sales-numbers"></div>
+<p>Einstiege nach Herkunft sind Seitenaufrufe ohne internen Verweis. Mehrfachbesuche sind möglich. Anmeldeklicks zählen Weiterleitungen zum Anbieter. Die öffentlichen Zähler sind ungeprüft.</p>
+<p>Abschlüsse und Nettoerlös stammen ausschliesslich aus Tagesmeldungen der Anbieter. Ein Strich bedeutet fehlende Daten. Bei unvollständigen Meldungen zählt nur die angezeigte Anzahl gemeldeter Tage.</p>
+<details><summary>Tageszahlen importieren</summary>
+<p>Nur daycamp.ch zugeordnete Summen ohne Kundendaten. CSV mit Dezimalpunkt, leere Werte bleiben unverändert. Vorhandene Werte desselben Tages und derselben Marke werden ersetzt.</p>
+<code>day,brand,started,confirmed,net_chf</code><p>Marke als frilingue oder futurekids. Datum im Format JJJJ-MM-TT.</p>
+<input type="file" id="totals-file" accept=".csv" aria-label="Tageszahlen CSV"/>
+<button id="totals-upload">Prüfen und importieren</button>
+<p role="status" id="import-note"></p>
+</details>
+<button id="sales-out">Abmelden</button>
+</div>
+<p role="status" id="sales-status"></p>
+</section>
+<script>
+const form=document.querySelector<HTMLFormElement>("#sales-login")!;
+const report=document.querySelector<HTMLElement>("#sales-report")!;
+const numbers=document.querySelector<HTMLElement>("#sales-numbers")!;
+const status=document.querySelector("#sales-status")!;
+const range=document.querySelector<HTMLSelectElement>("#range")!;
+form.onsubmit=async event=>{
+ event.preventDefault();
+ status.textContent="Anmeldung läuft …";
+ try{
+  const {createClient}=await import("@supabase/supabase-js");
+  const db=createClient(import.meta.env.PUBLIC_SUPABASE_URL,import.meta.env.PUBLIC_SUPABASE_ANON_KEY,{auth:{persistSession:false,detectSessionInUrl:false,autoRefreshToken:false}});
+  const data=new FormData(form);form.reset();
+  const login=await db.auth.signInWithPassword({email:String(data.get("email")),password:String(data.get("password"))});
+  if(login.error)throw login.error;
+  const admin=await db.rpc("is_admin");
+  if(admin.error||admin.data!==true){await db.auth.signOut({scope:"local"});throw Error()}
+  form.hidden=true;report.hidden=false;
+  document.querySelector<HTMLButtonElement>("#sales-out")!.onclick=async()=>{report.hidden=true;await db.auth.signOut({scope:"local"});location.reload()};
+  async function refresh(){
+   status.textContent="Lädt …";numbers.replaceChildren();range.disabled=true;
+   const day=new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Zurich"}).format(new Date());
+   const since=new Date(Date.parse(day)-(+range.value-1)*86400000).toISOString().slice(0,10);
+   const totals=new Map<string,number>(),counts=new Map<string,number>();
+   for(let offset=0;;offset+=500){
+    const result=await db.from("daycamp_sales_daily").select("*").gte("day",since).lte("day",day).order("day").order("brand").order("metric").order("channel").range(offset,offset+499);
+    if(result.error){status.textContent="Bericht nicht verfügbar. Bitte erneut anmelden.";range.disabled=false;return}
+    for(const row of result.data){
+     const k=row.brand+"-"+(row.metric==="entry"?row.channel:row.metric);
+     totals.set(k,(totals.get(k)||0)+Number(row.value));counts.set(k,(counts.get(k)||0)+1);
+    }
+    if(result.data.length<500)break;
+   }
+   const line=(s:string)=>{const p=document.createElement("p");p.textContent=s;numbers.append(p)};
+   line("Einstiege · "+["direct","search","ai","social","referral"].map((k,i)=>["Direkt/unbekannt","Suche","KI","Social","Verweise"][i]+" "+(totals.get("site-"+k)??0)).join(" · "));
+   line("Beratungen mit Ergebnis · "+(totals.get("site-advisor")??0));
+   for(const brand of ["frilingue","futurekids"]){
+    const title=document.createElement("h3");title.textContent=brand==="frilingue"?"friLingue":"Futurekids";numbers.append(title);
+    for(const [k,label] of [["view","Camp-Aufrufe"],["recommend","Empfehlungsklicks"],["handoff","Anmeldeklicks"],["started","Buchungsstarts"],["confirmed","Buchungen"],["net_chf","Nettoerlös CHF"]]){
+     const id=brand+"-"+k,provider=["started","confirmed","net_chf"].includes(k);
+     const n=totals.get(id);
+     line(label+" · "+(n==null?(provider?"–":"0"):n.toLocaleString("de-CH",{maximumFractionDigits:2}))+(provider&&n!=null?" ("+counts.get(id)+" Tage)":""));
+    }
+   }
+   range.disabled=false;status.textContent=since+" – "+day;
+  }
+  document.querySelector<HTMLButtonElement>("#totals-upload")!.onclick=async()=>{
+   const note=document.querySelector("#import-note")!;
+   const file=document.querySelector<HTMLInputElement>("#totals-file")!.files?.[0];
+   try{
+    note.textContent="";
+    if(!file||file.size>80000)throw Error();
+    const [header,...lines]=(await file.text()).trim().split(/\r?\n/);
+    if(header!=="day,brand,started,confirmed,net_chf"||!lines.length||lines.length>730)throw Error();
+    const unique=new Set<string>();
+    const rows=lines.map(line=>{
+     const fields=line.split(",").map(v=>v.trim());
+     const [day,brand,started,confirmed,net_chf]=fields;
+     if(fields.length!==5||!/^\d{4}-\d\d-\d\d$/.test(day)||!["frilingue","futurekids"].includes(brand)||
+      !/^\d*$/.test(started)||!/^\d*$/.test(confirmed)||net_chf&&!/^-?\d+(\.\d{1,2})?$/.test(net_chf)||
+      unique.has(day+brand)||!(started||confirmed||net_chf))throw Error();
+     unique.add(day+brand);
+     return {day,brand,started:started||null,confirmed:confirmed||null,net_chf:net_chf||null};
+    });
+    if(!confirm(rows.length+" Tagesmeldungen übernehmen und bestehende Werte ersetzen?"))return;
+    const result=await db.rpc("daycamp_import_totals",{p_rows:rows});
+    if(result.error)throw result.error;
+    note.textContent=result.data+" Kennzahlen gespeichert.";
+    await refresh();
+   }catch{note.textContent="Import fehlgeschlagen. Bitte CSV, Datumsangaben und Zugriffsrechte prüfen."}
+  };
+  range.onchange=refresh;await refresh();
+ }catch{status.textContent="Anmeldung oder Admin-Prüfung fehlgeschlagen."}
+};
+</script>
+<style>button,select{padding:.6rem;border:2px solid;border-radius:12px;background:#ffda54;font:inherit;cursor:pointer}input{max-width:100%;box-sizing:border-box}</style>

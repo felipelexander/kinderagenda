@@ -1,4 +1,5 @@
 ---
+import Spotlight from "./Spotlight.astro";
 import StayNav from "./StayNav.astro";
 import {plannerPath,plannerName} from "../lib/planner";
 import { spreadOrder, isBig } from "../lib/spread";
@@ -54,13 +55,7 @@ const jsonLd = camps.length ? {
     <a class="btn" href="#camps">{tr(lang,"Daycamp finden", "Trouver un camp", "Find a day camp", "Trova un campo diurno")} ↓</a>
     <a class="submit" href={SITE.submitUrl}>{L.submit}</a>
   </section>}
-  {!theme && !canton && <StayNav {lang}/>}
-  {!theme && !canton && <aside class="partners">
-    <a href={PATHS[lang].about}>{disclosure(lang)} ↗</a>
-    <div>{brands.map(b=><a class="offer" href={brandPath(b,lang)}>
-      <span class={b}></span><strong>{brandName(b)}<small>{tagline(b,lang)}</small></strong> →
-    </a>)}</div>
-  </aside>}
+  {!theme && !canton && <><Spotlight {all} {lang}/><StayNav {lang}/></>}
     <nav class="guides" aria-label={tr(lang,"Ratgeber", "Conseils", "Guides", "Guide")}>
       {guides.slice(0,3).map((guide,i)=><a href={guidePath(guide,lang)}>
         <small>{tr(lang,"Ratgeber für Eltern", "Conseils aux parents", "For parents", "Per i genitori")} · 0{i+1}</small>

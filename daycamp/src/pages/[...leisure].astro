@@ -1,0 +1,77 @@
+---
+import Layout from "../layouts/Layout.astro";
+import {cities,cityPath,type City} from "../lib/regions";
+import {DC_LANGS,type DcLang} from "../lib/site";
+import {tr} from "../lib/translate";
+import {townName} from "../lib/local";
+import {leisurePath,leisureLabel,sample,km} from "../lib/leisure";
+import {rows} from "../lib/leisureData";
+import {offers} from "../lib/promotions";
+import {loadDayCamps} from "../lib/data";
+import {disclosure} from "../lib/brands";
+export function getStaticPaths(){return [null,...cities].flatMap(c=>DC_LANGS.map(lang=>({params:{leisure:leisurePath(lang,c).slice(1)},props:{lang,c}})))}
+const {lang,c}=Astro.props as {lang:DcLang;c:City|null};
+const t=(...v:[string,string,string,string])=>tr(lang,...v);
+const alternates=Object.fromEntries(DC_LANGS.map(l=>[l,leisurePath(l,c)]));
+const name=c?townName(c.name,lang):t("Schweiz","Suisse","Switzerland","Svizzera");
+const title=leisureLabel(lang)+" "+t("für Kinder","pour enfants","for children","per bambini")+" · "+name;
+const description=t("Entdecke Pfadi, Jubla, Cevi, Juniorenfussball und Futurekids-Wochenkurse.","Explore le scoutisme, Jubla, Cevi, le foot junior et les cours hebdomadaires Futurekids.","Explore Scouts, Jubla, Cevi, junior football and weekly Futurekids classes.","Scopri scout, Jubla, Cevi, calcio giovanile e corsi settimanali Futurekids.")+" · "+name;
+const kinds:Record<string,string>={pfadi:t("Pfadi","Scouts","Scouts","Scout"),jubla:"Jubla",cevi:"Cevi",fc:t("Juniorenfussball","Foot junior","Junior football","Calcio giovanile"),futurekids:"Futurekids"};
+const days=Array.from({length:7},(_,i)=>new Intl.DateTimeFormat(lang,{weekday:"long",timeZone:"UTC"}).format(Date.UTC(2026,0,5+i)));
+const all=t("Alle","Tous","All","Tutti");
+const trial=t("Gratis schnuppern","Essai gratuit","Free trial","Prova gratuita");
+const link=t("Zum Anbieter","Voir le site","Visit website","Vai al sito");
+const term=t("Trimester","trimestre","term","trimestre");
+const labels={kinds,days,trial,link,term,result:t("Treffer","Résultats","Results","Risultati"),unknown:t("Ort nicht gefunden. Versuche eine Schweizer PLZ.","Lieu inconnu. Essaie un NPA suisse.","Unknown location. Try a Swiss postcode.","Località sconosciuta. Prova un NPA svizzero."),empty:t("Keine Treffer. Entferne einen Filter.","Aucun résultat. Retire un filtre.","No matches. Remove a filter.","Nessun risultato. Rimuovi un filtro."),error:t("Filter konnten nicht geladen werden.","Filtres indisponibles.","Filters unavailable.","Filtri non disponibili.")};
+const picks=offers(await loadDayCamps(),lang);
+const cards=["futurekids","frilingue"].map(b=>picks.find(p=>p.brand===b&&p.town===c?.name)??picks.find(p=>p.brand===b)).filter(Boolean);
+---
+<Layout {lang} {alternates} title={title+" | daycamp.ch"} {description}>
+<article id="clubs" data-labels={JSON.stringify(labels)}>
+<header><div><a href={leisurePath(lang)}>{leisureLabel(lang)} ↗</a>
+<h1>{title}</h1><p>{description}</p></div><img src="/brands/spike.webp" alt="" width="300" height="210"/></header>
+<form id="finder">
+<label>{t("Ort oder PLZ","Lieu ou NPA","Town or postcode","Località o NPA")}<input name="place" list="towns" value={c?.zip??""} placeholder="8001"/></label>
+<datalist id="towns">{cities.map(x=><option value={x.zip}>{townName(x.name,lang)}</option>)}</datalist>
+<label>{t("Umkreis","Rayon","Radius","Raggio")}<select name="radius">{[5,10,25,50,100].map(n=><option selected={n===25} value={n}>{n} km</option>)}</select></label>
+<label>{t("Interesse","Activité","Activity","Attività")}<select name="kind"><option value="">{all}</option>{Object.entries(kinds).map(([k,v])=><option value={k}>{v}</option>)}</select></label>
+<label>{t("Alter","Âge","Age","Età")}<select name="age"><option value="">{all}</option>{Array.from({length:18},(_,i)=><option>{i+1}</option>)}</select></label>
+<label>{t("Wochentag","Jour","Day","Giorno")}<select name="day"><option value="">{all}</option>{days.map((d,i)=><option value={i+1}>{d}</option>)}</select></label>
+<label>{t("Beginn ab","Dès","Starts after","Inizio dalle")}<input name="start" type="time"/></label>
+<label>Max. CHF / {term}<input type="number" name="fee" min="0" placeholder="325"/></label>
+<label><input type="checkbox" name="trial"/> {trial}</label>
+<button type="reset">{t("Zurücksetzen","Réinitialiser","Reset","Ripristina")}</button>
+</form>
+<p>{t("Nur bekannte Angaben zählen bei aktiven Filtern. Entfernungen sind geschätzt. Online-Kurse erscheinen ohne Ortsfilter. Prüfe Termine und Plätze direkt beim Anbieter.","Les filtres exigent des données connues. Distances approximatives. Efface le lieu pour les cours en ligne. Vérifie dates et places auprès du club.","Filters require published details. Distances are approximate. Clear location for online classes. Confirm dates and spaces with the provider.","I filtri richiedono dati pubblicati. Distanze indicative. Cancella la località per i corsi online. Verifica date e posti con il club.")}</p>
+<h2 role="status" id="found">{name}</h2>
+<section id="matches">{sample(rows,c??undefined).map(r=><div><b>{kinds[r.k]} · {r.town}{c?" · ≈ "+Math.round(km(r,c))+" km":""}</b><h3>{r.n}</h3><a href={r.url}>{link} ↗</a></div>)}</section>
+<button hidden id="more">{t("Mehr anzeigen","Voir plus","Show more","Mostra altri")}</button>
+<p><a href="https://pfadi.swiss/de/go/mitmachen/#Pfadi-Finder">{kinds.pfadi} · CH ↗</a> · <a href={"https://futurekids.io/activities/"+(lang==="de"?"wochenkurse":"cours-hebdomadaires")}>Futurekids · {t("Alle Wochenkurse","Tous les cours","All classes","Tutti i corsi")} ↗</a></p>
+<h2>{disclosure(lang)} · {t("Feriencamps","Camps de vacances","Holiday camps","Campi vacanze")}</h2>
+<section>{cards.map(p=>p&&<div data-brand={p.brand}><img src={p.image} alt="" loading="lazy"/><b>{p.brand==="futurekids"?"Futurekids":"friLingue"} · {p.town}</b><h3><a data-pick={p.brand} href={p.url}>{p.name}</a></h3>{p.age} · {p.dates}</div>)}</section>
+{c&&<p><a href={cityPath(lang,c)}>Camps · {name} →</a></p>}
+<h2>{leisureLabel(lang)}</h2>
+<nav>{cities.map(x=><a href={leisurePath(lang,x)}>{townName(x.name,lang)}</a>)}</nav>
+<small>© <a href="https://www.geonames.org/">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://www.cevimap.ch/gruppen">Cevi</a> · <a href="https://www.jubla.ch/aktivitaeten/gruppen-in-deiner-naehe">Jubla</a></small>
+</article>
+<style>
+#clubs{padding-block:1.5rem;overflow-wrap:anywhere}
+header,form,section,nav{display:flex;flex-wrap:wrap;gap:1rem;align-items:center}
+header{background:#163939;color:white;padding:clamp(1rem,4vw,3rem);border-radius:26px}
+header div{flex:2 1 320px}header img{flex:1 1 220px;max-width:100%;object-fit:cover;border-radius:50% 48% 44% 55%}
+header a{color:#c8ff73}h1{font-size:clamp(1.8rem,4vw,3.4rem);line-height:1.08;color:white}
+form{background:#e7f6ef;padding:1.2rem;border-radius:20px;margin-top:1rem;align-items:end}
+label{flex:1 1 165px;font-weight:bold;min-width:0}
+input:not([type=checkbox]),select,button{font:inherit;border:1px solid #96afa9;border-radius:12px;padding:.65rem;background:white;color:#163939;width:100%;box-sizing:border-box}
+button{background:#163939;color:white;cursor:pointer;width:auto}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));align-items:stretch;margin-bottom:1rem}
+section :global(div){background:white;border:1px solid #d8e2dc;padding:1.1rem;border-radius:18px}
+section :global(b){color:#146051;font-size:.9rem}
+section :global(h3){margin:.6rem 0}
+section :global(p){border-top:1px solid #ddd;padding-top:.6rem;white-space:pre-line}
+section img{width:100%;height:160px;object-fit:cover;border-radius:12px;margin-bottom:.7rem}
+nav{margin-bottom:2rem}
+</style>
+<script>
+ import "../lib/finder";
+</script>

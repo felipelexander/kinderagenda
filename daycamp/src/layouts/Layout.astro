@@ -1,4 +1,5 @@
 ---
+import {leisurePath,leisureLabel} from "../lib/leisure";
 import {mapPath,mapTitle} from "../lib/atlas";
 import {sections,heading,route} from "../lib/insights";
 import {plannerPath,plannerName} from "../lib/planner";
@@ -136,6 +137,7 @@ const imageLabel=Astro.props.previewAlt??tr(lang,"Illustrierte Campaktivitäten"
         <a href={route(lang,"prices")}>{tr(lang,"Preisindex","Prix","Prices","Prezzi")}</a>
         <a href={route(lang,"picks")}>{heading(lang,"picks")}</a>
         <a href={route(lang,"faq")}>FAQ</a>
+        <a href={leisurePath(lang)}>{leisureLabel(lang)}</a>
         <a href={P.calendar}>{tr(lang,"Ferienkalender","Vacances scolaires","School holidays","Vacanze scolastiche")}</a>
         <a href={P.soon}>Last Minute</a>
         <a href={P.quiz}>{tr(lang,"Camp-Quiz","Quiz des camps","Camp quiz","Quiz dei campi")}</a>
@@ -149,6 +151,7 @@ const imageLabel=Astro.props.previewAlt??tr(lang,"Illustrierte Campaktivitäten"
         <div><strong>{tr(lang,"Entdecken","Découvrir","Explore","Scopri")}</strong>
           <a href={directory(lang)}>{tr(lang,"Alter, Orte & Anbieter","Âge, lieux et organisateurs","Age, towns and providers","Età, luoghi e organizzatori")}</a>
           <a href={P.home+"#camps"}>{L.upcoming}</a>
+        <a href={leisurePath(lang)}>{leisureLabel(lang)}</a>
           <a href={P.calendar}>{tr(lang,"Ferienkalender","Vacances scolaires","School holidays","Vacanze scolastiche")}</a>
           {sections.map(key=><a href={route(lang,key)}>{heading(lang,key)}</a>)}
           <a href={plannerPath(lang)}>{plannerName(lang)}</a>

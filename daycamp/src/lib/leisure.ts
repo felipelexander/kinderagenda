@@ -5,7 +5,7 @@ export const leisurePath=(l:DcLang,c?:City|null)=>tr(l,"/freizeit","/fr/loisirs"
 export const leisureLabel=(l:DcLang)=>tr(l,"Freizeit & Vereine","Loisirs et clubs","Activities & clubs","Attività e club");
 export type Point={lat:number;lon:number};
 export const km=(p:Point,c:Point)=>111.2*Math.hypot((p.lon-c.lon)*Math.cos(c.lat*Math.PI/180),p.lat-c.lat);
-export type Row=Point & {k:string;n:string;town:string;url:string;venue?:string;days?:number[];time?:string;age?:number[];fee?:number;dates?:string[];trial?:boolean};
+export type Row=Point & {k:string;n:string;town:string;url:string;directory?:boolean;code?:string;venue?:string;days?:number[];time?:string;age?:number[];fee?:number;dates?:string[];trial?:boolean};
 export function nearby(rows:Row[],c:Point){
  return rows.filter(r=>r.town!=="Online").sort((a,b)=>km(a,c)-km(b,c));
 }

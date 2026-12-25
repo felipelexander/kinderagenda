@@ -11,7 +11,7 @@ jobs:
   refresh:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 16
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,6 +19,7 @@ jobs:
           node-version: 22
       - run: node daycamp/scripts/refresh.mjs
       - run: node daycamp/scripts/leisure.mjs
+      - run: node daycamp/scripts/clubs.mjs
       - name: Publish catalogue snapshot and trigger the site build
         run: |
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

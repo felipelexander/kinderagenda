@@ -1,4 +1,5 @@
 ---
+import {cantonName} from "../../../src/lib/i18n";
 import Layout from "../layouts/Layout.astro";
 import {cities,cityPath,type City} from "../lib/regions";
 import {DC_LANGS,type DcLang} from "../lib/site";
@@ -16,13 +17,17 @@ const alternates=Object.fromEntries(DC_LANGS.map(l=>[l,leisurePath(l,c)]));
 const name=c?townName(c.name,lang):t("Schweiz","Suisse","Switzerland","Svizzera");
 const title=leisureLabel(lang)+" "+t("für Kinder","pour enfants","for children","per bambini")+" · "+name;
 const description=t("Entdecke Pfadi, Jubla, Cevi, Juniorenfussball und Futurekids-Wochenkurse.","Explore le scoutisme, Jubla, Cevi, le foot junior et les cours hebdomadaires Futurekids.","Explore Scouts, Jubla, Cevi, junior football and weekly Futurekids classes.","Scopri scout, Jubla, Cevi, calcio giovanile e corsi settimanali Futurekids.")+" · "+name;
-const kinds:Record<string,string>={pfadi:t("Pfadi","Scouts","Scouts","Scout"),jubla:"Jubla",cevi:"Cevi",fc:t("Juniorenfussball","Foot junior","Junior football","Calcio giovanile"),futurekids:"Futurekids"};
+const kinds:Record<string,string>={pfadi:t("Pfadi","Scouts","Scouts","Scout"),jubla:"Jubla",cevi:"Cevi",fc:t("Fussball","Football","Football","Calcio"),futurekids:"Futurekids"};
 const days=Array.from({length:7},(_,i)=>new Intl.DateTimeFormat(lang,{weekday:"long",timeZone:"UTC"}).format(Date.UTC(2026,0,5+i)));
 const all=t("Alle","Tous","All","Tutti");
 const trial=t("Gratis schnuppern","Essai gratuit","Free trial","Prova gratuita");
 const link=t("Zum Anbieter","Voir le site","Visit website","Vai al sito");
 const term=t("Trimester","trimestre","term","trimestre");
-const labels={kinds,days,trial,link,term,result:t("Treffer","Résultats","Results","Risultati"),unknown:t("Ort nicht gefunden. Versuche eine Schweizer PLZ.","Lieu inconnu. Essaie un NPA suisse.","Unknown location. Try a Swiss postcode.","Località sconosciuta. Prova un NPA svizzero."),empty:t("Keine Treffer. Entferne einen Filter.","Aucun résultat. Retire un filtre.","No matches. Remove a filter.","Nessun risultato. Rimuovi un filtro."),error:t("Filter konnten nicht geladen werden.","Filtres indisponibles.","Filters unavailable.","Filtri non disponibili.")};
+const directory=t("Zum Verzeichnis","Voir l’annuaire","View directory","Vai all’elenco");
+const check=t("Juniorenteam beim Club prüfen","Équipes juniors à vérifier auprès du club","Ask the club about junior teams","Verifica le squadre giovanili con il club");
+const youth=t("Juniorenteam","Équipe junior","Junior team","Squadra giovanile");
+const cantons=[...new Set(rows.map(r=>r.code).filter(Boolean))].sort();
+const labels={directory,check,youth,kinds,days,trial,link,term,result:t("Treffer","Résultats","Results","Risultati"),unknown:t("Ort nicht gefunden. Versuche eine Schweizer PLZ.","Lieu inconnu. Essaie un NPA suisse.","Unknown location. Try a Swiss postcode.","Località sconosciuta. Prova un NPA svizzero."),empty:t("Keine Treffer. Entferne einen Filter.","Aucun résultat. Retire un filtre.","No matches. Remove a filter.","Nessun risultato. Rimuovi un filtro."),error:t("Filter konnten nicht geladen werden.","Filtres indisponibles.","Filters unavailable.","Filtri non disponibili.")};
 const picks=offers(await loadDayCamps(),lang);
 const cards=["futurekids","frilingue"].map(b=>picks.find(p=>p.brand===b&&p.town===c?.name)??picks.find(p=>p.brand===b)).filter(Boolean);
 ---
@@ -34,7 +39,9 @@ const cards=["futurekids","frilingue"].map(b=>picks.find(p=>p.brand===b&&p.town=
 <label>{t("Ort oder PLZ","Lieu ou NPA","Town or postcode","Località o NPA")}<input name="place" list="towns" value={c?.zip??""} placeholder="8001"/></label>
 <datalist id="towns">{cities.map(x=><option value={x.zip}>{townName(x.name,lang)}</option>)}</datalist>
 <label>{t("Umkreis","Rayon","Radius","Raggio")}<select name="radius">{[5,10,25,50,100].map(n=><option selected={n===25} value={n}>{n} km</option>)}</select></label>
-<label>{t("Interesse","Activité","Activity","Attività")}<select name="kind"><option value="">{all}</option>{Object.entries(kinds).map(([k,v])=><option value={k}>{v}</option>)}</select></label>
+<label>{t("Kanton","Canton","Canton","Cantone")}<select name="canton"><option value="">{all}</option>{cantons.map(code=>code&&<option value={code}>{code} · {cantonName(lang,code)}</option>)}</select></label>
+<label>{t("Verein oder Kurs","Club ou cours","Club or class","Club o corso")}<input type="search" name="club" placeholder="FC Aarau"/></label>
+<label>{t("Interesse","Activité","Activity","Attività")}<select name="kind"><option value="">{all}</option><option value="junior">{kinds.fc} · {youth}</option>{Object.entries(kinds).map(([k,v])=><option value={k}>{v}</option>)}</select></label>
 <label>{t("Alter","Âge","Age","Età")}<select name="age"><option value="">{all}</option>{Array.from({length:18},(_,i)=><option>{i+1}</option>)}</select></label>
 <label>{t("Wochentag","Jour","Day","Giorno")}<select name="day"><option value="">{all}</option>{days.map((d,i)=><option value={i+1}>{d}</option>)}</select></label>
 <label>{t("Beginn ab","Dès","Starts after","Inizio dalle")}<input name="start" type="time"/></label>
@@ -44,9 +51,9 @@ const cards=["futurekids","frilingue"].map(b=>picks.find(p=>p.brand===b&&p.town=
 </form>
 <p>{t("Nur bekannte Angaben zählen bei aktiven Filtern. Entfernungen sind geschätzt. Online-Kurse erscheinen ohne Ortsfilter. Prüfe Termine und Plätze direkt beim Anbieter.","Les filtres exigent des données connues. Distances approximatives. Efface le lieu pour les cours en ligne. Vérifie dates et places auprès du club.","Filters require published details. Distances are approximate. Clear location for online classes. Confirm dates and spaces with the provider.","I filtri richiedono dati pubblicati. Distanze indicative. Cancella la località per i corsi online. Verifica date e posti con il club.")}</p>
 <h2 role="status" id="found">{name}</h2>
-<section id="matches">{sample(rows,c??undefined).map(r=><div><b>{kinds[r.k]} · {r.town}{c?" · ≈ "+Math.round(km(r,c))+" km":""}</b><h3>{r.n}</h3><a href={r.url}>{link} ↗</a></div>)}</section>
+<section id="matches">{sample(rows,c??undefined).map(r=><div><b>{kinds[r.k]} · {r.town} {r.code}{c?" · ≈ "+Math.round(km(r,c))+" km":""}</b><h3>{r.n}</h3>{r.k==="fc"&&<p>{r.directory?check:youth}</p>}<a href={r.url}>{r.directory?directory:link} ↗</a></div>)}</section>
 <button hidden id="more">{t("Mehr anzeigen","Voir plus","Show more","Mostra altri")}</button>
-<p><a href="https://pfadi.swiss/de/go/mitmachen/#Pfadi-Finder">{kinds.pfadi} · CH ↗</a> · <a href={"https://futurekids.io/activities/"+(lang==="de"?"wochenkurse":"cours-hebdomadaires")}>Futurekids · {t("Alle Wochenkurse","Tous les cours","All classes","Tutti i corsi")} ↗</a></p>
+<p><a href="https://playfootball.ch/">Play Football · SFV ↗</a> · <a href="https://firmenschweiz.ch/fussballclubs/">Firmenschweiz ↗</a> · <a href="https://pfadi.swiss/de/go/mitmachen/#Pfadi-Finder">{kinds.pfadi} · CH ↗</a> · <a href={"https://futurekids.io/activities/"+(lang==="de"?"wochenkurse":"cours-hebdomadaires")}>Futurekids · {t("Alle Wochenkurse","Tous les cours","All classes","Tutti i corsi")} ↗</a></p>
 <h2>{disclosure(lang)} · {t("Feriencamps","Camps de vacances","Holiday camps","Campi vacanze")}</h2>
 <section>{cards.map(p=>p&&<div data-brand={p.brand}><img src={p.image} alt="" loading="lazy"/><b>{p.brand==="futurekids"?"Futurekids":"friLingue"} · {p.town}</b><h3><a data-pick={p.brand} href={p.url}>{p.name}</a></h3>{p.age} · {p.dates}</div>)}</section>
 {c&&<p><a href={cityPath(lang,c)}>Camps · {name} →</a></p>}

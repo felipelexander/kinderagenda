@@ -14,11 +14,12 @@ function show({rows,places}:{rows:Row[],places:City[]}){
  const q=normalize(field("place"));
  const alias=Array.from(document.querySelectorAll<HTMLOptionElement>("#towns option")).find(o=>normalize(o.text)===q);
  const center=q&&places.find(p=>p.zip===(alias?.value||q)||normalize(p.name)===q);
- const kind=field("kind"),age=+field("age"),day=+field("day"),start=field("start");
+ const junior=field("kind")==="junior";
+ const kind=junior?"fc":field("kind"),age=+field("age"),day=+field("day"),start=field("start");
  const pool=center?nearby(rows,center).filter(r=>km(r,center)<=+field("radius")):q?[]:rows;
  const groups=new Map<string,Row[]>();
  for(const r of pool){
- if(kind&&r.k!==kind||age&&(!r.age||age<r.age[0]||age>r.age[1])||
+ if(junior&&r.directory||field("canton")&&field("canton")!==r.code||!normalize(r.n+" "+r.town).includes(normalize(field("club")))||kind&&r.k!==kind||age&&(!r.age||age<r.age[0]||age>r.age[1])||
  day&&!r.days?.includes(day)||start&&(!r.time||r.time.slice(0,5)<start)||
  field("fee")&&(r.fee==null||r.fee>+field("fee"))||field("trial")&&!r.trial)continue;
  if(!groups.has(key(r)))groups.set(key(r),[]);
@@ -33,13 +34,14 @@ function show({rows,places}:{rows:Row[],places:City[]}){
  for(const variants of [...new Set([...featured.values(),...results])].slice(0,limit)){
  const r=variants[0],card=document.createElement("div");
  function add(tag:string,text:string){const e=document.createElement(tag);e.textContent=text;card.append(e);return e}
- add("b",l.kinds[r.k]+" · "+r.town+(center?" · ≈ "+Math.round(km(r,center))+" km":""));
+ add("b",l.kinds[r.k]+" · "+r.town+(r.code?" "+r.code:"")+(center?" · ≈ "+Math.round(km(r,center))+" km":""));
  add("h3",r.n);
+ if(r.k==="fc")add("span",r.directory?l.check:l.youth);
  if(r.venue)add("span",r.venue);
  for(const v of variants){
  const info=[v.age?.join("–"),v.days?.map(n=>l.days[n-1]).join(" + "),v.time,v.trial&&l.trial,v.fee&&"CHF "+v.fee+" / "+l.term].filter(Boolean).join(" · ");
  if(info)add("p",[info,...v.dates??[]].join("\n"));
- const a=add("a",l.link+" ↗") as HTMLAnchorElement;a.href=v.url;
+ const a=add("a",(v.directory?l.directory:l.link)+" ↗") as HTMLAnchorElement;a.href=v.url;
  }
  list.append(card);
  }

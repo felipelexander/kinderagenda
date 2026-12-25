@@ -1,0 +1,54 @@
+import {key,km,nearby,type Row} from "./leisure";
+import type {City} from "./regions";
+const form=document.querySelector<HTMLFormElement>("#leisure-finder")!;
+const list=document.getElementById("matches")!;
+const status=document.getElementById("found")!;
+const more=document.getElementById("more")!;
+const l=JSON.parse(document.getElementById("clubs")!.dataset.labels!);
+const normalize=(s:string)=>s.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+function show({rows,places}:{rows:Row[],places:City[]}){
+ let limit=12;
+ function render(){
+ const data=new FormData(form);
+ const field=(k:string)=>String(data.get(k)||"");
+ const q=normalize(field("place"));
+ const alias=Array.from(document.querySelectorAll<HTMLOptionElement>("#towns option")).find(o=>normalize(o.text)===q);
+ const center=q&&places.find(p=>p.zip===(alias?.value||q)||normalize(p.name)===q);
+ const kind=field("kind"),age=+field("age"),day=+field("day"),start=field("start");
+ const pool=center?nearby(rows,center).filter(r=>km(r,center)<=+field("radius")):q?[]:rows;
+ const groups=new Map<string,Row[]>();
+ for(const r of pool){
+ if(kind&&r.k!==kind||age&&(!r.age||age<r.age[0]||age>r.age[1])||
+ day&&!r.days?.includes(day)||start&&(!r.time||r.time.slice(0,5)<start)||
+ field("fee")&&(r.fee==null||r.fee>+field("fee"))||field("trial")&&!r.trial)continue;
+ if(!groups.has(key(r)))groups.set(key(r),[]);
+ groups.get(key(r))!.push(r);
+ }
+ status.textContent=q&&!center?l.unknown:groups.size?l.result+" · "+groups.size+(center?" · "+center.name:""):l.empty;
+ list.replaceChildren();
+ more.hidden=groups.size<=limit;
+ const results=[...groups.values()];
+ const featured=new Map<string,Row[]>();
+ if(!kind&&!center)for(const group of results)if(!featured.has(group[0].k))featured.set(group[0].k,group);
+ for(const variants of [...new Set([...featured.values(),...results])].slice(0,limit)){
+ const r=variants[0],card=document.createElement("div");
+ function add(tag:string,text:string){const e=document.createElement(tag);e.textContent=text;card.append(e);return e}
+ add("b",l.kinds[r.k]+" · "+r.town+(center?" · ≈ "+Math.round(km(r,center))+" km":""));
+ add("h3",r.n);
+ if(r.venue)add("span",r.venue);
+ for(const v of variants){
+ const info=[v.age?.join("–"),v.days?.map(n=>l.days[n-1]).join(" + "),v.time,v.trial&&l.trial,v.fee&&"CHF "+v.fee+" / "+l.term].filter(Boolean).join(" · ");
+ if(info)add("p",[info,...v.dates??[]].join("\n"));
+ const a=add("a",l.link+" ↗") as HTMLAnchorElement;a.href=v.url;
+ }
+ list.append(card);
+ }
+ document.querySelectorAll<HTMLElement>("[data-brand]").forEach(el=>el.hidden=!!kind&&el.dataset.brand!==(kind==="futurekids"?"futurekids":"frilingue"));
+ }
+ form.oninput=()=>{limit=12;render()};
+ form.onsubmit=e=>{e.preventDefault();render()};
+ form.onreset=()=>setTimeout(()=>{limit=12;render()},0);
+ more.onclick=()=>{limit+=12;render()};
+ render();
+}
+fetch("/freizeit.json").then(r=>r.json()).then(show).catch(()=>{status.textContent=l.error});

@@ -30,7 +30,7 @@ const cards=["futurekids","frilingue"].map(b=>picks.find(p=>p.brand===b&&p.town=
 <article id="clubs" data-labels={JSON.stringify(labels)}>
 <header><div><a href={leisurePath(lang)}>{leisureLabel(lang)} ↗</a>
 <h1>{title}</h1><p>{description}</p></div><img src="/brands/spike.webp" alt="" width="300" height="210"/></header>
-<form id="finder">
+<form id="leisure-finder">
 <label>{t("Ort oder PLZ","Lieu ou NPA","Town or postcode","Località o NPA")}<input name="place" list="towns" value={c?.zip??""} placeholder="8001"/></label>
 <datalist id="towns">{cities.map(x=><option value={x.zip}>{townName(x.name,lang)}</option>)}</datalist>
 <label>{t("Umkreis","Rayon","Radius","Raggio")}<select name="radius">{[5,10,25,50,100].map(n=><option selected={n===25} value={n}>{n} km</option>)}</select></label>
@@ -73,5 +73,5 @@ section img{width:100%;height:160px;object-fit:cover;border-radius:12px;margin-b
 nav{margin-bottom:2rem}
 </style>
 <script>
- import "../lib/finder";
+ import "../lib/leisureFinder";
 </script>

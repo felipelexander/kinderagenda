@@ -30,6 +30,7 @@ export type EventItem = {
   organizer_name: string | null;
   source_label: string | null;
   own_offer: boolean;
+  camp_kind?: string | null; // gesetzt bei Camps (daycamp.ch), siehe lib/indexing.ts
   attraction_id: string | null;
   lat: number | null;
   lon: number | null;

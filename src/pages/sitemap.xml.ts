@@ -1,3 +1,4 @@
+import { eventIndexable } from "../lib/indexing";
 import type { APIRoute } from "astro";
 import { loadStories, storiesPath, storyPath } from "../lib/stories";
 import { loadData, placeHasPage, IS_DEMO, cantonsWithPage, localitiesWithPage } from "../lib/data";
@@ -76,7 +77,8 @@ export const GET: APIRoute = async ({ site }) => {
   const stories = await loadStories();
   for (const l of LANGS) if (stories.some((x) => x.lang === l)) groups.push({ [l]: storiesPath(l) });
   for (const x of stories) groups.push({ [x.lang]: storyPath(x) });
-  for (const e of events) groups.push(Object.fromEntries(LANGS.filter((l) => hasLang(e, l)).map((l) => [l, eventPath(l, e)])));
+  // Termine nur, wenn indexierbar (src/lib/indexing.ts)
+  for (const e of events) groups.push(Object.fromEntries(LANGS.filter((l) => eventIndexable(e, l)).map((l) => [l, eventPath(l, e)])));
 
   const body = IS_DEMO ? "" : groups.flatMap((g) => {
     const entries = Object.entries(g) as [Lang, string][];

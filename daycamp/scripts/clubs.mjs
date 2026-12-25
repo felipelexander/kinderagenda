@@ -76,12 +76,16 @@ function scouts(id,html){
  const href=block.match(/href="https:\/\/www\.pfadibern\.ch\/abteilung\/([a-z0-9%_-]+)"/i)?.[1];
  if(!href)continue;
  const n=text(block.match(/>([^<>]{2,95})</)?.[1]||"");
- add(n,n.replace("Bolligen-Ittigen","Bolligen").replace("Stettlen-Vechigen","Stettlen").replace("Täuffelen-Ins","Täuffelen").replace("Schönbühl-Jegenstorf","Jegenstorf").replace("Brienz-M'ring","Brienz"),href);
+ add(n,n.replace("Drei Linden","Langenthal").replace("Bolligen-Ittigen","Bolligen").replace("Stettlen-Vechigen","Stettlen").replace("Täuffelen-Ins","Täuffelen").replace("Schönbühl-Jegenstorf","Jegenstorf").replace("Brienz-M'ring","Brienz"),href);
  }
  if(id==="e6")for(const m of html.matchAll(/<h4 class="box-heading">(.*?)<\/h4><div class="box-description">(\d{4})/g))add(m[1],m[2]);
  if(id==="k8")for(const block of html.split(/<h4[^>]*>/).slice(1)){
- const zip=block.match(/Einzugsgebiet<\/p>\s*<p[^>]*>\s*(\d{4})/)?.[1];
- if(zip)add(block.split("</h4>")[0],zip);
+ const name=text(block.split("</h4>")[0]);
+ const area=block.match(/Einzugsgebiet<\/p>\s*<p[^>]*>([^<]*)/)?.[1]||"";
+ // Prefer the named locality over the first postcode in a large catchment area.
+ const towns=[...text(area).matchAll(/(\d{4}) ([^,]+)/g)];
+ const match=towns.find(m=>norm(name).includes(norm(m[2].replace(/ [A-Z]{2}$/,""))))||towns[0];
+ if(match)add(name,match[1]);
  }
  if(id==="k11")for(const block of html.split("<h3>").slice(1)){
  const n=block.match(/<strong>([^<]+?)\s*-\s*\d{4}/)?.[1];

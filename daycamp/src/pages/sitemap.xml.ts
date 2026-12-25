@@ -1,3 +1,4 @@
+import {leisurePath} from "../lib/leisure";
 import {detail} from "../lib/premium";
 import {availablePromos,promoPath} from "../lib/promotions";
 import {stays} from "../lib/stays";
@@ -23,6 +24,7 @@ export const GET: APIRoute = async ({ site }) => {
   const all = await loadDayCamps();
   const abs = (p: string) => new URL(p, site).href;
   const groups: Record<string, string>[] = [
+    ...[null,...cities].map(c=>Object.fromEntries(DC_LANGS.map(l=>[l,leisurePath(l,c)]))),
     ...[...new Set(stays("de").map(s=>s.group))].map(g=>Object.fromEntries(DC_LANGS.map(l=>[l,detail(g,l)]))),
     ...availablePromos(all).map(i=>Object.fromEntries(DC_LANGS.map(l=>[l,promoPath(i,l)]))),
     ...kinds.map(k=>Object.fromEntries(DC_LANGS.map(l=>[l,stayPath(k,l)]))),

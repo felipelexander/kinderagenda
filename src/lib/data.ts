@@ -25,8 +25,10 @@ async function fromSupabase(): Promise<Data> {
   }
   const sb = createClient(url, key, { db: { schema: "kinderagenda" } });
   const now = new Date().toISOString();
-  // Vergangene Events bis 12 Monate zurück: nur für ihre eigene Seite (Hinweis «vorbei»).
-  const since = new Date(Date.now() - 365 * 864e5).toISOString();
+  // Vergangene Events bis 18 Monate zurück: nur für ihre eigene Seite (Hinweis «vorbei»).
+  // 18 statt 12 Monate (25.12.2026): Ein Jahresanlass wird oft erst kurz vorher angekündigt;
+  // so bleibt seine Seite stehen, bis die nächste Ausgabe da ist und dieselbe Adresse übernimmt.
+  const since = new Date(Date.now() - 548 * 864e5).toISOString();
   const [p, c, e] = await Promise.all([
     sb.from("places").select("id,canton,name_de,name_fr,name_it,name_en,slug_de,slug_fr,slug_it,slug_en"),
     sb.from("categories").select("key,name_de,name_fr,name_it,name_en"),

@@ -11,8 +11,15 @@ import { slugify } from "./i18n";
 // gutes Ranking (Mercatino Brione: Platz 4) nicht mit dem Datum verschwindet. Kommt dasselbe
 // Event wieder (gleicher Titel und Ort), übernimmt die neue Ausgabe dieselbe Adresse.
 
+// Jahreszahl und Ausgabe zählen nicht zum Titel: «Weihnachtsmarkt 2027» und «8. Weihnachtsmarkt»
+// sind dieselbe Serie wie «Weihnachtsmarkt» und übernehmen ihre Adresse (25.12.2026).
+export const seriesTitle = (t: string) =>
+  t.replace(/\b(19|20)\d{2}\b/g, " ")
+    .replace(/^\s*\d{1,3}\s*(\.|e|ème|ª|°|th|st|nd|rd)\s+/i, " ")
+    .replace(/\s+[–-]\s*$/, "").replace(/\s+/g, " ").trim();
+
 const key = (e: EventItem) =>
-  [e.title, e.venue_name ?? e.locality ?? "", e.canton ?? ""].map((s) => s.trim().toLowerCase()).join("|");
+  [seriesTitle(e.title), e.venue_name ?? e.locality ?? "", e.canton ?? ""].map((s) => s.trim().toLowerCase()).join("|");
 
 const same = <T,>(xs: T[]) => xs.every((x) => x === xs[0]);
 const endOf = (e: EventItem) => e.ends_at ?? e.starts_at;

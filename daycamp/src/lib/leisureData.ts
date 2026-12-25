@@ -20,7 +20,7 @@ function pins(k:string,list:(string|number)[][],url:string){
 }
 export const rows:Row[]=[
  ...seed.flatMap(r=>{
- const loc=cities.find(c=>c.name===r.town);
+ const loc=r.zip?postal.find(p=>p.zip===r.zip):cities.find(c=>c.name===r.town);
  if((!loc&&r.town!=="Online")||(missing as string[]).includes(r.url))return [];
  const dates=r.dates?.filter(d=>"20"+d.slice(-8).split(".").reverse().join("-")>=today);
  if(dates&&!dates.length)return [];

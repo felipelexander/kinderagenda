@@ -4,7 +4,7 @@ import type {DcLang} from "./site";
 const actionBox=document.querySelector<HTMLElement>("#mail-action")!;
 const lang=actionBox.dataset.lang as DcLang;
 const t=(...args:[string,string,string,string])=>tr(lang,...args);
-const failed=t("Der Versand ist momentan nicht erreichbar. Bitte später erneut versuchen oder info@frilingue.ch kontaktieren.","Service indisponible. Réessayez plus tard ou contactez info@frilingue.ch.","Service unavailable. Try later or contact info@frilingue.ch.","Servizio non disponibile. Riprova più tardi o contatta info@frilingue.ch.");
+const failed=t("Der Versand ist momentan nicht erreichbar. Bitte später erneut versuchen oder hello@daycamp.ch kontaktieren.","Service indisponible. Réessayez plus tard ou contactez hello@daycamp.ch.","Service unavailable. Try later or contact hello@daycamp.ch.","Servizio non disponibile. Riprova più tardi o contatta hello@daycamp.ch.");
 async function send(payload:object){
  const key=import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
  const res=await fetch(import.meta.env.PUBLIC_SUPABASE_URL+"/functions/v1/daycamp-alerts",{

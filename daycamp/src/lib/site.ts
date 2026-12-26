@@ -17,7 +17,7 @@ export const SITE = {
 export const OPERATOR = {
   name: "frilingue GmbH",
   address: "Stöckackerstrasse 93, 3018 Bern",
-  email: "info@frilingue.ch",
+  email: "hello@daycamp.ch",
   responsible: "Philipp Weber",
 };
 

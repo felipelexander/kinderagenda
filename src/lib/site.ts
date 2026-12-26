@@ -20,7 +20,7 @@ export const stayLink = (canton: string | null) => (canton && STAY[canton]) || n
 export const OPERATOR = {
   name: "frilingue GmbH" as string | null,
   address: "Stöckackerstrasse 93, 3018 Bern" as string | null, // wie auf family-hostel.ch
-  email: "info@frilingue.ch" as string | null,
+  email: "hello@familymap.ch" as string | null,
   responsible: "Philipp Weber" as string | null,
   uid: null as string | null,         // UID/Handelsregister, falls vorhanden (optional)
 };

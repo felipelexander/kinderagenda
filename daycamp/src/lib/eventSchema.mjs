@@ -57,6 +57,16 @@ const providerSites = {
   "kleine kunstschule": "https://www.kleinekunstschule.ch/",
   "philosophisch-naturwissenschaftliche fakultät der universität basel": "https://www.unibas.ch/",
   "reiten (er)leben, antonia koller": "https://www.reiten-erleben.ch/",
+  "fundación real madrid clinics": "https://frmclinics.ch/",
+  "intersoccer": "https://www.intersoccer.ch/",
+  "camp4you": "https://camp4you.ch/",
+  "page to stage": "https://www.pagetostage.ch/",
+  "all sport association": "https://asasummercamp.allsportassociation.ch/",
+  "asa summer camp": "https://asasummercamp.allsportassociation.ch/",
+  "thuner ferienpass": "https://thunerferienpass.feriennet.projuventute.ch/",
+  "kanton st.gallen": "https://www.sg.ch/",
+  "kanton st.gallen, amt für sport": "https://www.sg.ch/",
+  "amt für sport st.gallen": "https://www.sg.ch/",
 };
 
 export function organizerWebsite(camp) {

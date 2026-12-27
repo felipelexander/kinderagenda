@@ -59,6 +59,7 @@ const cards=["futurekids","frilingue"].map(b=>picks.find(p=>p.brand===b&&p.town=
 <button type="reset">{t("Zurücksetzen","Réinitialiser","Reset","Ripristina")}</button>
 </form>
 <p>{t("Nur bekannte Angaben zählen bei aktiven Filtern. Entfernungen sind geschätzt. Online-Kurse erscheinen ohne Ortsfilter. Prüfe Termine und Plätze direkt beim Anbieter.","Les filtres exigent des données connues. Distances approximatives. Efface le lieu pour les cours en ligne. Vérifie dates et places auprès du club.","Filters require published details. Distances are approximate. Clear location for online classes. Confirm dates and spaces with the provider.","I filtri richiedono dati pubblicati. Distanze indicative. Cancella la località per i corsi online. Verifica date e posti con il club.")}</p>
+<p>{t("OpenSunday findet saisonal statt. Prüfe beim Standort die nächsten Sonntage und die zugelassenen Schulstufen.","OpenSunday est saisonnier. Vérifiez les dimanches et les classes admises sur le site local.","OpenSunday is seasonal. Check dates and eligible school years with each venue.","OpenSunday è stagionale. Verifica le domeniche e le classi ammesse presso la sede.")}</p>
 <h2 role="status" id="found">{name}</h2>
 <section id="matches">{sample(rows,c??undefined).map(r=><div><b>{kinds[r.k]} · {r.town} {r.code}{c?" · ≈ "+Math.round(km(r,c))+" km":""}</b><h3>{r.n}</h3>{r.k==="fc"&&<p>{r.directory?check:youth}</p>}<a href={r.url}>{r.directory?directory:link} ↗</a></div>)}</section>
 <button hidden id="more">{t("Mehr anzeigen","Voir plus","Show more","Mostra altri")}</button>
@@ -85,7 +86,7 @@ section :global(div){background:white;border:1px solid #d8e2dc;padding:1.1rem;bo
 section :global(b){color:#146051;font-size:.9rem}
 section :global(button){display:block;margin-top:1rem}section :global(a){display:block;margin:.5rem 0}section :global(h3){margin:.6rem 0}
 section :global(p){border-top:1px solid #ddd;padding-top:.6rem;white-space:pre-line}
-section img{width:100%;height:160px;object-fit:cover;border-radius:12px;margin-bottom:.7rem}
+section :global(img){width:100%;height:160px;object-fit:cover;border-radius:12px;margin-bottom:.7rem}
 nav{margin-bottom:2rem}
 </style>
 <script>

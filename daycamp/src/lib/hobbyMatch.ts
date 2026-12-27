@@ -15,7 +15,7 @@ export function suggest(kind:string,age:number,center?:Point){
  if(kind==="tennis")return /tennis/i.test(p.name)?4:0;
  if(kind==="swim")return /beach/i.test(p.name)?3:0;
  if(["climb","pfadi","jubla","cevi","ride"].includes(kind))return p.tags.includes("adventure")?3:0;
- return p.tags.includes("sport")?2:0;
+ return p.tags.includes("adventure")?2:0;
  };
  const distance=(p:Idea)=>center&&p.lat&&p.lon?km({lat:p.lat,lon:p.lon},center):Infinity;
  const ranked=ideas.filter(score).sort((a,b)=>score(b)-score(a)||distance(a)-distance(b)||a.start.localeCompare(b.start));

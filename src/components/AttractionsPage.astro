@@ -20,7 +20,7 @@ import { MT, mapPath } from "../lib/map";
     <nav class="crumbs"><a href={homePath(lang)}>{G.siteName}</a></nav>
     <h1>{T.title}</h1>
     <p>{T.lead}</p>
-    <p class="tlinks"><a href={themePath(lang, "rain")}>☂ {THT.rain[lang].h1}</a> · <a href={mapPath(lang)}>◎ {MT[lang].nav}</a></p>
+    <p class="tlinks"><a href={themePath(lang, "rain")}>☂ {THT.rain[lang].h1}</a> · <a href={themePath(lang, "museum")}>🏛 {THT.museum[lang].h1}</a> · <a href={mapPath(lang)}>◎ {MT[lang].nav}</a></p>
     <p class="stats"><span id="acount">{T.count(list.length)}</span></p>
   </div></section>
   <div class="wrap body">

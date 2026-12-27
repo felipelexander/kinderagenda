@@ -4,11 +4,12 @@ import type { Lang, EventItem, Hike, Attraction } from "./types";
 import { prefix } from "./i18n";
 import { attractionsPath } from "./attractions";
 
-export type ThemeKey = "rain" | "christmas" | "winter" | "free" | "stroller" | "toddler";
-export const THEMES: ThemeKey[] = ["rain", "christmas", "winter", "free", "stroller", "toddler"];
+export type ThemeKey = "rain" | "museum" | "christmas" | "winter" | "free" | "stroller" | "toddler";
+export const THEMES: ThemeKey[] = ["rain", "museum", "christmas", "winter", "free", "stroller", "toddler"];
 
 const SEG: Record<ThemeKey, Record<Lang, string>> = {
   rain: { de: "regenwetter", fr: "temps-de-pluie", it: "pioggia", en: "rainy-day" },
+  museum: { de: "museen", fr: "musees", it: "musei", en: "museums" },
   christmas: { de: "weihnachten", fr: "noel", it: "natale", en: "christmas" },
   winter: { de: "winter", fr: "hiver", it: "inverno", en: "winter" },
   free: { de: "gratis", fr: "gratuit", it: "gratis", en: "free" },
@@ -16,13 +17,16 @@ const SEG: Record<ThemeKey, Record<Lang, string>> = {
   toddler: { de: "kleinkinder", fr: "tout-petits", it: "piccoli", en: "toddlers" },
 };
 export const SEGS = SEG;
-// Regenwetter hängt unter den Ausflugszielen, die saisonalen Seiten liegen oben
-export const themePath = (lang: Lang, k: ThemeKey) => (k === "rain" ? `${attractionsPath(lang)}/${SEG.rain[lang]}` : `${prefix(lang)}/${SEG[k][lang]}`);
+// Regenwetter und Museen hängen unter den Ausflugszielen, die saisonalen Seiten liegen oben
+export const UNDER_ATTRACTIONS: ThemeKey[] = ["rain", "museum"];
+export const themePath = (lang: Lang, k: ThemeKey) => (UNDER_ATTRACTIONS.includes(k) ? `${attractionsPath(lang)}/${SEG[k][lang]}` : `${prefix(lang)}/${SEG[k][lang]}`);
 
 const XMAS = /weihnacht|kerzenzieh|christkind|chlaus|coulage de bougies|bougies|candele|candle[- ]dipping|advent|samichlaus|nikolaus|christkind|krippe|grittib|lebkuchen|guetzli|noël|noel|saint-nicolas|st-nicolas|biscôme|natale|avvento|babbo|presepe|christmas|santa/i;
 const WINTER = /schlitt|\bski|snowboard|schnee|eislauf|schlittschuh|eisbahn|iglu|luge|patin|neige|raquette|slitt|pattin|\bneve\b|ciaspol|snow|skating|sledg|\bwinter(?!thur)|hiver|inverno/i; // nicht: Winterthur, Genève
 const SNOW = /schlitt|eisbahn|eislauf|schlittschuh|patinoire|pattinaggio|ice rink|luge|slitt|sledg|snowtubing|snow tubing|skilift|t[ée]l[ée]ski|jardin des neiges|snowpark|funslope|eishalle|eisfeld/i;
 const SNOW_TEXT = /eisbahn|schlittschuh|patinoire|pista di pattinaggio|ice rink|snowtubing|snow tubing|skilift|t[ée]l[ée]ski|übungslift|skifahren|skischule|école de ski|scuola di sci|ski school|schlittelweg|schlittelbahn|eishalle|eisfeld|eislauf|patinage/i; // nicht «piste de luge»: Sommerrodelbahnen
+// Museen für Kinder (27.12.2026, Sistrix: «museen für kinder» Platz 20): Museen und Science Center
+const MUSEUM = new Set(["museum", "science"]);
 // von Natur aus drinnen; ausdrücklich "eher bei schönem Wetter" (rain_ok = false) bleibt draussen
 const INDOOR = new Set(["museum", "science", "indoor"]);
 // Gratis: Preis 0 oder ausdrücklich "gratis/Eintritt frei" in der Preisangabe (nicht "frei" allein: freiwillig, Freitag …)
@@ -34,6 +38,7 @@ const evText = (e: EventItem, lang: Lang) => `${e.title} ${e[`summary_${lang}`] 
 
 export function themeItems(k: ThemeKey, lang: Lang, d: { events: EventItem[]; hikes: Hike[]; attractions: Attraction[] }) {
   if (k === "rain") return { events: [], hikes: [], attractions: d.attractions.filter((a) => a.rain_ok === true || (a.rain_ok == null && INDOOR.has(a.kind))) };
+  if (k === "museum") return { events: [], hikes: [], attractions: d.attractions.filter((a) => MUSEUM.has(a.kind)) };
   if (k === "free") return { events: d.events.filter(isFree), hikes: [], attractions: [] };
   if (k === "stroller") return { events: [], hikes: d.hikes.filter((h) => h.stroller_ok === true), attractions: d.attractions.filter((a) => a.stroller_ok === true) };
   if (k === "toddler") return { events: d.events.filter((e) => small(e.age_min)), hikes: d.hikes.filter((h) => small(h.min_age)), attractions: d.attractions.filter((a) => small(a.age_min)) };
@@ -68,6 +73,32 @@ export const THT: Record<ThemeKey, Record<Lang, Txt>> = {
       desc: "What to do with kids when it rains? Museums, science centres, pools and indoor play across Switzerland – by canton.",
       intro: ["Rain doesn't have to spoil a family day. These places are mostly indoors: hands-on museums, science centres, pools and indoor play.", "All details come from the official websites. Please check opening hours and prices there before you go."],
       events: "", hikes: "", attractions: "Places for rainy days", empty: "No entries yet." },
+  },
+  museum: {
+    de: { nav: "Museen", title: "Museen für Kinder in der Schweiz", h1: "Museen für Kinder in der Schweiz",
+      desc: "Kindermuseen, Science Center und Museen zum Anfassen in der ganzen Schweiz – nach Kanton, mit Alter und Anreise. Ideal für Regentage.",
+      intro: ["Ein gutes Museum für Kinder lädt zum Anfassen, Ausprobieren und Mitmachen ein: Dinosaurier aus der Nähe sehen, Experimente selbst auslösen, in alte Zeiten eintauchen oder Spielzeug von früher entdecken. Hier stehen Kindermuseen, Science Center und Museen mit Angeboten für Familien aus der ganzen Schweiz, nach Kanton geordnet.",
+        "Jede Seite nennt, ab welchem Alter sich der Besuch lohnt, ob er sich für Regentage eignet, ob der Kinderwagen mitkommt und wie man mit Bahn und Bus hinkommt. So findest du schnell ein Museum, das zum Alter deiner Kinder passt.",
+        "Alle Angaben stammen von den offiziellen Websites der Museen. Öffnungszeiten, Preise und Sonderausstellungen ändern sich – bitte vor dem Besuch dort nachsehen."],
+      events: "", hikes: "", attractions: "Museen nach Kanton", empty: "Noch keine Einträge." },
+    fr: { nav: "Musées", title: "Musées pour enfants en Suisse", h1: "Musées pour enfants en Suisse",
+      desc: "Musées pour enfants, centres scientifiques et musées interactifs dans toute la Suisse – par canton, avec âge et accès. Idéal par temps de pluie.",
+      intro: ["Un bon musée pour enfants invite à toucher, essayer et participer: voir des dinosaures de près, lancer soi-même des expériences, plonger dans le passé ou découvrir les jouets d'autrefois. Voici des musées pour enfants, des centres scientifiques et des musées avec des offres pour les familles dans toute la Suisse, classés par canton.",
+        "Chaque page indique à partir de quel âge la visite vaut la peine, si elle convient par temps de pluie, si la poussette passe et comment s'y rendre en train et en bus. Tu trouves ainsi vite un musée adapté à l'âge de tes enfants.",
+        "Toutes les informations proviennent des sites officiels des musées. Horaires, prix et expositions temporaires changent – vérifie-les avant ta visite."],
+      events: "", hikes: "", attractions: "Musées par canton", empty: "Pas encore d'entrées." },
+    it: { nav: "Musei", title: "Musei per bambini in Svizzera", h1: "Musei per bambini in Svizzera",
+      desc: "Musei per bambini, science center e musei interattivi in tutta la Svizzera – per cantone, con età e come arrivare. Ideali nei giorni di pioggia.",
+      intro: ["Un buon museo per bambini invita a toccare, provare e partecipare: vedere i dinosauri da vicino, fare esperimenti, tuffarsi nel passato o scoprire i giocattoli di una volta. Qui trovi musei per bambini, science center e musei con offerte per le famiglie in tutta la Svizzera, ordinati per cantone.",
+        "Ogni pagina indica da che età vale la pena la visita, se è adatta ai giorni di pioggia, se si passa con il passeggino e come arrivare in treno e in bus. Così trovi in fretta un museo adatto all'età dei tuoi figli.",
+        "Tutte le informazioni vengono dai siti ufficiali dei musei. Orari, prezzi e mostre temporanee cambiano – controllali prima della visita."],
+      events: "", hikes: "", attractions: "Musei per cantone", empty: "Ancora nessuna voce." },
+    en: { nav: "Museums", title: "Museums for kids in Switzerland", h1: "Museums for kids in Switzerland",
+      desc: "Children's museums, science centres and hands-on museums across Switzerland – by canton, with ages and how to get there. Perfect for rainy days.",
+      intro: ["A good museum for children invites them to touch, try and join in: seeing dinosaurs up close, setting off experiments, travelling back in time or discovering toys from the past. Here are children's museums, science centres and family-friendly museums from all over Switzerland, sorted by canton.",
+        "Each page says from what age a visit is worthwhile, whether it suits a rainy day, whether you can bring a pushchair and how to get there by train and bus. That way you quickly find a museum that fits your children's ages.",
+        "All details come from the museums' official websites. Opening hours, prices and temporary exhibitions change – please check there before you go."],
+      events: "", hikes: "", attractions: "Museums by canton", empty: "No entries yet." },
   },
   christmas: {
     de: { nav: "Weihnachten", title: "Weihnachten mit Kindern: Advent, Samichlaus & Märkte", h1: "Weihnachten und Advent mit Kindern",

@@ -1,0 +1,40 @@
+---
+import {tr} from "../lib/translate";
+const {lang}=Astro.props;
+const t=(...v:[string,string,string,string])=>tr(lang,...v);
+---
+<aside id="preferences" data-ok={t("Gespeichert","Enregistré","Saved","Salvato")} data-restored={t("Geladen","Chargé","Loaded","Caricato")} data-empty={t("Kein Profil gespeichert","Aucun profil","No saved profile","Nessun profilo")} data-fail={t("Speicher nicht verfügbar","Stockage indisponible","Storage unavailable","Memoria non disponibile")}>
+<strong>{t("Familienprofil","Profil familial","Family profile","Profilo famiglia")}</strong>
+<p>{t("Alter, Ort, Umkreis, Budget, Zeiten und Interessen bleiben auf diesem Gerät. Keine Namen oder GPS-Daten.","Âges, lieu, rayon, budget, horaires et intérêts restent sur cet appareil. Aucun nom ni GPS.","Ages, town, radius, budget, hours and interests stay on this device. No names or GPS data.","Età, località, raggio, budget, orari e interessi restano su questo dispositivo. Niente nomi o GPS.")}</p>
+<button id="store-family">{t("Profil speichern","Enregistrer","Save profile","Salva profilo")}</button>
+<button id="load-family">{t("Profil laden","Charger","Load profile","Carica profilo")}</button>
+<button id="forget-family">{t("Profil löschen","Supprimer","Delete profile","Elimina profilo")}</button>
+<output aria-live="polite"></output>
+</aside>
+<style>aside{padding:1rem;border-radius:16px;background:#fff3ca;margin-block:1rem}button{background:#153d39;color:white;border:0;padding:.7rem 1rem;cursor:pointer;border-radius:12px;margin:.3rem;font:inherit}output{display:block}</style>
+<script>
+ const profile=document.querySelector<HTMLElement>("#preferences")!;
+ const msg=profile.querySelector("output")!;
+ const key="daycamp.family.v1";
+ const fields=()=>Array.from(document.querySelectorAll<HTMLInputElement|HTMLSelectElement>("#family .years,#origin,#radius,#budget,#drop,#pick,#interest,#course,#weekly"));
+ profile.onclick=e=>{
+ if(!(e.target instanceof HTMLButtonElement))return;
+ try{
+ const values=fields();
+ if(e.target.id==="store-family"){
+ if(!values.every(v=>v.reportValidity()))return;
+ localStorage.setItem(key,JSON.stringify(values.map(v=>v.value)));
+ msg.textContent=profile.dataset.ok!;
+ }else if(e.target.id==="forget-family"){
+ localStorage.removeItem(key);msg.textContent=profile.dataset.empty!;
+ }else{
+ const data=JSON.parse(localStorage.getItem(key)||"null");
+ if(!Array.isArray(data)||data.length!==values.length){msg.textContent=profile.dataset.empty!;return}
+ values.forEach((v,i)=>{v.value=data[i]});
+ document.getElementById("origin")!.dispatchEvent(new Event("change"));
+ values.forEach(v=>v.dispatchEvent(new Event("input")));
+ msg.textContent=profile.dataset.restored!;
+ }
+ }catch{msg.textContent=profile.dataset.fail!}
+ };
+</script>

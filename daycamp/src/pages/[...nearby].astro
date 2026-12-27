@@ -18,7 +18,7 @@ const {lang,c}=Astro.props as {lang:DcLang;c:City};
 const t=(...v:[string,string,string,string])=>tr(lang,...v);
 const alternates=Object.fromEntries(DC_LANGS.map(l=>[l,cityPath(l,c)]));
 const name=townName(c.name,lang);
-const title=t("Feriencamps rund um ","Camps de vacances autour de ","Day camps near ","Campi diurni vicino a ")+name;
+const title=t("Ferienbetreuung und Camps rund um ","Accueil et camps de vacances autour de ","Holiday childcare and camps near ","Assistenza e campi vacanze vicino a ")+name;
 const distance=(p:{lat:number;lon:number})=>111.2*Math.hypot((p.lon-c.lon)*Math.cos(c.lat*Math.PI/180),p.lat-c.lat);
 const points=sessions(await loadDayCamps(),lang).flatMap(row=>{
  const {lat,lon}=locate(row.d);
@@ -32,6 +32,13 @@ const prices=stats(priceRows(rows).filter(r=>r.d.half_day===false));
 const description=title+" · "+best.length+" Camps · "+radius+" km · "+t("Termine, Alter und Preise im Vergleich","Dates, âges et tarifs","Compare dates, ages and prices","Date, età e prezzi");
 const today=day(new Date().toISOString());
 const holidays=schoolCalendar.filter(p=>p.canton===c.code&&(!p.town||p.town===c.name)&&!p.region&&p.end>=today).sort((a,b)=>a.start.localeCompare(b.start)).slice(0,3);
+const care=holidays.map(p=>{
+ const matches=rows.filter(({d})=>day(d.starts_at)>=p.start&&day(d.starts_at)<=p.end&&d.ends_at&&day(d.ends_at)<=p.end&&day(d.starts_at)>=today);
+ const full=matches.filter(({d})=>d.half_day===false);
+ const lunch=full.filter(({d})=>d.lunch_included);
+ const options=unique([...lunch,...full,...matches]).slice(0,4);
+ return {p,full,lunch,options};
+});
 const x=(p:City|typeof points[number])=>(p.lon-5.8)*150;
 const y=(p:City|typeof points[number])=>(47.9-p.lat)*220;
 ---
@@ -49,7 +56,15 @@ const y=(p:City|typeof points[number])=>(47.9-p.lat)*220;
 <small>© <a href="https://github.com/codeforgermany/click_that_hood/blob/main/public/data/switzerland.geojson">Click That 'Hood</a> · <a href="https://www.geonames.org/">GeoNames</a> <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small>
 <h2>{t("Schulferien","Vacances scolaires","School holidays","Vacanze scolastiche")} · <a href={route(lang,c.code)}>{c.code} →</a></h2>
 <p>{t("Daten bei der Schule prüfen. 2028 provisorisch.","Vérifiez auprès de l’école. 2028 provisoire.","Confirm with your school. 2028 provisional.","Verifica con la scuola. 2028 provvisorio.")}</p>
-{holidays.map(p=><p>{seasons[p.season][DC_LANGS.indexOf(lang)]} · {dateLabel(lang,p.start,p.end)}</p>)}
+<div class="cards" id="care">{care.map(({p,full,lunch,options})=><section><h3>{seasons[p.season][DC_LANGS.indexOf(lang)]}</h3>
+ <p>{dateLabel(lang,p.start,p.end)} · {radius} km</p>
+ <a href={plannerPath(lang)+"?"+new URLSearchParams({from:p.start,until:p.end,canton:c.code,town:c.name})}>{t("Ferien planen","Planifier les vacances","Plan holidays","Pianifica le vacanze")} →</a>
+ <p>{t("Ganztags","Journée complète","Full day","Giornata intera")} · {full.length}<br/>{t("Davon mit Mittagessen","Dont repas inclus","Including lunch","Di cui con pranzo")} · {lunch.length}</p>
+ {options.length===0&&<p>{t("Noch keine passenden Termine","Aucune date correspondante","No matching dates yet","Nessuna data corrispondente")}</p>}
+ {options.map(({group,d})=><p><a href={group.dates?sessionPathFor(d,lang):pathFor(group,lang)}>{d.title}</a>{isOwn(d)&&<mark> · {disclosure(lang)}</mark>}<br/>{[d.locality,dateLabel(lang,d.starts_at,d.ends_at),ageLabel(d,lang),d.day_start&&d.day_end?d.day_start.slice(0,5)+"–"+d.day_end.slice(0,5):"",d.lunch_included?t("inkl. Essen","repas inclus","lunch included","pranzo incluso"):"",d.price_chf!=null&&!d.price_note?"CHF "+d.price_chf:""].filter(Boolean).join(" · ")}<br/><a href={plannerPath(lang)+"?camp="+encodeURIComponent(d.id)}>＋ {t("Planen","Planifier","Plan","Pianifica")}</a></p>)}
+ </section>
+)}</div>
+<a href={plannerPath(lang)}>{t("Betreuungszeiten und Geschwister prüfen","Comparer les horaires pour la fratrie","Check hours and sibling options","Verifica orari e opzioni per fratelli")} →</a>
 <h2>{t("Die nächsten Standorte","Sites les plus proches","Closest locations","Sedi più vicine")}</h2>
 {prices&&prices.n>=3&&<p><a href={route(lang,"prices")}>{t("Median pro Ganztag","Médiane par journée complète","Median per full day","Mediana per giornata intera")}</a> · CHF {prices.median} (n = {prices.n})</p>}
 <div class="cards">{picks.map(({group,d,km})=><section>

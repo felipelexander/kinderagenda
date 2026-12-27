@@ -1,0 +1,26 @@
+---
+import {tr} from "../lib/translate";
+const {lang}=Astro.props;
+const t=(...v:[string,string,string,string])=>tr(lang,...v);
+const questions=[
+ [t("Was macht am meisten Spass?","Qu’est-ce qui plaît le plus ?","What sounds fun?","Cosa ti piace di più?"),"fc tennis gym swim climb","ride pfadi cevi jubla","futurekids",t("Bewegen","Bouger","Moving","Muoversi"),t("Natur","Nature","Nature","Natura"),t("Erfinden","Inventer","Inventing","Inventare")],
+ [t("Wo am liebsten?","Où ?","Where?","Dove?"),"swim","pfadi ride fc tennis cevi jubla","climb gym futurekids",t("Im Wasser","Dans l’eau","In water","In acqua"),t("Draussen","Dehors","Outside","Fuori"),t("Drinnen","Dedans","Inside","Dentro")],
+ [t("Mit wem?","Avec qui ?","With whom?","Con chi?"),"fc pfadi jubla cevi","tennis climb","swim gym ride futurekids",t("Team","Équipe","Team","Squadra"),t("Zu zweit","À deux","A partner","In coppia"),t("Im eigenen Tempo","À mon rythme","At my pace","Al mio ritmo")],
+ [t("Was klingt spannend?","Quel défi ?","Which challenge?","Quale sfida?"),"ride","climb gym","futurekids pfadi cevi jubla",t("Tiere","Animaux","Animals","Animali"),t("Höhe","Hauteur","Heights","Altezza"),t("Rätsel","Énigmes","Puzzles","Enigmi")],
+ [t("Was motiviert?","Quelle motivation ?","What motivates you?","Cosa ti motiva?"),"tennis fc swim","jubla pfadi cevi ride","futurekids climb gym",t("Wettkampf","Compétition","Competition","Gara"),t("Erlebnisse","Aventures","Adventures","Avventure"),t("Eine Technik lernen","Une technique","Learning a skill","Imparare una tecnica")],
+ [t("Lieblingsmaterial?","Matériel préféré ?","Favourite equipment?","Attrezzatura preferita?"),"fc tennis gym","futurekids","pfadi cevi jubla climb ride swim",t("Ball","Ballon","Ball","Palla"),t("Computer","Ordinateur","Computer","Computer"),t("Seil","Corde","Rope","Corda")],
+ [t("Was üben?","Que travailler ?","What to practise?","Cosa allenare?"),"gym ride climb","swim fc tennis","futurekids pfadi cevi jubla",t("Balance","Équilibre","Balance","Equilibrio"),t("Ausdauer","Endurance","Endurance","Resistenza"),t("Tüfteln","Réflexion","Problem solving","Ingegno")],
+ [t("Was zählt am meisten?","La priorité ?","Top priority?","Priorità?"),"jubla cevi pfadi fc","swim tennis gym","futurekids ride climb",t("Freunde","Amis","Friends","Amici"),t("Fitness","Forme","Fitness","Forma fisica"),t("Neues entdecken","Découvrir","Discovery","Scoperta")]
+];
+---
+<details id="hobby">
+<summary>{t("Welches Hobby passt zu meinem Kind?","Quel loisir pour mon enfant ?","Which hobby suits my child?","Quale hobby per mio figlio?")} · 8</summary>
+<form id="hobby-quiz">
+{questions.map(([title,...opts],i)=><label>{i+1}. {title}<select required name={"q"+i}><option value="">—</option>{opts.slice(3).map((label,j)=><option value={opts[j]}>{label}</option>)}</select></label>)}
+<button>{t("Vorschläge zeigen","Voir les idées","Show suggestions","Mostra suggerimenti")}</button>
+</form>
+<div role="status" id="ideas"></div>
+</details>
+<style>
+details{background:#fff3ca;padding:1rem;margin:1rem 0;border-radius:18px}summary{cursor:pointer;font-weight:bold}form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:1rem;padding:1rem 0}select{display:block;width:100%;padding:.7rem;border-radius:10px;font:inherit}button,#ideas :global(button){background:#163939;color:white;padding:.8rem;border-radius:12px;cursor:pointer;margin:.2rem;font:inherit}
+</style>

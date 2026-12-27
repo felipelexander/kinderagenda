@@ -1717,5 +1717,274 @@
   "town": "Trogen",
   "zip": "9043",
   "url": "https://pfaditrogen.ch/"
+ },
+ {
+  "k": "swim",
+  "n": "Schwimmschule Graf",
+  "town": "Spreitenbach",
+  "zip": "8957",
+  "url": "https://www.baby-schwimmen.ch/schnupperlektion/",
+  "trial": true
+ },
+ {
+  "k": "swim",
+  "n": "Green Club",
+  "town": "Romanel-sur-Lausanne",
+  "zip": "1032",
+  "url": "https://green-club.ch/piscine/cours-de-natation"
+ },
+ {
+  "k": "swim",
+  "n": "Moby Dick School",
+  "town": "Lugano",
+  "zip": "6900",
+  "url": "https://mobydickschool.ch/corsi/nuoto-bambini-e-ragazzi/"
+ },
+ {
+  "k": "tennis",
+  "n": "TC Hochdorf",
+  "town": "Hochdorf",
+  "zip": "6280",
+  "url": "https://tc-hochdorf.ch/?page_id=67",
+  "trial": true
+ },
+ {
+  "k": "tennis",
+  "n": "Bernex Tennis Academy",
+  "town": "Bernex",
+  "zip": "1233",
+  "url": "https://b-ta.ch/cours/cours_kids_tennis/",
+  "age": [
+   4,
+   12
+  ]
+ },
+ {
+  "k": "tennis",
+  "n": "TC Lugano 1903",
+  "town": "Lugano",
+  "zip": "6900",
+  "url": "https://www.tclugano1903.ch/services/scuola-tennis/",
+  "age": [
+   5,
+   18
+  ]
+ },
+ {
+  "k": "ride",
+  "n": "Nationales Pferdezentrum · Voltigieren",
+  "town": "Bern",
+  "zip": "3006",
+  "url": "https://www.npz.ch/unterricht/voltigieren/"
+ },
+ {
+  "k": "ride",
+  "n": "Horses Club & The Pony House",
+  "town": "Carabbia",
+  "zip": "6913",
+  "url": "https://www.luganoregion.com/it/itemPages/commonDetail?itemId=150612"
+ },
+ {
+  "k": "gym",
+  "n": "TV Steinmaur · Kinderturnen",
+  "town": "Steinmaur",
+  "zip": "8162",
+  "url": "https://www.tvsteinmaur.ch/kinderturnen",
+  "intro": true
+ },
+ {
+  "k": "gym",
+  "n": "Genève gymnastique rythmique",
+  "town": "Genève",
+  "zip": "1201",
+  "url": "https://www.gegr.ch/les-cours",
+  "trial": true
+ },
+ {
+  "k": "gym",
+  "n": "Elki-Turnen St. Gallen-Bruggen",
+  "town": "St. Gallen",
+  "zip": "9014",
+  "url": "https://evb-bruggen.ch/vereine/elki-turnen-st-gallen-bruggen",
+  "trial": true
+ },
+ {
+  "k": "gym",
+  "n": "OpenSunday Kolbenacker",
+  "town": "Zürich",
+  "zip": "8052",
+  "url": "https://www.stadt-zuerich.ch/schulen/de/kolbenacker/freizeitangebot/opensunday.html",
+  "free": true,
+  "days": [
+   7
+  ]
+ },
+ {
+  "k": "climb",
+  "n": "Alpha Boulder",
+  "town": "Giubiasco",
+  "zip": "6512",
+  "url": "https://www.alphaboulder.ch/"
+ },
+ {
+  "k": "climb",
+  "n": "Kletterzentrum Gaswerk",
+  "town": "Schlieren",
+  "zip": "8952",
+  "url": "https://www.kletterzentrum.com/home/"
+ },
+ {
+  "k": "climb",
+  "n": "Grimper.ch · Lausanne-Beaulieu",
+  "town": "Lausanne",
+  "zip": "1004",
+  "url": "https://www.grimper.ch/cours/L27-024/",
+  "age": [
+   8,
+   10
+  ]
+ },
+ {
+  "k": "gym",
+  "n": "OpenSunday Gundeli",
+  "town": "Basel",
+  "zip": "4053",
+  "url": "https://www.ideesport.ch/de/angebot/opensunday/opensunday-gundeli",
+  "free": true,
+  "days": [
+   7
+  ]
+ },
+ {
+  "k": "gym",
+  "n": "OpenSunday Kleinbasel",
+  "town": "Basel",
+  "zip": "4057",
+  "url": "https://www.ideesport.ch/de/angebot/opensunday/opensunday-kleinbasel",
+  "free": true,
+  "days": [
+   7
+  ]
+ },
+ {
+  "k": "gym",
+  "n": "OpenSunday Brunnmatt",
+  "town": "Bern",
+  "zip": "3007",
+  "url": "https://www.ideesport.ch/de/angebot/opensunday/opensunday-bern-brunnmatt",
+  "free": true,
+  "days": [
+   7
+  ]
+ },
+ {
+  "k": "gym",
+  "n": "OpenSunday Rossfeld",
+  "town": "Bern",
+  "zip": "3004",
+  "url": "https://www.ideesport.ch/de/angebot/opensunday/opensunday-bern-rossfeld",
+  "free": true,
+  "days": [
+   7
+  ]
+ },
+ {
+  "k": "gym",
+  "n": "OpenSunday Töss",
+  "town": "Winterthur",
+  "zip": "8406",
+  "url": "https://www.ideesport.ch/de/angebot/opensunday/opensunday-toess",
+  "free": true,
+  "days": [
+   7
+  ]
+ },
+ {
+  "k": "gym",
+  "n": "OpenSunday Gutschick",
+  "town": "Winterthur",
+  "zip": "8400",
+  "url": "https://www.ideesport.ch/de/angebot/opensunday/opensunday-gutschick",
+  "free": true,
+  "days": [
+   7
+  ]
+ },
+ {
+  "k": "gym",
+  "n": "OpenSunday Landquart",
+  "town": "Landquart",
+  "zip": "7302",
+  "url": "https://www.ideesport.ch/de/angebot/opensunday/opensunday-landquart",
+  "free": true,
+  "days": [
+   7
+  ]
+ },
+ {
+  "k": "gym",
+  "n": "OpenSunday Spreitenbach",
+  "town": "Spreitenbach",
+  "zip": "8957",
+  "url": "https://www.ideesport.ch/de/angebot/opensunday/opensunday-spreitenbach",
+  "free": true,
+  "days": [
+   7
+  ]
+ },
+ {
+  "k": "gym",
+  "n": "OpenSunday Altdorf",
+  "town": "Altdorf UR",
+  "zip": "6460",
+  "url": "https://www.ideesport.ch/fr/programmes/opensunday/opensunday-altdorf",
+  "free": true,
+  "days": [
+   7
+  ]
+ },
+ {
+  "k": "gym",
+  "n": "OpenSunday Molino Nuovo",
+  "town": "Lugano",
+  "zip": "6900",
+  "url": "https://www.ideesport.ch/it/offerta/opensunday/opensunday-lugano-molino-nuovo",
+  "free": true,
+  "days": [
+   7
+  ]
+ },
+ {
+  "k": "gym",
+  "n": "OpenSunday Onex",
+  "town": "Onex",
+  "zip": "1213",
+  "url": "https://www.ideesport.ch/fr/programmes/opensunday/opensunday-onex",
+  "free": true,
+  "days": [
+   7
+  ]
+ },
+ {
+  "k": "gym",
+  "n": "OpenSunday Yverdon",
+  "town": "Yverdon-les-Bains",
+  "zip": "1400",
+  "url": "https://www.ideesport.ch/fr/programmes/opensunday/opensunday-yverdon-les-bains",
+  "free": true,
+  "days": [
+   7
+  ]
+ },
+ {
+  "k": "gym",
+  "n": "OpenSunday Bussigny",
+  "town": "Bussigny",
+  "zip": "1030",
+  "url": "https://www.ideesport.ch/fr/programmes/opensunday/opensunday-bussigny",
+  "free": true,
+  "days": [
+   7
+  ]
  }
 ]

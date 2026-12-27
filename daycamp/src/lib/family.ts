@@ -1,6 +1,6 @@
 import {addDays,weekdays,amount,withinWeek,suggest,fits} from "./holiday";
 import {initComparison} from "./compare";
-import {saved} from "./favorites";
+import {saved,toggleFavorite} from "./favorites";
 import {tr} from "./translate";
 import type {DcLang} from "./site";
 import {initPlan} from "./weeks";
@@ -227,9 +227,15 @@ function render(){
     node("p",s.variant===s.name?"":s.variant));
    if(s.note)info.append(node("small",t("* Tarifdetails prüfen","* Voir conditions","* Check rate details","* Verifica tariffa")));
    if(mode.value==="new")info.append(node("p",t("Erfasst","Ajouté","Added","Aggiunto")+" "+s.added));
+   const star=node("button",(saved.has(s.group)?"♥ ":"♡ ")+t("Merkliste","Favoris","Favourites","Preferiti"));
+   star.setAttribute("aria-pressed",String(saved.has(s.group)));
+   star.onclick=()=>toggleFavorite(s.group);
+   buttons.prepend(star);
    info.append(buttons);
   }
   select.onchange=show;show();results.append(card);
  }
 }
 render();
+
+document.addEventListener("favoriteschange",render);

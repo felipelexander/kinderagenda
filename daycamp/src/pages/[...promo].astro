@@ -1,4 +1,5 @@
 ---
+import Signup from "../components/Signup.astro";
 import Layout from "../layouts/Layout.astro";
 import {DC_LANGS,PATHS,type DcLang} from "../lib/site";
 import {offers,matchOffer,distinct,promoPath,promoName,availablePromos} from "../lib/promotions";
@@ -36,7 +37,7 @@ const description=[
 <div class="grid">{cards.map(p=><section>
 <img width="360" height="200" src={p.image} alt={p.name} loading="lazy"/>
 <h2>{p.name}</h2><p>{p.town} · {p.age}</p>
-{rows.filter(s=>s.group===p.group).map(s=><a class="date" data-pick={s.brand} href={s.url}>{s.dates} · {s.price!=null?"CHF "+s.price:t("Preis anfragen","Sur demande","Request price","Su richiesta")} →</a>)}
+{rows.filter(s=>s.group===p.group).map(s=><div><a class="date" data-pick={s.brand} href={s.url}>{s.dates} · {s.price!=null?"CHF "+s.price:t("Preis anfragen","Sur demande","Request price","Su richiesta")} →</a><Signup p={s} {lang} place="collection"/></div>)}
 </section>)}</div>
 <nav>{availablePromos(all).filter(n=>n!==i).map(n=><a href={promoPath(n,lang)}>{promoName(n,lang)} →</a>)}</nav>
 </article></Layout>

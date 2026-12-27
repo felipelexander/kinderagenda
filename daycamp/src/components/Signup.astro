@@ -1,0 +1,18 @@
+---
+import {signupUrl,signupText,chooseText,dateText} from "../lib/signup";
+import {tr} from "../lib/translate";
+import type {Pick} from "../lib/promotions";
+import type {DcLang} from "../lib/site";
+const {p,lang,place}=Astro.props as {p:Pick;lang:DcLang;place:string};
+const links=p.actions.map(a=>({...a,url:signupUrl(a.url,p.brand,place)})).filter(a=>a.url);
+---
+{links.length>0&&(p.night?<details class="signup">
+<summary class="book">{chooseText(lang)} →</summary>
+<small>{dateText(lang)}</small>
+{links.map(a=><a class="book" rel="nofollow" data-pick={p.brand} href={a.url}>{signupText(lang)} · {a.label} ↗</a>)}
+</details>:<a class="book" rel="nofollow" data-pick={p.brand} href={links[0].url}>{p.brand==="futurekids"?signupText(lang):tr(lang,"Woche anfragen","Demander une semaine","Request a week","Richiedi una settimana")} ↗</a>)}
+<style>
+.book{display:inline-block;font-weight:700;background:#153f3a;color:#fff;padding:.75rem 1rem;border-radius:14px;text-decoration:none;cursor:pointer;margin:.35rem .3rem .35rem 0}
+.book:hover,.book:focus-visible{background:#245e56}
+.signup small{display:block;margin:.5rem 0}
+</style>

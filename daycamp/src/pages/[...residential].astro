@@ -1,4 +1,5 @@
 ---
+import {signupUrl} from "../lib/signup";
 import Layout from "../layouts/Layout.astro";
 import PhotoStrip from "../components/PhotoStrip.astro";
 import {DC_LANGS,type DcLang} from "../lib/site";
@@ -38,7 +39,7 @@ const title=s.name+" · "+s.town+" | daycamp.ch";
 <h2>{t("Termine und Preise","Dates et tarifs","Dates and prices","Date e prezzi")}</h2>
 <p>{s.price==null?quote:t("Standardpreis pro Kind und Woche. Startdatum im Anmeldeformular wählen.","Tarif par enfant et semaine. Choisissez la date dans le formulaire.","Standard rate per child per week. Select your start date on the registration form.","Prezzo per bambino a settimana. Seleziona la data nel modulo.")}</p>
 {rows.map((r,i)=><details id={r.id} open={!i}><summary>{r.dates} {r.price!=null&&" · CHF "+r.price}</summary>
-{booking(r).map(o=><a class="cta" href={o.url} rel="nofollow">{t("Anmelden","Inscription","Register","Iscrizione")} · {language.of(o.lang)} {o.sport} ↗</a>)}
+{booking(r).map(o=><a class="cta" href={signupUrl(o.url,"frilingue","overnight")} rel="nofollow">{t("Anmelden","Inscription","Register","Iscrizione")} · {language.of(o.lang)} {o.sport} ↗</a>)}
 {r.price==null?<a class="cta" href={r.url}>{quote} ↗</a>:<a href={plannerPath(lang)+"?stay=night&camp="+r.id}>＋ {t("Planen","Planifier","Plan","Pianifica")}</a>}
 </details>)}
 </section></div></article>

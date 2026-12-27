@@ -1,5 +1,6 @@
 import {stays} from "./stays";
-import {gallery,detail} from "./premium";
+import {signupUrl,type Action} from "./signup";
+import {gallery,detail,booking} from "./premium";
 import {brandOf,type Brand} from "./brands";
 import {sessions} from "./insights";
 import {ageLabel,dateLabel,day,pathFor,sessionPathFor} from "./discover";
@@ -8,19 +9,22 @@ import type {DcLang} from "./site";
 import {DC_LANGS} from "./site";
 import {tr} from "./translate";
 import {slugify} from "../../../src/lib/i18n";
-export type Pick={brand:Brand;group:string;name:string;town:string;age:string;dates:string;price:number|null;url:string;image:string;start:string;languages:string[];night:boolean;tags:string[]};
+export type Pick={actions:Action[];brand:Brand;group:string;name:string;town:string;age:string;dates:string;price:number|null;url:string;image:string;start:string;languages:string[];night:boolean;tags:string[]};
 const cached=new WeakMap<DayCamp[],Map<string,Pick[]>>();
 export function offers(all:DayCamp[],lang:DcLang){
  if(!cached.has(all))cached.set(all,new Map());
  const cache=cached.get(all)!;
  if(cache.has(lang))return cache.get(lang)!;
- const list:Pick[]=stays(lang).map(s=>({brand:"frilingue",group:s.group,name:s.name,town:s.town,age:s.age,dates:s.dates,price:s.price,url:detail(s.group,lang)+"#"+s.id,image:gallery(s)[0],start:s.start,languages:s.languages,night:true,tags:s.tags}));
+ const names=new Intl.DisplayNames([lang],{type:"language"});
+ const list:Pick[]=stays(lang).map(s=>({actions:booking(s).map(o=>({url:o.url,label:[names.of(o.lang),o.sport].filter(Boolean).join(" · ")})),brand:"frilingue",group:s.group,name:s.name,town:s.town,age:s.age,dates:s.dates,price:s.price,url:detail(s.group,lang)+"#"+s.id,image:gallery(s)[0],start:s.start,languages:s.languages,night:true,tags:s.tags}));
  const today=day(new Date().toISOString());
  for(const {group,d} of sessions(all,lang)){
   const brand=brandOf(d);
   if(!brand||day(d.starts_at)<today)continue;
   const tech=brand==="futurekids";
-  list.push({brand,group:group.slug,name:d.title,town:d.locality||"",age:ageLabel(d,lang)||"",dates:dateLabel(lang,d.starts_at,d.ends_at),
+  const target=tech?d.registration_url||d.source_url:/^https:\/\/(?:www\.)?family-?hostel\.ch\/daycamp/.test(d.source_url)?"https://familyhostel.ch/"+(lang==="de"?"":lang+"/")+"daycamp":d.registration_url||d.source_url;
+  const url=signupUrl(target,brand,"suggestion");
+  list.push({actions:url?[{url,label:""}]:[],brand,group:group.slug,name:d.title,town:d.locality||"",age:ageLabel(d,lang)||"",dates:dateLabel(lang,d.starts_at,d.ends_at),
     price:d.price_note?null:d.price_chf,url:group.dates?sessionPathFor(d,lang):pathFor(group,lang),
     image:tech?(/spike/i.test(d.title)?"/brands/spike.webp":"/brands/future0.webp"):(d.locality==="Braunwald"?"/brands/braunwald0.webp":"/brands/liddes0.webp"),
     start:day(d.starts_at),languages:tech?[]:["de","fr","en"],night:false,tags:tech?["computer"]:["language"]});

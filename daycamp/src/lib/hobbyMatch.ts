@@ -1,3 +1,6 @@
+import {chooseText,signupText,signupUrl,dateText} from "./signup";
+import type {DcLang} from "./site";
+import {tr} from "./translate";
 import {km,type Point} from "./leisure";
 import type {Pick as Camp} from "./promotions";
 type Idea=Camp&Partial<Point>&{min?:number;max?:number};
@@ -29,6 +32,21 @@ export function suggest(kind:string,age:number,center?:Point){
  a.href=p.url;a.dataset.pick=p.brand;a.textContent=p.name;
  h.append(a);
  card.append(img,p.brand==="futurekids"?"Futurekids":"friLingue"," · "+p.town,h,[p.age,p.dates,p.price!=null?"CHF "+p.price:""].filter(Boolean).join(" · "));
+ const lang=box.dataset.lang as DcLang;
+ const target=p.night?document.createElement("details"):card;
+ if(p.night&&p.actions?.length){
+ const summary=document.createElement("summary"),note=document.createElement("small");
+ summary.textContent=chooseText(lang)+" →";note.textContent=dateText(lang);
+ target.append(summary,note);card.append(target);
+ }
+ for(const action of p.actions??[]){
+ const href=signupUrl(action.url,p.brand,"activities");
+ if(!href)continue;
+ const cta=document.createElement("a");
+ cta.href=href;cta.rel="nofollow";cta.dataset.pick=p.brand;cta.className="join";
+ cta.textContent=(p.brand==="frilingue"&&!p.night?tr(lang,"Woche anfragen","Demander une semaine","Request a week","Richiedi una settimana"):signupText(lang))+(action.label?" · "+action.label:"")+" ↗";
+ target.append(cta);
+ }
  box.append(card);
  }
  box.hidden=!seen.size;

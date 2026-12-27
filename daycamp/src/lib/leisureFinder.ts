@@ -22,9 +22,12 @@ function show({rows,places}:{rows:Row[],places:City[]}){
  const center=q&&places.find(p=>p.zip===(alias?.value||q)||normalize(p.name)===q);
  const junior=field("kind")==="junior";
  const kind=junior?"fc":field("kind"),age=+field("age"),day=+field("day"),start=field("start");
+ const sport=["swim","tennis","gym","climb","ride"].includes(kind);
+ document.getElementById("sport-only")!.hidden=!sport;
  const pool=center?nearby(rows,center).filter(r=>km(r,center)<=+field("radius")):q?[]:rows;
  const groups=new Map<string,Row[]>();
  for(const r of pool){
+ if(sport&&field("sportKids")&&!r.verifiedYouth)continue;
  if(field("saved")&&!favorites.has(key(r))||field("free")&&!r.free||field("intro")&&!r.intro&&!r.trial)continue;
  if(junior&&r.directory||field("canton")&&field("canton")!==r.code||!normalize(r.n+" "+r.town).includes(normalize(field("club")))||kind&&r.k!==kind||age&&(!r.age||age<r.age[0]||age>r.age[1])||
  day&&!r.days?.includes(day)||start&&(!r.time||r.time.slice(0,5)<start)||
@@ -44,11 +47,12 @@ function show({rows,places}:{rows:Row[],places:City[]}){
  add("b",l.kinds[r.k]+" · "+r.town+(r.code?" "+r.code:"")+(center?" · ≈ "+Math.round(km(r,center))+" km":""));
  add("h3",r.n);
  if(r.k==="fc")add("span",r.directory?l.check:l.youth);
+ if(r.verifiedYouth!=null)add("p",r.verifiedYouth?l.children:l.verify);
  if(r.venue)add("span",r.venue);
  for(const v of variants){
  const info=[v.age?.join("–"),v.days?.map(n=>l.days[n-1]).join(" + "),v.time,v.trial&&l.trial,v.free&&l.free,v.intro&&l.intro,v.fee&&"CHF "+v.fee+" / "+l.term].filter(Boolean).join(" · ");
  if(info)add("p",[info,...v.dates??[]].join("\n"));
- const a=add("a",(v.directory?l.directory:l.link)+" ↗") as HTMLAnchorElement;a.href=v.url;
+ const a=add("a",(v.url.startsWith("https://www.openstreetmap.org/")?l.mapLabel:v.directory?l.directory:l.link)+" ↗") as HTMLAnchorElement;a.href=v.url;
  }
  const id=key(r);
  const label=()=>favorites.has(id)?"♥ "+l.liked:"♡ "+l.save;

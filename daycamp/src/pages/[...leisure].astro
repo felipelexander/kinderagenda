@@ -1,5 +1,6 @@
 ---
 import {cantonName} from "../../../src/lib/i18n";
+import Signup from "../components/Signup.astro";
 import Hobby from "../components/Hobby.astro";
 import Layout from "../layouts/Layout.astro";
 import {cities,cityPath,type City} from "../lib/regions";
@@ -32,7 +33,10 @@ const free=t("Kostenlos","Gratuit","Free","Gratis");
 const intro=t("Schnuppern möglich","Essai possible","Trial available","Prova disponibile");
 const liked=t("Gemerkt","Enregistré","Saved","Salvato");
 const save=t("Merken","Enregistrer","Save","Salva");
-const labels={free,intro,liked,save,directory,check,youth,kinds,days,trial,link,term,result:t("Treffer","Résultats","Results","Risultati"),unknown:t("Ort nicht gefunden. Versuche eine Schweizer PLZ.","Lieu inconnu. Essaie un NPA suisse.","Unknown location. Try a Swiss postcode.","Località sconosciuta. Prova un NPA svizzero."),empty:t("Keine Treffer. Entferne einen Filter.","Aucun résultat. Retire un filtre.","No matches. Remove a filter.","Nessun risultato. Rimuovi un filtro."),error:t("Filter konnten nicht geladen werden.","Filtres indisponibles.","Filters unavailable.","Filtri non disponibili.")};
+const verify=t("Kinderkurse und Trainingsort beim Anbieter prüfen","Cours enfants et lieu à vérifier auprès du prestataire","Check children’s classes and venue with provider","Verifica corsi per bambini e sede con il gestore");
+const children=t("Kinderangebot ausgewiesen","Offre enfants publiée","Children’s programme listed","Attività per bambini indicata");
+const mapLabel=t("Standort auf der Karte","Voir la carte","View map","Vedi mappa");
+const labels={verify,children,mapLabel,free,intro,liked,save,directory,check,youth,kinds,days,trial,link,term,result:t("Treffer","Résultats","Results","Risultati"),unknown:t("Ort nicht gefunden. Versuche eine Schweizer PLZ.","Lieu inconnu. Essaie un NPA suisse.","Unknown location. Try a Swiss postcode.","Località sconosciuta. Prova un NPA svizzero."),empty:t("Keine Treffer. Entferne einen Filter.","Aucun résultat. Retire un filtre.","No matches. Remove a filter.","Nessun risultato. Rimuovi un filtro."),error:t("Filter konnten nicht geladen werden.","Filtres indisponibles.","Filters unavailable.","Filtri non disponibili.")};
 const picks=offers(await loadDayCamps(),lang);
 const cards=["futurekids","frilingue"].map(b=>picks.find(p=>p.brand===b&&p.town===c?.name)??picks.find(p=>p.brand===b)).filter(Boolean);
 ---
@@ -53,23 +57,25 @@ const cards=["futurekids","frilingue"].map(b=>picks.find(p=>p.brand===b&&p.town=
 <label>{t("Beginn ab","Dès","Starts after","Inizio dalle")}<input name="start" type="time"/></label>
 <label>Max. CHF / {term}<input type="number" name="fee" min="0" placeholder="325"/></label>
 <label><input type="checkbox" name="trial"/> {trial}</label>
+<label id="sport-only" hidden><input type="checkbox" name="sportKids"/> {children}</label>
 <label><input type="checkbox" name="free"/> {free}</label>
 <label><input type="checkbox" name="intro"/> {intro}</label>
 <label><input type="checkbox" name="saved"/> ♥ {liked}</label>
 <button type="reset">{t("Zurücksetzen","Réinitialiser","Reset","Ripristina")}</button>
 </form>
 <p>{t("Nur bekannte Angaben zählen bei aktiven Filtern. Entfernungen sind geschätzt. Online-Kurse erscheinen ohne Ortsfilter. Prüfe Termine und Plätze direkt beim Anbieter.","Les filtres exigent des données connues. Distances approximatives. Efface le lieu pour les cours en ligne. Vérifie dates et places auprès du club.","Filters require published details. Distances are approximate. Clear location for online classes. Confirm dates and spaces with the provider.","I filtri richiedono dati pubblicati. Distanze indicative. Cancella la località per i corsi online. Verifica date e posti con il club.")}</p>
+<p>{t("Bei Vereinen und Sportstätten zeigen wir den Verzeichnisort. Der Kurs kann an einem anderen Ort stattfinden. «Kinderangebot ausgewiesen» bedeutet, dass der Anbieter Kinderangebote nennt. Freie Plätze bitte direkt prüfen.","Le lieu indiqué est celui de l’annuaire. Le cours peut avoir lieu ailleurs. Un programme enfants publié ne garantit pas de places libres.","Clubs are listed by directory location. Classes may take place elsewhere. A listed children’s programme does not guarantee availability.","La località indicata è quella dell’elenco. I corsi possono svolgersi altrove. Un’attività per bambini pubblicata non garantisce posti liberi.")}</p>
 <p>{t("OpenSunday findet saisonal statt. Prüfe beim Standort die nächsten Sonntage und die zugelassenen Schulstufen.","OpenSunday est saisonnier. Vérifiez les dimanches et les classes admises sur le site local.","OpenSunday is seasonal. Check dates and eligible school years with each venue.","OpenSunday è stagionale. Verifica le domeniche e le classi ammesse presso la sede.")}</p>
 <h2 role="status" id="found">{name}</h2>
-<section id="matches">{sample(rows,c??undefined).map(r=><div><b>{kinds[r.k]} · {r.town} {r.code}{c?" · ≈ "+Math.round(km(r,c))+" km":""}</b><h3>{r.n}</h3>{r.k==="fc"&&<p>{r.directory?check:youth}</p>}<a href={r.url}>{r.directory?directory:link} ↗</a></div>)}</section>
+<section id="matches">{sample(rows,c??undefined).map(r=><div><b>{kinds[r.k]} · {r.town} {r.code}{c?" · ≈ "+Math.round(km(r,c))+" km":""}</b><h3>{r.n}</h3>{r.k==="fc"&&<p>{r.directory?check:youth}</p>}{r.verifiedYouth!=null&&<p>{r.verifiedYouth?children:verify}</p>}<a href={r.url}>{r.url.startsWith("https://www.openstreetmap.org/")?mapLabel:r.directory?directory:link} ↗</a></div>)}</section>
 <button hidden id="more">{t("Mehr anzeigen","Voir plus","Show more","Mostra altri")}</button>
 <p><a href="https://playfootball.ch/">Play Football · SFV ↗</a> · <a href="https://firmenschweiz.ch/fussballclubs/">Firmenschweiz ↗</a> · <a href="https://pfadi.swiss/de/go/mitmachen/#Pfadi-Finder">{kinds.pfadi} · CH ↗</a> · <a href={"https://futurekids.io/activities/"+(lang==="de"?"wochenkurse":"cours-hebdomadaires")}>Futurekids · {t("Alle Wochenkurse","Tous les cours","All classes","Tutti i corsi")} ↗</a></p>
 <h2 id="ideas-title">{disclosure(lang)} · {t("Feriencamps","Camps de vacances","Holiday camps","Campi vacanze")}</h2>
-<section id="camp-ideas" data-lang={lang}>{cards.map(p=>p&&<div data-brand={p.brand}><img src={p.image} alt="" loading="lazy"/><b>{p.brand==="futurekids"?"Futurekids":"friLingue"} · {p.town}</b><h3><a data-pick={p.brand} href={p.url}>{p.name}</a></h3>{p.age} · {p.dates}</div>)}</section>
+<section id="camp-ideas" data-lang={lang}>{cards.map(p=>p&&<div data-brand={p.brand}><img src={p.image} alt="" loading="lazy"/><b>{p.brand==="futurekids"?"Futurekids":"friLingue"} · {p.town}</b><h3><a data-pick={p.brand} href={p.url}>{p.name}</a></h3>{p.age} · {p.dates}<Signup {lang} {p} place="activities"/></div>)}</section>
 {c&&<p><a href={cityPath(lang,c)}>Camps · {name} →</a></p>}
 <h2>{leisureLabel(lang)}</h2>
 <nav>{cities.map(x=><a href={leisurePath(lang,x)}>{townName(x.name,lang)}</a>)}</nav>
-<small>© <a href="https://www.geonames.org/">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://www.cevimap.ch/gruppen">Cevi</a> · <a href="https://www.jubla.ch/aktivitaeten/gruppen-in-deiner-naehe">Jubla</a></small>
+<small><a href="https://www.stv-fsg.ch/mitglieder-vereine/fuer-mitglieder/turnverein-finder/">STV/FSG</a> · <a href="https://firmenschweiz.ch/">Firmenschweiz</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · © <a href="https://www.geonames.org/">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://www.cevimap.ch/gruppen">Cevi</a> · <a href="https://www.jubla.ch/aktivitaeten/gruppen-in-deiner-naehe">Jubla</a></small>
 </article>
 <style>
 #clubs{padding-block:1.5rem;overflow-wrap:anywhere}
@@ -86,6 +92,7 @@ section :global(div){background:white;border:1px solid #d8e2dc;padding:1.1rem;bo
 section :global(b){color:#146051;font-size:.9rem}
 section :global(button){display:block;margin-top:1rem}section :global(a){display:block;margin:.5rem 0}section :global(h3){margin:.6rem 0}
 section :global(p){border-top:1px solid #ddd;padding-top:.6rem;white-space:pre-line}
+#camp-ideas :global(.join),#camp-ideas :global(summary){background:#153f3a;color:white;text-decoration:none;border-radius:12px;cursor:pointer;padding:.75rem;margin-top:.7rem;font-weight:700}
 section :global(img){width:100%;height:160px;object-fit:cover;border-radius:12px;margin-bottom:.7rem}
 nav{margin-bottom:2rem}
 </style>

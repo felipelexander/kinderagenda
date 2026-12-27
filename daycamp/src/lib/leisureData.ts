@@ -1,3 +1,8 @@
+import climb from "./leisureSport-climb.json";
+import gym from "./leisureSport-gym.json";
+import swim from "./leisureSport-swim.json";
+import ride from "./leisureSport-ride.json";
+import tennis from "./leisureSport-tennis.json";
 import {cities} from "./regions";
 import {type Row,km} from "./leisure";
 import seed from "./leisureSeed.json";
@@ -50,6 +55,29 @@ for(const id of Object.keys(clubs) as (keyof typeof clubs)[]){
   const r:Row={n,town,code,url,k:id==="fo"?"fc":"pfadi",directory:true,lat:place.lat,lon:place.lon};
   if(seen.has(clubKey(r)))continue;
   seen.add(clubKey(r));
+  rows.push(r);
+ }
+}
+
+// Prefer the specific lesson if a directory also lists the business.
+const sports={gym,swim,tennis,ride,climb};
+const clean=(name:string)=>name.toLowerCase().normalize("NFD").replace(/\p{M}/gu,"")
+ .replace(/\b(ag|gmbh|sa|sarl|sagl|stv)\b/g,"").replace(/[^a-z0-9]/g,"");
+const sportsSeen=new Set<string>();
+const sportKey=(r:Row)=>[r.k,r.code,clean(r.n)].join("|");
+for(const r of rows)if(r.k in sports){
+ sportsSeen.add(sportKey(r));
+ r.verifiedYouth??=true;
+}
+for(const [k,entries] of Object.entries(sports)){
+ for(const [n,town,code,target] of entries){
+  const p=places.find(p=>p.code===code&&p.name===town);
+  if(!p)continue;
+  const url=k==="gym"?(target||"https://www.stv-fsg.ch/mitglieder-vereine/fuer-mitglieder/turnverein-finder/"):
+    "https://firmenschweiz.ch/unternehmen/"+target+"/";
+  const r:Row={k,n,town,code,lat:p.lat,lon:p.lon,url,verifiedYouth:k==="gym",directory:k!=="gym"||!target};
+  if(sportsSeen.has(sportKey(r)))continue;
+  sportsSeen.add(sportKey(r));
   rows.push(r);
  }
 }

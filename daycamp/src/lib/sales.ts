@@ -31,6 +31,7 @@ document.addEventListener("click",e=>{
  url.searchParams.set("utm_source","daycamp.ch");
  url.searchParams.set("utm_medium","referral");
  url.searchParams.set("utm_campaign",partner);
+ if(!url.searchParams.has("utm_content"))url.searchParams.set("utm_content",a.closest("[data-programme]")?"details":"catalog");
  a.href=url.href;
  send(partner,"handoff");
 });

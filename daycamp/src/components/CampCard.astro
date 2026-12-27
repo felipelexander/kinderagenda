@@ -1,4 +1,5 @@
 ---
+import {signupUrl} from "../lib/signup";
 import DayProgramme from "./DayProgramme.astro";
 import PhotoStrip from "./PhotoStrip.astro";
 import {photos} from "../lib/premium";
@@ -33,7 +34,12 @@ const mapUrl = c.lat != null && c.lon != null
   ? `https://www.google.com/maps/search/?api=1&query=${c.lat},${c.lon}`
   : null;
 const otherDates = c.dates?.slice(1) ?? [];
-const link = provider==="frilingue"&&/family-?hostel[.]ch\/daycamp/.test(c.source_url)?"https://familyhostel.ch/"+(lang==="de"?"":lang+"/")+"daycamp":c.registration_url ?? c.source_url;
+function target(c:DayCamp,origin:string){
+ const provider=brandOf(c);
+ const raw=provider==="frilingue"&&/family-?hostel[.]ch\/daycamp/.test(c.source_url)?"https://familyhostel.ch/"+(lang==="de"?"":lang+"/")+"daycamp":c.registration_url ?? c.source_url;
+ return provider?signupUrl(raw,provider,origin)||raw:raw;
+}
+const link=target(c,full?"details":"catalog");
 const images=photos(provider==="futurekids"?"future":c.locality==="Braunwald"?"braunwald":"liddes");
 if(provider==="futurekids"&&/spike/i.test(c.title))images[0]="/brands/spike.webp";
 const choose=provider&&otherDates.length;
@@ -51,6 +57,7 @@ const action=provider==="frilingue"?tr(lang,"Woche anfragen","Demander une semai
   <p class="when"><span data-date>{dateLabel(lang,c.starts_at,c.ends_at)}</span>{c.locality && ` · ${c.locality}`}{c.canton && ` (${c.canton})`}{c.venue_name && <span class="venue">{c.venue_name}</span>}</p>
   {(summary(c, lang) || c.dates) && <p class="intro">{summary(c, lang)}</p>}
   {(facts.length > 0 || c.dates) && <ul class="facts">{facts.map((f) => <li>{f}</li>)}</ul>}
+  {full&&provider&&!choose&&<p><a class="btn" href={target(c,"details_top")} rel="nofollow noopener" target="_blank">{action} · {brandName(provider)} ↗</a></p>}
   {full&&provider&&<DayProgramme camp={c} {lang} tech={provider==="futurekids"}/>}
   <details id={"dates-"+c.slug} open={full}>
     <summary hidden={full}>
@@ -72,7 +79,7 @@ const action=provider==="frilingue"?tr(lang,"Woche anfragen","Demander une semai
           <div>{factsOf(d).join(" · ")}</div>
           {summary(d,lang) && <details><summary>{tr(lang,"Programm", "Programme", "Programme", "Programma")}</summary><p>{summary(d,lang)}</p></details>}
           {full && summary(d,lang) && <a href={sessionPathFor(d,lang)}>{tr(lang,"Termindetails","Détails du stage","Session details","Dettagli del turno")} →</a>}
-          <a href={d.registration_url ?? d.source_url} rel="nofollow noopener" target="_blank">{L.register} ↗</a>
+          <a href={target(d,"date_list")} rel="nofollow noopener" target="_blank">{L.register} ↗</a>
         </li>)}</ol>
       </>}
       <a data-source href={c.source_url} rel="nofollow noopener" target="_blank">{L.source} ↗</a>

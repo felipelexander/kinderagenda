@@ -1,4 +1,5 @@
 ---
+import Signup from "./Signup.astro";
 import {offers,availablePromos,promoName,promoPath,distinct} from "../lib/promotions";
 import {brandName,brandPath,disclosure,type Brand} from "../lib/brands";
 import {PATHS,type DcLang} from "../lib/site";
@@ -8,7 +9,8 @@ const {all,lang}=Astro.props as {all:DayCamp[],lang:DcLang};
 const t=(...v:[string,string,string,string])=>tr(lang,...v);
 const cards=(["frilingue","futurekids"] as Brand[]).flatMap(b=>{
  const rows=offers(all,lang).filter(p=>p.brand===b&&p.price!=null&&(b==="futurekids"||p.night));
- const min=rows.sort((a,b)=>a.price!-b.price!)[0];
+ const bookable=rows.filter(p=>p.actions.length);
+ const min=(bookable.length?bookable:rows).sort((a,b)=>a.price!-b.price!)[0];
  return min?[min]:[];
 });
 ---
@@ -19,7 +21,8 @@ const cards=(["frilingue","futurekids"] as Brand[]).flatMap(b=>{
 <div><strong>{brandName(p.brand)} · {t("ab","dès","from","da")} CHF {p.price}</strong>
 <h3>{p.night?t("Sprachen lernen und in den Bergen übernachten","Langues et nuits à la montagne","Language adventures in the mountains","Lingue e avventure in montagna"):t("Roboter bauen und eigene Spiele erfinden","Créer des robots et des jeux","Build robots and design games","Costruisci robot e inventa giochi")}</h3>
 <p>{p.name} · {p.town} · {p.dates}</p>
-<a class="book" data-pick={p.brand} href={p.url}>{t("Zur Anmeldung","Inscription","Registration","Iscrizione")} →</a>
+<Signup {p} {lang} place="home"/>
+<a data-pick={p.brand} href={p.url}>{t("Details","Détails","Details","Dettagli")} →</a> · 
 <a data-pick={p.brand} href={brandPath(p.brand,lang)}>{t("Alle Camps","Tous les camps","All camps","Tutti i campi")}</a></div>
 </article>)}</div>
 <details><summary>{t("Campideen für eure Ferien","Idées de vacances","Holiday ideas","Idee per le vacanze")}</summary><nav>{availablePromos(all).map(i=><a href={promoPath(i,lang)}>{promoName(i,lang)} →</a>)}</nav></details>

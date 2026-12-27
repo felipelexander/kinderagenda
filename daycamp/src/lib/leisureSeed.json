@@ -1986,5 +1986,95 @@
   "days": [
    7
   ]
+ },
+ {
+  "k": "swim",
+  "n": "Schwimmbad Altdorf",
+  "town": "Altdorf UR",
+  "zip": "6460",
+  "url": "https://www.schwimmbad-altdorf.ch/",
+  "verifiedYouth": false
+ },
+ {
+  "k": "swim",
+  "n": "Piscine couverte de la Blancherie",
+  "town": "Delémont",
+  "zip": "2800",
+  "url": "https://www.delemont.ch/fr/Tourisme-culture-et-loisirs/Sport/Piscine-couverte/Piscine-couverte.html",
+  "verifiedYouth": false
+ },
+ {
+  "k": "climb",
+  "n": "Kletterclub Weinfelden · thurclimb",
+  "town": "Weinfelden",
+  "zip": "8570",
+  "url": "https://www.thurclimb.ch/kurse-und-trainings/",
+  "verifiedYouth": true
+ },
+ {
+  "k": "climb",
+  "n": "Granit Indoor",
+  "town": "Schattdorf",
+  "zip": "6467",
+  "url": "https://www.granitindoor.ch/bouldern/schulen-und-kurse",
+  "verifiedYouth": false
+ },
+ {
+  "k": "climb",
+  "n": "lintharena",
+  "town": "Näfels",
+  "zip": "8752",
+  "url": "https://www.lintharena.ch/kletterkurse",
+  "verifiedYouth": true
+ },
+ {
+  "k": "climb",
+  "n": "Appenzeller Park · Clip ’n Climb",
+  "town": "Herisau",
+  "zip": "9100",
+  "url": "https://appenzellerpark.ch/",
+  "verifiedYouth": true
+ },
+ {
+  "k": "climb",
+  "n": "Blocstock",
+  "town": "Bressaucourt",
+  "zip": "2904",
+  "url": "https://www.openstreetmap.org/way/150124573",
+  "verifiedYouth": false
+ },
+ {
+  "k": "climb",
+  "n": "Boulder Gade",
+  "town": "Arth",
+  "zip": "6415",
+  "url": "https://www.openstreetmap.org/way/377701770",
+  "verifiedYouth": false
+ },
+ {
+  "k": "climb",
+  "n": "Klettergarten Lungern",
+  "town": "Lungern",
+  "zip": "6078",
+  "url": "https://www.openstreetmap.org/node/4353584257",
+  "verifiedYouth": false
+ },
+ {
+  "k": "gym",
+  "n": "SFG Locarno",
+  "town": "Locarno",
+  "zip": "6600",
+  "url": "https://www.sfg-locarno.ch/"
+ },
+ {
+  "k": "gym",
+  "n": "STV Buochs · Jugendriege",
+  "town": "Buochs",
+  "zip": "6374",
+  "url": "https://www.stvbuochs.ch/riegen/geraeteturnen",
+  "age": [
+   6,
+   16
+  ]
  }
 ]

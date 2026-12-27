@@ -1,5 +1,6 @@
 ---
 import {cantonName} from "../../../src/lib/i18n";
+import Hobby from "../components/Hobby.astro";
 import Layout from "../layouts/Layout.astro";
 import {cities,cityPath,type City} from "../lib/regions";
 import {DC_LANGS,type DcLang} from "../lib/site";
@@ -17,7 +18,7 @@ const alternates=Object.fromEntries(DC_LANGS.map(l=>[l,leisurePath(l,c)]));
 const name=c?townName(c.name,lang):t("Schweiz","Suisse","Switzerland","Svizzera");
 const title=leisureLabel(lang)+" "+t("für Kinder","pour enfants","for children","per bambini")+" · "+name;
 const description=t("Entdecke Pfadi, Jubla, Cevi, Juniorenfussball und Futurekids-Wochenkurse.","Explore le scoutisme, Jubla, Cevi, le foot junior et les cours hebdomadaires Futurekids.","Explore Scouts, Jubla, Cevi, junior football and weekly Futurekids classes.","Scopri scout, Jubla, Cevi, calcio giovanile e corsi settimanali Futurekids.")+" · "+name;
-const kinds:Record<string,string>={pfadi:t("Pfadi","Scouts","Scouts","Scout"),jubla:"Jubla",cevi:"Cevi",fc:t("Fussball","Football","Football","Calcio"),futurekids:"Futurekids"};
+const kinds:Record<string,string>={swim:t("Schwimmen","Natation","Swimming","Nuoto"),tennis:"Tennis",ride:t("Reiten","Équitation","Riding","Equitazione"),gym:t("Turnen","Gymnastique","Gymnastics","Ginnastica"),climb:t("Klettern","Escalade","Climbing","Arrampicata"),pfadi:t("Pfadi","Scouts","Scouts","Scout"),jubla:"Jubla",cevi:"Cevi",fc:t("Fussball","Football","Football","Calcio"),futurekids:"Futurekids"};
 const days=Array.from({length:7},(_,i)=>new Intl.DateTimeFormat(lang,{weekday:"long",timeZone:"UTC"}).format(Date.UTC(2026,0,5+i)));
 const all=t("Alle","Tous","All","Tutti");
 const trial=t("Gratis schnuppern","Essai gratuit","Free trial","Prova gratuita");
@@ -27,7 +28,11 @@ const directory=t("Zum Verzeichnis","Voir l’annuaire","View directory","Vai al
 const check=t("Juniorenteam beim Club prüfen","Équipes juniors à vérifier auprès du club","Ask the club about junior teams","Verifica le squadre giovanili con il club");
 const youth=t("Juniorenteam","Équipe junior","Junior team","Squadra giovanile");
 const cantons=[...new Set(rows.map(r=>r.code).filter(Boolean))].sort();
-const labels={directory,check,youth,kinds,days,trial,link,term,result:t("Treffer","Résultats","Results","Risultati"),unknown:t("Ort nicht gefunden. Versuche eine Schweizer PLZ.","Lieu inconnu. Essaie un NPA suisse.","Unknown location. Try a Swiss postcode.","Località sconosciuta. Prova un NPA svizzero."),empty:t("Keine Treffer. Entferne einen Filter.","Aucun résultat. Retire un filtre.","No matches. Remove a filter.","Nessun risultato. Rimuovi un filtro."),error:t("Filter konnten nicht geladen werden.","Filtres indisponibles.","Filters unavailable.","Filtri non disponibili.")};
+const free=t("Kostenlos","Gratuit","Free","Gratis");
+const intro=t("Schnuppern möglich","Essai possible","Trial available","Prova disponibile");
+const liked=t("Gemerkt","Enregistré","Saved","Salvato");
+const save=t("Merken","Enregistrer","Save","Salva");
+const labels={free,intro,liked,save,directory,check,youth,kinds,days,trial,link,term,result:t("Treffer","Résultats","Results","Risultati"),unknown:t("Ort nicht gefunden. Versuche eine Schweizer PLZ.","Lieu inconnu. Essaie un NPA suisse.","Unknown location. Try a Swiss postcode.","Località sconosciuta. Prova un NPA svizzero."),empty:t("Keine Treffer. Entferne einen Filter.","Aucun résultat. Retire un filtre.","No matches. Remove a filter.","Nessun risultato. Rimuovi un filtro."),error:t("Filter konnten nicht geladen werden.","Filtres indisponibles.","Filters unavailable.","Filtri non disponibili.")};
 const picks=offers(await loadDayCamps(),lang);
 const cards=["futurekids","frilingue"].map(b=>picks.find(p=>p.brand===b&&p.town===c?.name)??picks.find(p=>p.brand===b)).filter(Boolean);
 ---
@@ -35,6 +40,7 @@ const cards=["futurekids","frilingue"].map(b=>picks.find(p=>p.brand===b&&p.town=
 <article id="clubs" data-labels={JSON.stringify(labels)}>
 <header><div><a href={leisurePath(lang)}>{leisureLabel(lang)} ↗</a>
 <h1>{title}</h1><p>{description}</p></div><img src="/brands/spike.webp" alt="" width="300" height="210"/></header>
+<Hobby {lang}/>
 <form id="leisure-finder">
 <label>{t("Ort oder PLZ","Lieu ou NPA","Town or postcode","Località o NPA")}<input name="place" list="towns" value={c?.zip??""} placeholder="8001"/></label>
 <datalist id="towns">{cities.map(x=><option value={x.zip}>{townName(x.name,lang)}</option>)}</datalist>
@@ -47,6 +53,9 @@ const cards=["futurekids","frilingue"].map(b=>picks.find(p=>p.brand===b&&p.town=
 <label>{t("Beginn ab","Dès","Starts after","Inizio dalle")}<input name="start" type="time"/></label>
 <label>Max. CHF / {term}<input type="number" name="fee" min="0" placeholder="325"/></label>
 <label><input type="checkbox" name="trial"/> {trial}</label>
+<label><input type="checkbox" name="free"/> {free}</label>
+<label><input type="checkbox" name="intro"/> {intro}</label>
+<label><input type="checkbox" name="saved"/> ♥ {liked}</label>
 <button type="reset">{t("Zurücksetzen","Réinitialiser","Reset","Ripristina")}</button>
 </form>
 <p>{t("Nur bekannte Angaben zählen bei aktiven Filtern. Entfernungen sind geschätzt. Online-Kurse erscheinen ohne Ortsfilter. Prüfe Termine und Plätze direkt beim Anbieter.","Les filtres exigent des données connues. Distances approximatives. Efface le lieu pour les cours en ligne. Vérifie dates et places auprès du club.","Filters require published details. Distances are approximate. Clear location for online classes. Confirm dates and spaces with the provider.","I filtri richiedono dati pubblicati. Distanze indicative. Cancella la località per i corsi online. Verifica date e posti con il club.")}</p>
@@ -54,8 +63,8 @@ const cards=["futurekids","frilingue"].map(b=>picks.find(p=>p.brand===b&&p.town=
 <section id="matches">{sample(rows,c??undefined).map(r=><div><b>{kinds[r.k]} · {r.town} {r.code}{c?" · ≈ "+Math.round(km(r,c))+" km":""}</b><h3>{r.n}</h3>{r.k==="fc"&&<p>{r.directory?check:youth}</p>}<a href={r.url}>{r.directory?directory:link} ↗</a></div>)}</section>
 <button hidden id="more">{t("Mehr anzeigen","Voir plus","Show more","Mostra altri")}</button>
 <p><a href="https://playfootball.ch/">Play Football · SFV ↗</a> · <a href="https://firmenschweiz.ch/fussballclubs/">Firmenschweiz ↗</a> · <a href="https://pfadi.swiss/de/go/mitmachen/#Pfadi-Finder">{kinds.pfadi} · CH ↗</a> · <a href={"https://futurekids.io/activities/"+(lang==="de"?"wochenkurse":"cours-hebdomadaires")}>Futurekids · {t("Alle Wochenkurse","Tous les cours","All classes","Tutti i corsi")} ↗</a></p>
-<h2>{disclosure(lang)} · {t("Feriencamps","Camps de vacances","Holiday camps","Campi vacanze")}</h2>
-<section>{cards.map(p=>p&&<div data-brand={p.brand}><img src={p.image} alt="" loading="lazy"/><b>{p.brand==="futurekids"?"Futurekids":"friLingue"} · {p.town}</b><h3><a data-pick={p.brand} href={p.url}>{p.name}</a></h3>{p.age} · {p.dates}</div>)}</section>
+<h2 id="ideas-title">{disclosure(lang)} · {t("Feriencamps","Camps de vacances","Holiday camps","Campi vacanze")}</h2>
+<section id="camp-ideas" data-lang={lang}>{cards.map(p=>p&&<div data-brand={p.brand}><img src={p.image} alt="" loading="lazy"/><b>{p.brand==="futurekids"?"Futurekids":"friLingue"} · {p.town}</b><h3><a data-pick={p.brand} href={p.url}>{p.name}</a></h3>{p.age} · {p.dates}</div>)}</section>
 {c&&<p><a href={cityPath(lang,c)}>Camps · {name} →</a></p>}
 <h2>{leisureLabel(lang)}</h2>
 <nav>{cities.map(x=><a href={leisurePath(lang,x)}>{townName(x.name,lang)}</a>)}</nav>
@@ -74,7 +83,7 @@ button{background:#163939;color:white;cursor:pointer;width:auto}
 section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));align-items:stretch;margin-bottom:1rem}
 section :global(div){background:white;border:1px solid #d8e2dc;padding:1.1rem;border-radius:18px}
 section :global(b){color:#146051;font-size:.9rem}
-section :global(h3){margin:.6rem 0}
+section :global(button){display:block;margin-top:1rem}section :global(a){display:block;margin:.5rem 0}section :global(h3){margin:.6rem 0}
 section :global(p){border-top:1px solid #ddd;padding-top:.6rem;white-space:pre-line}
 section img{width:100%;height:160px;object-fit:cover;border-radius:12px;margin-bottom:.7rem}
 nav{margin-bottom:2rem}

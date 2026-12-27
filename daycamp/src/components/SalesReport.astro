@@ -45,21 +45,28 @@ form.onsubmit=async event=>{
    status.textContent="Lädt …";numbers.replaceChildren();range.disabled=true;
    const day=new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Zurich"}).format(new Date());
    const since=new Date(Date.parse(day)-(+range.value-1)*86400000).toISOString().slice(0,10);
+   const days=new Set<string>();
    const totals=new Map<string,number>(),counts=new Map<string,number>();
    for(let offset=0;;offset+=500){
     const result=await db.from("daycamp_sales_daily").select("*").gte("day",since).lte("day",day).order("day").order("brand").order("metric").order("channel").range(offset,offset+499);
     if(result.error){status.textContent="Bericht nicht verfügbar. Bitte erneut anmelden.";range.disabled=false;return}
     for(const row of result.data){
+     days.add(row.day);
      const k=row.brand+"-"+(row.metric==="entry"?row.channel:row.metric);
      totals.set(k,(totals.get(k)||0)+Number(row.value));counts.set(k,(counts.get(k)||0)+1);
     }
     if(result.data.length<500)break;
    }
    const line=(s:string)=>{const p=document.createElement("p");p.textContent=s;numbers.append(p)};
+   const entries=["direct","search","ai","social","referral"].reduce((n,k)=>n+(totals.get("site-"+k)??0),0);
+   line("Tage mit Daten · "+days.size+" von "+range.value+" · "+entries+" Einstiege, keine eindeutigen Personen");
+   if(entries)line("Direkt oder unbekannt · "+Math.round(100*(totals.get("site-direct")??0)/entries)+" %");
    line("Einstiege · "+["direct","search","ai","social","referral"].map((k,i)=>["Direkt/unbekannt","Suche","KI","Social","Verweise"][i]+" "+(totals.get("site-"+k)??0)).join(" · "));
    line("Beratungen mit Ergebnis · "+(totals.get("site-advisor")??0));
    for(const brand of ["frilingue","futurekids"]){
     const title=document.createElement("h3");title.textContent=brand==="frilingue"?"friLingue":"Futurekids";numbers.append(title);
+    const views=totals.get(brand+"-view")||0,handoffs=totals.get(brand+"-handoff")||0;
+    if(views)line("Anmeldeklicks je 100 Camp-Aufrufe · "+(100*handoffs/views).toFixed(1)+" (Ereignisse, keine Buchungsquote)");
     for(const [k,label] of [["view","Camp-Aufrufe"],["recommend","Empfehlungsklicks"],["handoff","Anmeldeklicks"],["started","Buchungsstarts"],["confirmed","Buchungen"],["net_chf","Nettoerlös CHF"]]){
      const id=brand+"-"+k,provider=["started","confirmed","net_chf"].includes(k);
      const n=totals.get(id);

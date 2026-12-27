@@ -24,12 +24,15 @@ function refresh() {
 }
 buttons.forEach(button => button.onclick = () => {
   const id = button.closest<HTMLElement>("[data-camp]")!.dataset.camp!;
+  toggleFavorite(id);
+});
+export function toggleFavorite(id:string){
   if (saved.has(id)) saved.delete(id);
   else saved.add(id);
   try { localStorage.setItem(key, JSON.stringify([...saved])); }
   catch { /* Private browsing can restrict storage. Keep the in-memory list. */ }
   refresh();
-});
+}
 function sync() {
   saved.clear();
   read().forEach(id => saved.add(id));

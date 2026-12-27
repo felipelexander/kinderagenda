@@ -1,4 +1,5 @@
 ---
+import FamilyProfile from "../components/FamilyProfile.astro";
 import {brandOf} from "../lib/brands";
 import {gallery,detail} from "../lib/premium";
 import StayFilters from "../components/StayFilters.astro";
@@ -34,6 +35,7 @@ const rows=inLang(await loadDayCamps(),lang).flatMap(c=>inLang(c.dates??[c],lang
 <article id="family" lang={lang}>
 <header><a href="#weeks">↓ {title}</a><a href="#compare">{t("Vergleich","Comparatif","Compare","Confronto")} ↓</a><h1>{t("Plane meine Schulferien","Planifier mes vacances scolaires","Plan my school holidays","Pianifica le mie vacanze scolastiche")}</h1><p>{intro}</p></header>
 <section>
+<FamilyProfile {lang}/>
 <StayFilters {lang}/>
 <p>{t("Alter im Campjahr für alle Kinder am selben Termin","Âges atteints dans l’année du camp pour une même session","Ages reached in the camp year for the same session","Età compiute nell’anno del campo per lo stesso turno")}</p>
 <div class="line">{[1,2,3,4].map(i=><label>{t("Kind","Enfant","Child","Bambino")} {i}<input class="years" type="number" min="0" max="19" placeholder="–"/></label>)}</div>

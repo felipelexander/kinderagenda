@@ -1,3 +1,4 @@
+import checks from "./youthChecks.json";
 import climb from "./leisureSport-climb.json";
 import gym from "./leisureSport-gym.json";
 import swim from "./leisureSport-swim.json";
@@ -79,5 +80,20 @@ for(const [k,entries] of Object.entries(sports)){
   if(sportsSeen.has(sportKey(r)))continue;
   sportsSeen.add(sportKey(r));
   rows.push(r);
+ }
+}
+
+// Retire automated badges if a refresh fails repeatedly.
+const proofs:Record<string,string>=checks.proofs;
+if(Date.parse(today)-Date.parse(checks.checked)<21*86400000){
+ for(const r of rows){
+  if(r.verifiedYouth!==false)continue;
+  const key=r.url.match(/^https:\/\/firmenschweiz\.ch\/unternehmen\/([a-z0-9-]+)\/$/)?.[1]??r.url;
+  const link=proofs[key];
+  if(typeof link==="string"&&link.startsWith("https://")){
+   r.evidence=link;
+   r.checked=checks.checked;
+   r.verifiedYouth=true;
+  }
  }
 }

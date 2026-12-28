@@ -48,6 +48,13 @@ function show({rows,places}:{rows:Row[],places:City[]}){
  add("h3",r.n);
  if(r.k==="fc")add("span",r.directory?l.check:l.youth);
  if(r.verifiedYouth!=null)add("p",r.verifiedYouth?l.children:l.verify);
+ if(r.evidence){
+  const source=document.createElement("a");
+  source.href=r.evidence;
+  source.rel="nofollow noreferrer";
+  source.textContent=l.evidence+" · "+r.checked+" ↗";
+  add("p","").append(source);
+ }
  if(r.venue)add("span",r.venue);
  for(const v of variants){
  const info=[v.age?.join("–"),v.days?.map(n=>l.days[n-1]).join(" + "),v.time,v.trial&&l.trial,v.free&&l.free,v.intro&&l.intro,v.fee&&"CHF "+v.fee+" / "+l.term].filter(Boolean).join(" · ");

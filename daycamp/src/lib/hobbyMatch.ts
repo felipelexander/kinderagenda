@@ -28,6 +28,7 @@ export function suggest(kind:string,age:number,center?:Point){
  if(seen.has(p.brand))continue;
  seen.add(p.brand);
  const card=document.createElement("div"),img=document.createElement("img"),a=document.createElement("a"),h=document.createElement("h3");
+ card.dataset.product=p.group;
  img.loading="lazy";img.alt="";img.src=p.image;
  a.href=p.url;a.dataset.pick=p.brand;a.textContent=p.name;
  h.append(a);

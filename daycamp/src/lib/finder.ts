@@ -133,7 +133,9 @@ grid.after(more);
 const suggestion=document.createElement("a");
 suggestion.hidden=true;
 suggestion.style.cssText="background:#ffedab;color:#103d38;padding:12px;border-radius:16px;font-weight:bold;overflow-wrap:anywhere";
-root.querySelector("#results")!.after(suggestion);
+const second=suggestion.cloneNode() as HTMLAnchorElement;
+for(const link of [suggestion,second])link.style.marginBlock="8px";
+root.querySelector("#results")!.after(suggestion,second);
 const originalOrder = entries.map((_,i)=>i);
 const topicButtons = Array.from(form.querySelectorAll<HTMLButtonElement>("[data-topic]"));
 function update() {
@@ -229,16 +231,20 @@ function update() {
   // Nach Datum: höchstens zwei Camps grosser Anbieter hintereinander, der Rest hinter einen Knopf (lib/spread.ts).
   const spreading = (!get("sort") || get("sort")==="date") && root.dataset.mode!=="saved";
   const shown = order.filter(id=>!cards[id].hidden);
-  const pick=shown.find(i=>cards[i].dataset.owner);
+  const picks=["frilingue","futurekids"].map(b=>shown.find(i=>cards[i].dataset.owner===b));
   const filtered=["q","age","topic","from","until","canton","price","drop","pickup"].some(k=>get(k));
-  suggestion.hidden=true;
+  for(const [index,link] of [suggestion,second].entries()){
+  const pick=picks[index];
+  link.hidden=true;
   if(filtered&&pick!=null&&!root.dataset.mode){
     const card=cards[pick];
     const variant=card.querySelector<HTMLAnchorElement>("[data-match] a[href*='/session']");
-    suggestion.dataset.pick=card.dataset.owner;
-    suggestion.href=variant?.href||entries[pick].url;
-    suggestion.textContent=tr(lang,"Passendes Eigenangebot","Notre offre compatible","Our matching camp","La nostra proposta")+" · "+entries[pick].title+" · "+card.querySelector("[data-date]")!.textContent+" →";
-    suggestion.hidden=false;
+    link.dataset.product=card.dataset.camp;
+    link.dataset.pick=card.dataset.owner;
+    link.href=variant?.href||entries[pick].url;
+    link.textContent=tr(lang,"Passendes Eigenangebot","Notre offre compatible","Our matching camp","La nostra proposta")+" · "+entries[pick].title+" · "+card.querySelector("[data-date]")!.textContent+" →";
+    link.hidden=false;
+  }
   }
   const {main,rest} = spreading ? spread(shown,id=>!!entries[id].big) : {main:shown,rest:[] as number[]};
   const later = new Set(rest);

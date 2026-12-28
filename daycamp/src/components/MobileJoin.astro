@@ -1,0 +1,12 @@
+---
+const {href,label}=Astro.props as {href:string;label:string};
+---
+<a class="mobile-join" href={href} target={href.startsWith("#")?undefined:"_blank"} rel="noopener nofollow">{label} →</a>
+<style>
+.mobile-join{display:none}
+@media(max-width:740px){
+.mobile-join{position:fixed;display:flex;justify-content:center;align-items:center;text-align:center;left:12px;right:144px;bottom:max(14px,env(safe-area-inset-bottom));min-height:46px;padding:5px 9px;background:#103d38;color:white!important;border:2px solid white;border-radius:24px;font:bold 15px/1.15 var(--body);z-index:19;box-shadow:0 3px 8px #10273733;overflow-wrap:anywhere}
+:global(body:has(.mobile-join)){padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+:global(html:has(.mobile-join)){scroll-padding-bottom:96px}
+}
+</style>

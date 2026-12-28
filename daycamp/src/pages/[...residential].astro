@@ -1,4 +1,5 @@
 ---
+import MobileJoin from "../components/MobileJoin.astro";
 import {signupUrl} from "../lib/signup";
 import Layout from "../layouts/Layout.astro";
 import PhotoStrip from "../components/PhotoStrip.astro";
@@ -22,7 +23,8 @@ const quote=t("Familienpreis anfragen","Demander un devis famille","Request a fa
 const title=s.name+" · "+s.town+" | daycamp.ch";
 ---
 <Layout {lang} {alternates} {title} {description} jsonLd={{"@context":"https://schema.org","@type":"WebPage",name:title,description,image:images.map(i=>new URL(i,Astro.site).href)}}>
-<article data-programme="frilingue">
+<article data-programme="frilingue" data-product={group}>
+<MobileJoin href="#stay-dates" label={t("Termin wählen","Choisir une date","Choose session","Scegli data")}/>
 <a href={path("night",lang)}>← {label("night",lang)}</a> · <mark>{disclosure(lang)}</mark>
 <h1>{s.name}</h1>
 <strong>{s.town} · {s.age} {t("Jahre","ans","years","anni")} · {s.languages.map(c=>language.of(c)).join(" / ")}</strong>
@@ -31,16 +33,16 @@ const title=s.name+" · "+s.town+" | daycamp.ch";
 <h2>{t("Deine Campwoche","Ta semaine","Your week","La tua settimana")}</h2><p>{description}</p>
 <h2>{t("Unterkunft","Hébergement","Accommodation","Alloggio")}</h2>
 <p>{stay} · {s.canton==="GB"?t("Sonntag bis Sonntag","Dimanche au dimanche","Sunday to Sunday","Da domenica a domenica"):t("Sonntag bis Samstag","Dimanche au samedi","Sunday to Saturday","Da domenica a sabato")}</p>
-<a href={s.url}>{t("Programm bei friLingue","Programme friLingue","Programme at friLingue","Programma friLingue")} ↗</a>
+<a data-source href={s.url}>{t("Programm bei friLingue","Programme friLingue","Programme at friLingue","Programma friLingue")} ↗</a>
 <h2>FAQ</h2>
 <details><summary>{t("Was kostet die Anreise?","Et le trajet ?","Is travel included?","Il viaggio è incluso?")}</summary><p>{t("Anreise und optionale Extras separat einplanen. Prüfe Transfers vor der Buchung.","Prévoyez trajet et options en plus. Vérifiez les transferts.","Budget separately for travel and extras. Check transfers before booking.","Viaggio ed extra a parte. Verifica i trasferimenti.")}</p></details>
 <details><summary>{t("Ist mein Platz reserviert?","Ma place est-elle réservée ?","Is my place reserved?","Il posto è riservato?")}</summary><p>{t("Nein. Datum, freie Plätze und Endpreis bei friLingue bestätigen.","Non. Confirmez date, places et tarif chez friLingue.","No. Confirm dates, places and final price with friLingue.","No. Conferma data, posti e prezzo con friLingue.")}</p></details>
-</div><section>
+</div><section id="stay-dates">
 <h2>{t("Termine und Preise","Dates et tarifs","Dates and prices","Date e prezzi")}</h2>
 <p>{s.price==null?quote:t("Standardpreis pro Kind und Woche. Startdatum im Anmeldeformular wählen.","Tarif par enfant et semaine. Choisissez la date dans le formulaire.","Standard rate per child per week. Select your start date on the registration form.","Prezzo per bambino a settimana. Seleziona la data nel modulo.")}</p>
 {rows.map((r,i)=><details id={r.id} open={!i}><summary>{r.dates} {r.price!=null&&" · CHF "+r.price}</summary>
 {booking(r).map(o=><a class="cta" href={signupUrl(o.url,"frilingue","overnight")} rel="nofollow">{t("Anmelden","Inscription","Register","Iscrizione")} · {language.of(o.lang)} {o.sport} ↗</a>)}
-{r.price==null?<a class="cta" href={r.url}>{quote} ↗</a>:<a href={plannerPath(lang)+"?stay=night&camp="+r.id}>＋ {t("Planen","Planifier","Plan","Pianifica")}</a>}
+{r.price==null?<a class="cta" data-source href={r.url}>{quote} ↗</a>:<a href={plannerPath(lang)+"?stay=night&camp="+r.id}>＋ {t("Planen","Planifier","Plan","Pianifica")}</a>}
 </details>)}
 </section></div></article>
 <script>

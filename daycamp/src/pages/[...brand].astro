@@ -52,6 +52,7 @@ function destination(url:string) {
    <h2>{tr(lang,"Zur Anmeldung beim Anbieter","Inscription auprès de l’organisateur","Register with the provider","Iscrizione presso l’organizzatore")}</h2>
    {featured.map(c=><a href={destination(c.registration_url ?? c.source_url)} rel="noopener nofollow" target="_blank">{c.locality} · {c.title} ↗</a>)}
   </aside>}
+ {brand==="frilingue"&&<p>{["Braunwald","Liddes"].map(town=><a href={brandPath(brand,lang)+"/daycamp-"+town.toLowerCase()}>Daycamp {town} → </a>)}</p>}
  </section>
  {camps.length ? <><Finder {lang} {camps}/><div class="grid">{camps.map(camp=><CampCard {lang} {camp}/>)}</div></> : <p>{T[lang].none}</p>}
 </Layout>

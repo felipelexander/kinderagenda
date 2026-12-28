@@ -73,6 +73,15 @@ form.onsubmit=async event=>{
    if(entries)line("Direkt oder unbekannt · "+Math.round(100*(totals.get("site-direct")??0)/entries)+" %");
    line("Einstiege · "+["direct","search","ai","social","referral"].map((k,i)=>["Direkt/unbekannt","Suche","KI","Social","Verweise"][i]+" "+(totals.get("site-"+k)??0)).join(" · "));
    line("Beratungen mit Ergebnis · "+(totals.get("site-advisor")??0));
+   const steps:{brand:string;camp:string;metric:string;channel:string;hits:number}[]=[];
+   let failed=false;
+   for(let offset=0;;offset+=500){
+    const result=await db.from("daycamp_steps").select("*").gte("day",since).lte("day",day)
+     .order("day").order("brand").order("camp").order("metric").order("channel").range(offset,offset+499);
+    if(result.error){failed=true;break}
+    steps.push(...result.data);
+    if(result.data.length<500)break;
+   }
    for(const brand of ["frilingue","futurekids"]){
     const title=document.createElement("h3");title.textContent=brand==="frilingue"?"friLingue":"Futurekids";numbers.append(title);
     line("Wochenvergleich · letzte 7 abgeschlossene Tage und Vorwoche (Schweizer Zeit)");
@@ -93,6 +102,21 @@ form.onsubmit=async event=>{
      const id=brand+"-"+k,provider=["started","confirmed","net_chf"].includes(k);
      const n=totals.get(id);
      line(label+" · "+(n==null?(provider?"–":"0"):n.toLocaleString("de-CH",{maximumFractionDigits:2}))+(provider&&n!=null?" ("+counts.get(id)+" Tage)":""));
+    }
+    const rows=steps.filter(r=>r.brand===brand);
+    if(failed||!rows.length){line(failed?"Detailmessung nicht verfügbar":"Noch keine Detaildaten im Zeitraum");continue}
+    const sum=(list:typeof rows,m:string)=>list.reduce((v,r)=>v+(r.metric===m?Number(r.hits):0),0);
+    const stats=(list:typeof rows)=>["view","active","dates","source","handoff"].map(m=>sum(list,m)).join(" / ");
+    line("Detailmessung ab 28.12.2026 · Aufrufe / aktiv / Terminauswahl / Quellenklicks / Anmeldeklicks");
+    line("Gesamt · "+stats(rows));
+    line("Aktiv ab 10 Sekunden Sichtbarkeit oder Interaktion. Direkte Links können Schritte überspringen. Ereignisse sind keine einzelnen Personen.");
+    for(const [key,label] of [["camp","Camps"],["channel","Herkunft der jeweiligen Seite"]] as const){
+     line(label+" · nach Anmeldeklicks, dann aktiven Aufrufen");
+     const groups=[...new Set(rows.map(r=>r[key]))].map(name=>({name,list:rows.filter(r=>r[key]===name)}))
+      .filter(g=>g.list.some(r=>r.metric!=="recommend"))
+      .sort((a,b)=>sum(b.list,"handoff")-sum(a.list,"handoff")||sum(b.list,"active")-sum(a.list,"active")||sum(b.list,"view")-sum(a.list,"view"));
+     const labels:Record<string,string>={general:"Ohne Campzuordnung",direct:"Direkt/unbekannt",internal:"Intern",referral:"Verweise",social:"Social",ai:"KI",search:"Suche"};
+     for(const g of groups.slice(0,10))line((labels[g.name]??g.name.replaceAll("-"," "))+" · "+stats(g.list));
     }
    }
    range.disabled=false;status.textContent=since+" – "+day;

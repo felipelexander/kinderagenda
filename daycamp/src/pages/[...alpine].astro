@@ -1,0 +1,49 @@
+---
+import Layout from "../layouts/Layout.astro";
+import {brandPath,brandOf,disclosure} from "../lib/brands";
+import {DC_LANGS,type DcLang} from "../lib/site";
+import {tr} from "../lib/translate";
+import {loadDayCamps,inLang} from "../lib/data";
+import {dateLabel,pathFor,ageLabel} from "../lib/discover";
+import {stays} from "../lib/stays";
+import {detail} from "../lib/premium";
+export function getStaticPaths(){
+ return DC_LANGS.flatMap(lang=>["Braunwald","Liddes"].map(town=>({
+ params:{alpine:brandPath("frilingue",lang).slice(1)+"/daycamp-"+town.toLowerCase()},props:{town,lang}
+ })));
+}
+const {town,lang}=Astro.props as {town:string;lang:DcLang};
+const t=(...s:[string,string,string,string])=>tr(lang,...s);
+const braun=town==="Braunwald";
+const camps=inLang(await loadDayCamps(),lang).filter(c=>brandOf(c)==="frilingue"&&c.locality?.toLowerCase().includes(town.toLowerCase()));
+const nights=stays(lang).filter(r=>r.town.includes(town));
+const other=braun?"Liddes":"Braunwald";
+const title=t("Sprach-Tagescamp","Camp de langues de jour","Language day camp","Campo linguistico diurno")+" · "+town+" | friLingue";
+const description=braun?t(
+"Braunwald ist autofrei. Plant die Fahrt mit der Standseilbahn ab Linthal in die tägliche Bring- und Abholzeit ein. Vergleicht die Campwochen im Glarnerland.",
+"Braunwald est sans voitures. Prévoyez le trajet en funiculaire depuis Linthal matin et soir. Comparez les semaines de camp dans le canton de Glaris.",
+"Braunwald is car-free. Allow time for the funicular from Linthal at drop-off and pickup. Compare camp weeks in the canton of Glarus.",
+"Braunwald è senza auto. Calcola il tempo della funicolare da Linthal al mattino e alla sera. Confronta le settimane nel Canton Glarona."):
+t("Für das Tagescamp in Liddes im französischsprachigen Wallis lohnt sich ein Blick auf die Busverbindungen ab Orsières. Prüft die Rückfahrt für jeden Kurstag.",
+"Pour le camp de jour à Liddes, en Valais romand, consultez les bus au départ d’Orsières. Vérifiez le retour pour chaque journée.",
+"For a day camp in Liddes in French-speaking Valais, check buses from Orsières and the return timetable for each camp day.",
+"Per il campo diurno a Liddes nel Vallese francofono verifica gli autobus da Orsières e il ritorno per ogni giorno.");
+const alternates=Object.fromEntries(DC_LANGS.map(l=>[l,brandPath("frilingue",l)+"/daycamp-"+town.toLowerCase()]));
+---
+<Layout {lang} {title} {description} {alternates} noindex={!camps.length}>
+<article>
+<a href={brandPath("frilingue",lang)}>← friLingue · {disclosure(lang)}</a>
+<h1>{title}</h1><p>{description}</p>
+<h2>{t("Welche Woche passt?","Quelle semaine choisir ?","Which week works?","Quale settimana scegliere?")}</h2>
+{camps.map(c=><section><h3>{c.title}</h3>
+<ul>{(c.dates?.length?c.dates:[c]).map(d=><li>{dateLabel(lang,d.starts_at,d.ends_at)} · {ageLabel(d,lang)} {d.price_chf!=null&&" · CHF "+d.price_chf}</li>)}</ul>
+<a data-pick="frilingue" data-product={c.slug} href={pathFor(c,lang)}>{t("Programm und Anmeldung","Programme et inscription","Programme and registration","Programma e iscrizione")} →</a></section>)}
+{!camps.length&&<p>{t("Aktuell keine Termine","Aucune date disponible","No current dates","Nessuna data disponibile")}</p>}
+<h2>{t("Vor der Anmeldung","Avant l’inscription","Before booking","Prima di iscriversi")}</h2>
+<p>{t("Beim Tagescamp schläft euer Kind zu Hause. Klärt Treffpunkt, Mittagessen und die passende Sprachgruppe direkt mit friLingue. Falls die tägliche Anreise zu lang ist, prüft auch die Wochen mit Übernachtung.","Votre enfant rentre chaque soir. Confirmez le lieu de rendez-vous, le repas et le niveau de langue avec friLingue. Si les trajets sont trop longs, comparez les séjours avec hébergement.","Your child returns home each evening. Confirm the meeting point, lunch and language level with friLingue. For a long commute, compare residential weeks too.","Il bambino torna a casa ogni sera. Verifica ritrovo, pranzo e livello linguistico con friLingue. Se il tragitto è lungo, valuta un soggiorno con pernottamento.")}</p>
+{[...new Map(nights.map(r=>[r.group,r])).values()].map(r=><p><a data-pick="frilingue" data-product={r.group} href={detail(r.group,lang)}>{r.name} · {r.age} →</a></p>)}
+<a href={brandPath("frilingue",lang)+"/daycamp-"+other.toLowerCase()}>Daycamp {other} →</a>
+</article></Layout>
+<style>
+article{max-width:46rem;margin:auto;line-height:1.6;overflow-wrap:anywhere}section{padding:1rem;background:var(--sun-soft);border:2px solid var(--ink);border-radius:1rem;margin:1rem 0}a{font-weight:700;color:inherit}h3{margin:0}
+</style>

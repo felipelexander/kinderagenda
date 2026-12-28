@@ -45,6 +45,7 @@ export const GET: APIRoute = async ({ site }) => {
   groups.push(variants(all));
   const collectionsById=new Map(DC_LANGS.flatMap(l=>collections(all,l).map(p=>[p.id,p] as const)));
   for(const p of collectionsById.values())groups.push(variants(all,p));
+  for(const town of ["braunwald","liddes"]) if(all.some(c=>brandOf(c)==="frilingue"&&c.locality?.toLowerCase().includes(town))) groups.push(Object.fromEntries(DC_LANGS.map(l=>[l,brandPath("frilingue",l)+"/daycamp-"+town])));
   for(const b of brands) if(all.some(c=>brandOf(c)===b)) groups.push(Object.fromEntries(DC_LANGS.map(l=>[l,brandPath(b,l)])));
   const places = new Map<string,Record<string,string>>();
   for (const lang of DC_LANGS) for (const page of localPages(all,lang)) {

@@ -1,4 +1,5 @@
 ---
+import MobileJoin from "./MobileJoin.astro";
 import {signupUrl} from "../lib/signup";
 import DayProgramme from "./DayProgramme.astro";
 import PhotoStrip from "./PhotoStrip.astro";
@@ -90,6 +91,7 @@ const action=provider==="frilingue"?tr(lang,"Woche anfragen","Demander une semai
     {c.organizer_name && <span class="org">{c.organizer_name}</span>}
   </p>
   {!full && <label hidden class="compare"><input type="checkbox" data-compare /> {tr(lang,"Vergleichen", "Comparer", "Compare", "Confronta")}</label>}
+{full&&provider&&<MobileJoin href={choose?"#dates-"+c.slug:link} label={choose?tr(lang,"Termin wählen","Choisir une date","Choose session","Scegli data"):action}/>}
 </article>
 <style>
   .options { list-style:none; padding:0; margin:8px 0; }

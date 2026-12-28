@@ -36,6 +36,8 @@ const imageLabel=Astro.props.previewAlt??tr(lang,"Illustrierte Campaktivitäten"
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Google Analytics, nur mit Einwilligung (Quelle: accommodations-hub tools/ga4) -->
+    <script is:inline defer charset="utf-8" src="/webstatistik.js" data-ga="G-BJ09PH53SV" data-host="daycamp.ch" data-familie=""></script>
     {Astro.url.pathname === P.home && <link rel="preload" as="image" href="/comic-mobile.webp" media="(max-width: 700px)" fetchpriority="high" />}
     <link rel="icon" type="image/svg+xml" href="/daycamp-icon.svg" />
     <title>{title}</title>

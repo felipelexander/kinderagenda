@@ -45,12 +45,22 @@ form.onsubmit=async event=>{
    status.textContent="Lädt …";numbers.replaceChildren();range.disabled=true;
    const day=new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Zurich"}).format(new Date());
    const since=new Date(Date.parse(day)-(+range.value-1)*86400000).toISOString().slice(0,10);
+   const ago=(n:number)=>new Date(Date.parse(day)-n*86400000).toISOString().slice(0,10);
+   const start=ago(14),split=ago(7);
+   const weeks=[0,1].map(()=>({coverage:new Set<string>(),values:new Map<string,number>()}));
    const days=new Set<string>();
    const totals=new Map<string,number>(),counts=new Map<string,number>();
    for(let offset=0;;offset+=500){
-    const result=await db.from("daycamp_sales_daily").select("*").gte("day",since).lte("day",day).order("day").order("brand").order("metric").order("channel").range(offset,offset+499);
+    const result=await db.from("daycamp_sales_daily").select("*").gte("day",since<start?since:start).lte("day",day).order("day").order("brand").order("metric").order("channel").range(offset,offset+499);
     if(result.error){status.textContent="Bericht nicht verfügbar. Bitte erneut anmelden.";range.disabled=false;return}
     for(const row of result.data){
+     if(row.day>=start&&row.day<day){
+      const week=weeks[row.day<split?0:1];
+      if(row.brand==="site"&&row.metric==="entry")week.coverage.add(row.day);
+      const key=row.brand+"-"+row.metric;
+      week.values.set(key,(week.values.get(key)||0)+Number(row.value));
+     }
+     if(row.day<since)continue;
      days.add(row.day);
      const k=row.brand+"-"+(row.metric==="entry"?row.channel:row.metric);
      totals.set(k,(totals.get(k)||0)+Number(row.value));counts.set(k,(counts.get(k)||0)+1);
@@ -65,6 +75,18 @@ form.onsubmit=async event=>{
    line("Beratungen mit Ergebnis · "+(totals.get("site-advisor")??0));
    for(const brand of ["frilingue","futurekids"]){
     const title=document.createElement("h3");title.textContent=brand==="frilingue"?"friLingue":"Futurekids";numbers.append(title);
+    line("Wochenvergleich · letzte 7 abgeschlossene Tage und Vorwoche (Schweizer Zeit)");
+    const clicks=weeks.map((week,i)=>{
+     const n=week.values.get(brand+"-handoff")??0;
+     const dates=i?split+" – "+ago(1):start+" – "+ago(8);
+     line(dates+" · "+n+" Anmeldeklicks · "+(week.values.get(brand+"-view")??0)+" Camp-Aufrufe · "+week.coverage.size+"/7 Tage mit Einstiegen");
+     return n;
+    });
+    const delta=clicks[1]-clicks[0];
+    line(weeks.every(w=>w.coverage.size===7)
+     ?"Veränderung der Anmeldeklicks · "+(delta>0?"+":"")+delta
+     :"Unvollständige Daten · noch kein Vergleich möglich");
+    line("Gewählter Zeitraum · "+since+" – "+day);
     const views=totals.get(brand+"-view")||0,handoffs=totals.get(brand+"-handoff")||0;
     if(views)line("Anmeldeklicks je 100 Camp-Aufrufe · "+(100*handoffs/views).toFixed(1)+" (Ereignisse, keine Buchungsquote)");
     for(const [k,label] of [["view","Camp-Aufrufe"],["recommend","Empfehlungsklicks"],["handoff","Anmeldeklicks"],["started","Buchungsstarts"],["confirmed","Buchungen"],["net_chf","Nettoerlös CHF"]]){

@@ -1,0 +1,28 @@
+name: Daycamp youth checks
+on:
+  schedule:
+    - cron: '17 3 * * 3'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: daycamp-feed
+jobs:
+  sports:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 daycamp/scripts/test_youth.py
+      - name: Check public provider pages for youth courses
+        run: python3 daycamp/scripts/youth.py discover scan publish
+      - name: Publish only updated evidence
+        run: |
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git add daycamp/src/lib/youthChecks.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh Daycamp youth course evidence"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi

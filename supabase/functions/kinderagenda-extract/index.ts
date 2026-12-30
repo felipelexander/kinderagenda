@@ -16,7 +16,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 import { makeAI, BudgetExceeded, OutputTruncated } from "../_shared/ai.ts";
-import { ageRange, dateSupport, decodeEntities, endOrNull, splitText } from "../_shared/extractText.ts";
+import { ageRange, dateSupport, decodeEntities, endOrNull, findSame, splitText } from "../_shared/extractText.ts";
 
 const UA = "kinderagenda.ch-bot/0.1 (+https://kinderagenda.ch)";
 const NO_EVIDENCE = "Datum nicht wörtlich auf der Seite belegt";
@@ -197,23 +197,25 @@ async function run(db: any, params: any) {
       if (prevOverview?.hash === overviewHash && Array.isArray(prevOverview.links)) picked = prevOverview.links; // Übersicht unverändert
       else picked = (await ai.json<{ urls: string[] }>({ tier: "light", system: PICK_SYSTEM, user: `Maximum ${maxPages} URLs.\n\n${overview}`, schema: LINKS_SCHEMA, maxTokens: 4000 }))?.urls ?? [];
       const host = new URL(res.url).host;
-      const urls: string[] = [...new Set<string>(picked.filter((u: string) => { try { return new URL(u).host === host; } catch { return false; } }))].slice(0, maxPages);
+      const urls: string[] = [...new Set<string>(picked.filter((u: string) => { try { const x = new URL(u); return x.host === host && !/\.(pdf|docx?|xlsx?|ics|jpe?g|png)$/i.test(x.pathname); } catch { return false; } }))].slice(0, maxPages);
       await remember(res.url, overviewHash, urls);
-      const pages: { url: string; text: string }[] = urls.length ? [] : [{ url: res.url, text: overview }];
+      const pages: { url: string; text: string; key: string; overview?: boolean }[] = [];
       for (const u of urls) {
         if (!(await robotsAllows(u))) continue;
         await sleep(1500); // höflich zur Quelle
         try {
           const p = await load(u);
-          if (p.ok) pages.push({ url: p.url, text: pageText(await p.text(), p.url) });
+          if (p.ok) pages.push({ url: p.url, text: pageText(await p.text(), p.url), key: p.url });
           else problems.push(`${u}: HTTP ${p.status}`);
         } catch (e) { problems.push(`${u}: ${(e as Error).message}`); }
       }
+      // Die Übersicht zuletzt lesen: Viele Anbieter führen ihre Daten nur dort. Eigener Schlüssel, weil ihr Eintrag oben nur die Links merkt.
+      if (!pages.some((p) => p.url === res.url)) pages.push({ url: res.url, text: overview, key: `${res.url}#termine`, overview: true });
       r.pages = pages.length;
 
       for (const page of pages) {
         const pageHash = await hash(page.text);
-        if (!force && urls.length && (await seen(page.url))?.hash === pageHash) { r.unchanged++; continue; } // nichts Neues
+        if (!force && (await seen(page.key))?.hash === pageHash) { r.unchanged++; continue; } // nichts Neues
         let events: any[];
         try { events = await readEvents(page.url, page.text, today); }
         catch (e) {
@@ -221,6 +223,7 @@ async function run(db: any, params: any) {
           problems.push(`${page.url}: ${(e as Error).message}`); continue;
         }
         let failed = false;
+        const touched = new Set<string>();
         for (const ev of events) {
           r.found++;
           if (!/^\d{4}-\d{2}-\d{2}$/.test(ev.start_date) || (ev.end_date ?? ev.start_date) < today) { r.skipped++; continue; }
@@ -255,14 +258,15 @@ async function run(db: any, params: any) {
             extracted_at: new Date().toISOString(), updated_at: new Date().toISOString(), themes_classified_at: new Date().toISOString(),
           };
           if (params.dryRun) { r.sample ??= []; if (r.sample.length < 40) r.sample.push({ ...row, reasons, evidence: ev.evidence, support }); continue; }
-          let { data: prev } = await db.from("events").select("id,status,review_reason").eq("dedupe_key", dedupe_key).maybeSingle();
+          let { data: prev } = await db.from("events").select("id,status,review_reason,all_day,source_url").eq("dedupe_key", dedupe_key).maybeSingle();
           if (!prev) {
-            // gleiche Quelle, gleiche Startzeit, gleicher Ort = derselbe Termin (Titel variieren zwischen Seiten)
-            const place = String(ev.venue ?? ev.locality ?? "").toLowerCase();
-            const { data: same } = await db.from("events").select("id,status,review_reason,venue_name,locality")
-              .eq("source_id", src.id).eq("starts_at", row.starts_at).neq("status", "rejected");
-            prev = (same ?? []).find((x: any) => String(x.venue_name ?? x.locality ?? "").toLowerCase() === place) ?? null;
+            const { data: sameDay } = await db.from("events").select("id,title,starts_at,all_day,venue_name,locality,source_url,status,review_reason")
+              .eq("source_id", src.id).gte("starts_at", zurichIso(ev.start_date, "00:00")).lte("starts_at", zurichIso(ev.start_date, "23:59"));
+            prev = findSame(row as any, sameDay ?? [], touched);
           }
+          if (prev) touched.add(prev.id);
+          // Die Übersicht weiss weniger als die Detailseite, und ein Termin ohne Uhrzeit weniger als einer mit: nichts überschreiben.
+          if (prev && prev.source_url !== page.url && (page.overview || (row.all_day && !prev.all_day))) { r.skipped++; continue; }
           if (prev) {
             const upd = { ...row }; for (const k of ["summary_de", "summary_fr", "summary_it", "summary_en", "dedupe_key", "title", "source_url"]) delete upd[k];
             // Wartete der Termin nur wegen des Zitats und ist das Datum samt Jahr jetzt belegt, geht er online. Andere Gründe und Ablehnungen bleiben.
@@ -272,6 +276,7 @@ async function run(db: any, params: any) {
             continue;
           }
           const id = crypto.randomUUID();
+          touched.add(id);
           const status = reasons.length ? "review" : "published";
           const { error } = await db.from("events").insert({ ...row, id, status, review_reason: reasons.join("; ") || null,
             slug: `${slugify(row.title as string)}-${ev.start_date}-${await shortHash(dedupe_key)}` });
@@ -280,7 +285,7 @@ async function run(db: any, params: any) {
           if (links.length) await db.from("event_categories").upsert(links, { onConflict: "event_id,category_id", ignoreDuplicates: true });
           status === "published" ? r.published++ : r.review++;
         }
-        if (urls.length && !failed) await remember(page.url, pageHash);
+        if (!failed) await remember(page.key, pageHash);
       }
       if (!params.dryRun) await db.from("sources").update({ last_fetched_at: new Date().toISOString(), last_event_count: r.found, last_error: problems.length ? problems.join(" | ").slice(0, 500) : null, robots_checked_at: new Date().toISOString() }).eq("id", src.id);
     } catch (e) {

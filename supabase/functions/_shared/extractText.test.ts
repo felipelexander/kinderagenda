@@ -1,7 +1,7 @@
 // node --test supabase/functions/_shared/extractText.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ageRange, dateSupport, decodeEntities, endOrNull, evidenceOnPage, splitText } from "./extractText.ts";
+import { ageRange, dateSupport, decodeEntities, endOrNull, evidenceOnPage, findSame, sameTitle, splitText } from "./extractText.ts";
 
 test("numerische und benannte Entitäten", () => {
   assert.equal(decodeEntities("15.&#8211;19.&nbsp;Februar &ccedil;a &#x2013; Fe&shy;rien"), "15.–19. Februar ça – Ferien");
@@ -53,4 +53,21 @@ test("Datum: Jahr, Wochentag und Monat", () => {
   assert.equal(d("Kinder 6-12 Jahre", "2027-02-15", "2027"), "none");
   assert.equal(d("am 3. um 10 Uhr", "2027-03-03", "2027"), "none");
   assert.equal(d("15. März 2027", "2027-02-15"), "none");
+});
+
+test("gleicher Titel in anderer Schreibweise", () => {
+  assert.ok(sameTitle("Zirkuswoche Frühling", "Zirkuswoche – Frühling 2027"));
+  assert.ok(!sameTitle("Kletterkurs 1", "Kletterkurs 2"));
+  assert.ok(!sameTitle("Fussballcamp Zug", "Tenniscamp Zug"));
+});
+
+test("bekannter Termin wird erkannt, verschiedene Camps bleiben getrennt", () => {
+  const T = "2027-02-15T08:00:00.000Z", DAY = "2027-02-14T23:00:00.000Z";
+  const a = { id: "a", title: "Fussballcamp", starts_at: T, all_day: false, venue_name: "Halle", locality: "Zug", status: "published" };
+  const row = { title: "Tenniscamp", starts_at: T, all_day: false, venue_name: "Halle", locality: "Zug" };
+  assert.equal(findSame(row, [a], new Set(["a"])), null); // dieselbe Seite nennt beide
+  assert.equal(findSame(row, [a], new Set())?.id, "a"); // andere Seite, gleicher Ort und Zeit: bisherige Regel
+  assert.equal(findSame({ title: "Fussballcamp 2027", starts_at: DAY, all_day: true, locality: "Zug" }, [a], new Set())?.id, "a");
+  assert.equal(findSame({ title: "Fussballcamp", starts_at: DAY, all_day: true, locality: "Bern" }, [a], new Set()), null);
+  assert.equal(findSame({ title: "Fussballcamp", starts_at: T, all_day: false }, [{ ...a, status: "rejected" }], new Set())?.id, "a"); // Abgelehntes nicht neu anlegen
 });

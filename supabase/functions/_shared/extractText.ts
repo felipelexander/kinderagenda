@@ -93,3 +93,38 @@ export function splitText(text: string, overlap = 400): [string, string] | null 
   const cut = nl === -1 || nl > text.length * 0.75 ? Math.floor(text.length / 2) : nl;
   return [text.slice(0, cut), text.slice(Math.max(0, cut - overlap))];
 }
+
+export type Seen = { id: string; title: string; starts_at: string; all_day: boolean; venue_name?: string | null; locality?: string | null; source_url?: string | null; status?: string; review_reason?: string | null };
+
+const FILLER = new Set(["der", "die", "das", "und", "mit", "für", "im", "in", "am", "de", "la", "le", "les", "du", "des", "et", "il", "e", "di", "camp", "kurs", "stage"]);
+const tokens = (s: string) => new Set(letters(s).split(" ").filter((w) => w && !FILLER.has(w)));
+
+/** Gleicher Titel in anderer Schreibweise: Wörter des kürzeren stecken fast ganz im längeren, Zahlen (Kurs 1 / Kurs 2) stimmen überein. */
+export function sameTitle(a: string, b: string): boolean {
+  const [x, y] = [tokens(a), tokens(b)];
+  if (!x.size || !y.size) return letters(a) === letters(b);
+  const nums = (t: Set<string>) => [...t].filter((w) => /^\d+$/.test(w)).sort().join(",");
+  if (nums(x) && nums(y) && nums(x) !== nums(y)) return false;
+  const [small, big] = x.size <= y.size ? [x, y] : [y, x];
+  const hit = [...small].filter((w) => big.has(w)).length;
+  return hit / small.size >= 0.8 && hit / big.size >= 0.5;
+}
+
+/**
+ * Bekannter Termin derselben Quelle am selben Tag? Zuerst nach Titel (Ort darf nicht widersprechen, eine der Zeiten darf fehlen), dann
+ * nach gleicher Startzeit und gleichem Ort. `touched` = Termine, die dieselbe Seite schon geliefert hat: zwei Einträge einer Seite
+ * sind zwei Angebote, auch wenn Ort und Zeit gleich sind.
+ */
+export function findSame(row: Omit<Seen, "id">, known: Seen[], touched: Set<string>): Seen | null {
+  const place = (e: { venue_name?: string | null; locality?: string | null }) => letters(e.venue_name || e.locality || "");
+  const at = (e: { starts_at: string }) => new Date(e.starts_at).getTime();
+  const places = (e: { venue_name?: string | null; locality?: string | null }) => [e.venue_name, e.locality].filter(Boolean).map((v) => letters(v!));
+  const fits = (e: Seen) => {
+    const [a, b] = [places(row), places(e)];
+    return !a.length || !b.length || a.some((v) => b.some((w) => v.includes(w) || w.includes(v)));
+  };
+  const free = known.filter((e) => !touched.has(e.id));
+  return free.find((e) => sameTitle(e.title, row.title) && fits(e) && (at(e) === at(row) || e.all_day || row.all_day))
+    ?? free.find((e) => e.status !== "rejected" && at(e) === at(row) && !!place(row) && place(e) === place(row))
+    ?? null;
+}

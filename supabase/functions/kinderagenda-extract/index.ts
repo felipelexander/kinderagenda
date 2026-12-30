@@ -2,7 +2,7 @@
 //
 // Ablauf pro Quelle (sources.kind = 'webpage', active):
 // 1. Übersichtsseite laden; Claude wählt die Links zu einzelnen Angeboten für Kinder (max. maxPages).
-//    Gibt es keine Einzelseiten, wird die Übersichtsseite selbst ausgewertet.
+//    Die Übersichtsseite selbst wird immer mit ausgewertet.
 // 2. Jede Seite laden; Claude liest Titel, Datum, Ort, Alter, Preis, schreibt eigene Texte in vier Sprachen,
 //    ordnet Themen zu und gibt einen wörtlichen Beleg (evidence) mit dem Datum aus der Seite zurück.
 // 3. Prüfung ohne Claude: Beleg steht wörtlich auf der Seite, Datum liegt in der Zukunft, Angebot für Kinder.
@@ -77,7 +77,7 @@ async function robotsAllows(url: string): Promise<boolean> {
 
 function slugify(s: string) {
   return s.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60).replace(/-+$/g, "");
+    .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60).replace(/-+$/g, "");
 }
 async function hash(s: string) {
   const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));

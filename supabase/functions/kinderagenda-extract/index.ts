@@ -16,7 +16,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 import { makeAI, BudgetExceeded, OutputTruncated } from "../_shared/ai.ts";
-import { ageRange, decodeEntities, endOrNull, evidenceOnPage, splitText } from "../_shared/extractText.ts";
+import { ageRange, dateSupport, decodeEntities, endOrNull, splitText } from "../_shared/extractText.ts";
 
 const UA = "kinderagenda.ch-bot/0.1 (+https://kinderagenda.ch)";
 const NO_EVIDENCE = "Datum nicht wörtlich auf der Seite belegt";
@@ -130,7 +130,8 @@ Rules:
 - One item per date. Skip activities without a specific date, permanent exhibitions and past dates. Use ISO dates (YYYY-MM-DD) and 24h times (HH:MM).
 - canton: two-letter Swiss canton code only if certain from the address, else null.
 - for_children: true only if the activity is meant for children or families (not adults only).
-- evidence: copy a short passage (max 200 characters) exactly as written on the page that contains this activity's date.
+- evidence: copy one continuous passage (max 200 characters) exactly as written on the page that contains this activity's start day and month,
+  with the weekday and year if they stand next to it. Never join separate passages and never add a year the page does not show there.
 - summary_*: two to three sentences in German (Swiss spelling, "ss" not "ß"), French, Italian and English, in your own words,
   no copying of distinctive phrases, no marketing tone, no exclamation marks, no year numbers, and no prices, ages or times that are not
   exactly as stated on the page (they are shown separately).
@@ -225,7 +226,8 @@ async function run(db: any, params: any) {
           if (!/^\d{4}-\d{2}-\d{2}$/.test(ev.start_date) || (ev.end_date ?? ev.start_date) < today) { r.skipped++; continue; }
           const reasons: string[] = [];
           if (!ev.for_children) reasons.push("nicht klar für Kinder");
-          if (!evidenceOnPage(ev.evidence, page.text)) reasons.push(NO_EVIDENCE);
+          const support = dateSupport(ev.evidence, ev.start_date, page.text);
+          if (support === "none") reasons.push(NO_EVIDENCE);
           const startTime = /^\d{2}:\d{2}$/.test(ev.start_time ?? "") ? ev.start_time : null;
           const endTime = /^\d{2}:\d{2}$/.test(ev.end_time ?? "") ? ev.end_time : null;
           const endDate = /^\d{4}-\d{2}-\d{2}$/.test(ev.end_date ?? "") ? ev.end_date : null;
@@ -252,7 +254,7 @@ async function run(db: any, params: any) {
             lunch_included: ev.lunch_included === "yes" ? true : ev.lunch_included === "no" ? false : null,
             extracted_at: new Date().toISOString(), updated_at: new Date().toISOString(), themes_classified_at: new Date().toISOString(),
           };
-          if (params.dryRun) { r.sample ??= []; if (r.sample.length < 3) r.sample.push({ ...row, reasons }); continue; }
+          if (params.dryRun) { r.sample ??= []; if (r.sample.length < 40) r.sample.push({ ...row, reasons, evidence: ev.evidence, support }); continue; }
           let { data: prev } = await db.from("events").select("id,status,review_reason").eq("dedupe_key", dedupe_key).maybeSingle();
           if (!prev) {
             // gleiche Quelle, gleiche Startzeit, gleicher Ort = derselbe Termin (Titel variieren zwischen Seiten)
@@ -263,8 +265,8 @@ async function run(db: any, params: any) {
           }
           if (prev) {
             const upd = { ...row }; for (const k of ["summary_de", "summary_fr", "summary_it", "summary_en", "dedupe_key", "title", "source_url"]) delete upd[k];
-            // Wartete der Termin nur wegen des Zitats und ist es jetzt belegt, geht er online. Andere Gründe und Ablehnungen bleiben.
-            if (!reasons.length && prev.status === "review" && prev.review_reason === NO_EVIDENCE) { upd.status = "published"; upd.review_reason = null; r.published++; }
+            // Wartete der Termin nur wegen des Zitats und ist das Datum samt Jahr jetzt belegt, geht er online. Andere Gründe und Ablehnungen bleiben.
+            if (!reasons.length && support === "strong" && prev.status === "review" && prev.review_reason === NO_EVIDENCE) { upd.status = "published"; upd.review_reason = null; r.published++; }
             const { error } = await db.from("events").update(upd).eq("id", prev.id);
             if (error) { failed = true; problems.push(`${row.title}: ${error.message}`); } else r.updated++;
             continue;

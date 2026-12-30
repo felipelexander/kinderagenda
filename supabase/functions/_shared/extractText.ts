@@ -30,6 +30,50 @@ export function evidenceOnPage(evidence: string | null | undefined, page: string
   return ` ${letters(page)} `.includes(` ${e} `);
 }
 
+const MONTHS: RegExp[] = [
+  /^(jan|januar|jaenner|jänner|janv|janvier|gen|gennaio|january)$/, /^(feb|februar|fev|fév|févr|fevr|février|fevrier|febbraio|february)$/,
+  /^(mär|maerz|märz|mrz|mars|mar|marzo|march)$/, /^(apr|april|avr|avril|aprile)$/, /^(mai|mag|maggio|may)$/, /^(jun|juni|juin|giu|giugno|june)$/,
+  /^(jul|juli|juil|juillet|lug|luglio|july)$/, /^(aug|august|août|aout|ago|agosto)$/, /^(sep|sept|september|septembre|set|sett|settembre)$/,
+  /^(okt|oktober|oct|octobre|ott|ottobre|october)$/, /^(nov|november|novembre)$/, /^(dez|dezember|déc|dec|décembre|decembre|dic|dicembre|december)$/,
+];
+const WEEKDAYS: RegExp[] = [ // 0 = Sonntag
+  /^(so|sonntag|dim|dimanche|dom|domenica|sun|sunday)$/, /^(mo|montag|lun|lundi|lunedì|lunedi|mon|monday)$/, /^(di|dienstag|mar|mardi|martedì|martedi|tue|tuesday)$/,
+  /^(mi|mittwoch|mer|mercredi|mercoledì|mercoledi|wed|wednesday)$/, /^(do|donnerstag|jeu|jeudi|gio|giovedì|giovedi|thu|thursday)$/,
+  /^(fr|freitag|ven|vendredi|venerdì|venerdi|fri|friday)$/, /^(sa|samstag|sam|samedi|sab|sabato|sat|saturday)$/,
+];
+
+/**
+ * Belegt das Zitat genau dieses Startdatum? Tag und Monat müssen im Zitat stehen, ein anderes Jahr darf nicht dastehen.
+ * Das Jahr gilt als belegt durch das Zitat selbst oder durch den Wochentag direkt vor dem Tag ("strong"); steht es nur sonst auf
+ * der Seite (Überschrift "Ferienkurse 2027"), ist der Beleg "weak": genug für neue Termine, nicht für die Freigabe wartender.
+ */
+export function dateSupport(evidence: string | null | undefined, startDate: string, page: string): "strong" | "weak" | "none" {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(startDate);
+  if (!m || !evidenceOnPage(evidence, page)) return "none";
+  const [year, month, day] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  // "15h30" und "1er" als Zahl plus Buchstaben lesen
+  const words = letters(evidence!).replace(/(\p{N})(?=\p{L})|(\p{L})(?=\p{N})/gu, "$1$2 ").split(" ");
+  const isDay = (w: string) => /^\d{1,2}$/.test(w) && Number(w) === day;
+  const dayAt = words.map((w, i) => (isDay(w) ? i : -1)).filter((i) => i >= 0);
+  const monthAt = words.map((w, i) => (MONTHS[month - 1].test(w) || (/^\d{1,2}$/.test(w) && Number(w) === month) ? i : -1)).filter((i) => i >= 0);
+  // Tag und Monat an verschiedenen Stellen ("3.3." braucht zwei Zahlen)
+  if (!dayAt.some((d) => monthAt.some((k) => k !== d))) return "none";
+  const years = words.filter((w) => /^20\d{2}$/.test(w)).map(Number);
+  if (years.length) return years.includes(year) ? "strong" : "none";
+  // TT.MM.JJ
+  const short = monthAt.some((k) => dayAt.includes(k - 1) && words[k + 1] === String(year).slice(2) && /^\d+$/.test(words[k]));
+  if (short) return "strong";
+  const wd = new Date(`${startDate}T12:00:00Z`).getUTCDay();
+  for (const d of dayAt) {
+    const before = words[d - 1] ?? "";
+    // "mar" ist Dienstag und März, darum alle passenden Tage prüfen
+    const named = WEEKDAYS.map((r, i) => (r.test(before) ? i : -1)).filter((i) => i >= 0);
+    if (named.length) return named.includes(wd) ? "strong" : "none";
+  }
+  const body = page.split("\n").filter((l) => !/©|copyright|&copy;/i.test(l)).join("\n");
+  return ` ${letters(body)} `.includes(` ${year} `) ? "weak" : "none";
+}
+
 /** Ende nie vor dem Anfang: die Datenbank lehnt solche Zeilen ab. Ein widersprüchliches Ende gilt als unbekannt. */
 export function endOrNull(startIso: string, endIso: string | null): string | null {
   return endIso && Date.parse(endIso) >= Date.parse(startIso) ? endIso : null;

@@ -1,7 +1,7 @@
 // node --test supabase/functions/_shared/extractText.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ageRange, decodeEntities, endOrNull, evidenceOnPage, splitText } from "./extractText.ts";
+import { ageRange, dateSupport, decodeEntities, endOrNull, evidenceOnPage, splitText } from "./extractText.ts";
 
 test("numerische und benannte Entitäten", () => {
   assert.equal(decodeEntities("15.&#8211;19.&nbsp;Februar &ccedil;a &#x2013; Fe&shy;rien"), "15.–19. Februar ça – Ferien");
@@ -36,4 +36,21 @@ test("Teilen verliert keinen Text", () => {
   const [a, b] = splitText(t)!;
   assert.ok(t.startsWith(a) && t.endsWith(b) && a.length + b.length >= t.length);
   assert.equal(splitText("kurz"), null);
+});
+test("Datum: Jahr, Wochentag und Monat", () => {
+  const d = (e: string, date: string, extra = "") => dateSupport(e, date, `${extra}\n${e}\nEnde`);
+  assert.equal(d("15.–19. Februar 2027", "2027-02-15"), "strong");
+  assert.equal(d("15.02.27 bis 19.02.27", "2027-02-15"), "strong");
+  assert.equal(d("du 15 au 19 février 2027", "2027-02-15"), "strong");
+  assert.equal(d("1er mars 2027", "2027-03-01"), "strong");
+  assert.equal(d("Mo 15. Februar, 9 Uhr", "2027-02-15"), "strong");
+  assert.equal(d("mar 16 mars", "2027-03-16"), "strong");
+  assert.equal(d("So 3.5. Frau Gerolds Garten", "2027-05-03", "Programm 2027"), "none"); // 3.5.2027 ist ein Montag
+  assert.equal(d("15.–19. Februar", "2027-02-15"), "none");
+  assert.equal(d("15.–19. Februar", "2027-02-15", "© 2027 Verein"), "none");
+  assert.equal(d("15.–19. Februar", "2027-02-15", "Ferienkurse 2027"), "weak");
+  assert.equal(d("15.–19. Februar 2026", "2027-02-15", "Ferienkurse 2027"), "none");
+  assert.equal(d("Kinder 6-12 Jahre", "2027-02-15", "2027"), "none");
+  assert.equal(d("am 3. um 10 Uhr", "2027-03-03", "2027"), "none");
+  assert.equal(d("15. März 2027", "2027-02-15"), "none");
 });

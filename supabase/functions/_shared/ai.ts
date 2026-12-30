@@ -27,6 +27,10 @@ export class BudgetExceeded extends Error {
   constructor(left: number) { super(`KI-Monatsbudget aufgebraucht (Rest ${left.toFixed(2)} USD)`); this.name = "BudgetExceeded"; }
 }
 
+export class OutputTruncated extends Error {
+  constructor() { super("KI-Antwort abgeschnitten (zu viele Termine auf einer Seite)"); this.name = "OutputTruncated"; }
+}
+
 function cost(model: string, u: any) {
   const [pin, pout] = PRICE[model] ?? PRICE["claude-opus-5-5"]; // unbekanntes Modell: vorsichtig teuer rechnen
   const input = (u?.input_tokens ?? 0) + (u?.cache_creation_input_tokens ?? 0) * 1.25 + (u?.cache_read_input_tokens ?? 0) * 0.1;
@@ -63,6 +67,7 @@ export function makeAI(db: any, fn: string) {
       cache_read_tokens: res.usage?.cache_read_input_tokens ?? 0, cost_usd: cost(used, res.usage),
     });
     if (res.stop_reason === "refusal") return null;
+    if (res.stop_reason === "max_tokens") throw new OutputTruncated();
     const text = res.content?.find((b: any) => b.type === "text")?.text;
     return text ? JSON.parse(text) as T : null;
   }

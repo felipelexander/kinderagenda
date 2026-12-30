@@ -15,9 +15,11 @@
 // Aufruf: POST mit Header x-cron-secret, Body { dryRun?, source?: "<url>", maxPages?: number, force?: boolean }
 
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
-import { makeAI, BudgetExceeded } from "../_shared/ai.ts";
+import { makeAI, BudgetExceeded, OutputTruncated } from "../_shared/ai.ts";
+import { ageRange, decodeEntities, endOrNull, evidenceOnPage, splitText } from "../_shared/extractText.ts";
 
 const UA = "kinderagenda.ch-bot/0.1 (+https://kinderagenda.ch)";
+const NO_EVIDENCE = "Datum nicht wörtlich auf der Seite belegt";
 const THEMES = ["sport", "workshop", "natur", "technik", "kochen", "musik", "theater", "museum", "ausflug", "markt", "sprachcamp"];
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b, null, 2), { status: s, headers: { "Content-Type": "application/json" } });
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -30,12 +32,25 @@ function pageText(html: string, base: string): string {
     return ` ${inner} [${url}] `;
   });
   h = h.replace(/<(br|p|div|li|h\d|tr|section|article)\b[^>]*>/gi, "\n").replace(/<[^>]+>/g, " ");
-  h = h.replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#0?39;|&rsquo;|&lsquo;/g, "'")
-    .replace(/&agrave;/g, "à").replace(/&egrave;/g, "è").replace(/&eacute;/g, "é").replace(/&ograve;/g, "ò").replace(/&ugrave;/g, "ù")
-    .replace(/&auml;/g, "ä").replace(/&ouml;/g, "ö").replace(/&uuml;/g, "ü").replace(/&hellip;/g, "…").replace(/&[a-z]+;/g, " ");
+  h = decodeEntities(h);
   return h.split("\n").map((l) => l.replace(/\s+/g, " ").trim()).filter(Boolean).join("\n").slice(0, 60000);
 }
-const norm = (s: string) => s.toLowerCase().replace(/[\s ]+/g, " ").replace(/[’‘]/g, "'").trim();
+
+// Seite laden: höchstens 25 s, bei Netzfehler, 429 oder 5xx ein zweiter Versuch nach einer Pause (Retry-After, max. 30 s).
+async function load(url: string): Promise<Response> {
+  for (let attempt = 0; ; attempt++) {
+    let wait = 8000;
+    try {
+      const res = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(25000) });
+      if (attempt > 0 || (res.status !== 429 && res.status < 500)) return res;
+      const after = Number(res.headers.get("retry-after"));
+      if (after > 30) return res; // die Seite will länger Ruhe: nächster Wochenlauf
+      if (after > 0) wait = after * 1000;
+      await res.body?.cancel();
+    } catch (e) { if (attempt > 0) throw e; }
+    await sleep(wait);
+  }
+}
 
 // sehr einfacher robots.txt-Check für "User-agent: *" und unseren Bot
 async function robotsAllows(url: string): Promise<boolean> {
@@ -147,6 +162,17 @@ async function run(db: any, params: any) {
   const remember = async (url: string, hash: string, links?: string[]) => {
     if (!params.dryRun) await db.from("page_seen").upsert({ url, hash, links: links ?? null, seen_at: new Date().toISOString() }, { onConflict: "url" });
   };
+  // Lange Terminlisten sprengen die Antwortlänge: dann die Seite in zwei Hälften lesen (höchstens zweimal geteilt).
+  const readEvents = async (url: string, text: string, today: string, depth = 0): Promise<any[]> => {
+    try {
+      const out: any = await ai.json({ tier: "write", system: EXTRACT_SYSTEM(today), user: `URL: ${url}\n\n${text}`, schema: EVENTS_SCHEMA, maxTokens: 16000 });
+      return out?.events ?? [];
+    } catch (e) {
+      const halves = e instanceof OutputTruncated && depth < 2 ? splitText(text) : null;
+      if (!halves) throw e;
+      return [...await readEvents(url, halves[0], today, depth + 1), ...await readEvents(url, halves[1], today, depth + 1)];
+    }
+  };
   const maxPages = Number(params.maxPages ?? 12);
   const today = new Date().toISOString().slice(0, 10);
   let q = db.from("sources").select("id,name,url,region,languages,trusted").eq("active", true).eq("kind", "webpage");
@@ -158,9 +184,10 @@ async function run(db: any, params: any) {
 
   for (const src of sources ?? []) {
     const r: any = { source: src.name, pages: 0, unchanged: 0, found: 0, published: 0, review: 0, skipped: 0, updated: 0 };
+    const problems: string[] = []; // einzelne Seiten oder Termine; die übrigen werden trotzdem gelesen
     try {
       if (!(await robotsAllows(src.url))) throw new Error("robots.txt verbietet den Abruf");
-      const res = await fetch(src.url, { headers: { "User-Agent": UA } });
+      const res = await load(src.url);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const overview = pageText(await res.text(), res.url);
       const overviewHash = await hash(overview);
@@ -175,37 +202,47 @@ async function run(db: any, params: any) {
       for (const u of urls) {
         if (!(await robotsAllows(u))) continue;
         await sleep(1500); // höflich zur Quelle
-        const p = await fetch(u, { headers: { "User-Agent": UA } });
-        if (p.ok) pages.push({ url: p.url, text: pageText(await p.text(), p.url) });
+        try {
+          const p = await load(u);
+          if (p.ok) pages.push({ url: p.url, text: pageText(await p.text(), p.url) });
+          else problems.push(`${u}: HTTP ${p.status}`);
+        } catch (e) { problems.push(`${u}: ${(e as Error).message}`); }
       }
       r.pages = pages.length;
 
       for (const page of pages) {
         const pageHash = await hash(page.text);
         if (!force && urls.length && (await seen(page.url))?.hash === pageHash) { r.unchanged++; continue; } // nichts Neues
-        const out: any = (await ai.json({ tier: "write", system: EXTRACT_SYSTEM(today), user: `URL: ${page.url}\n\n${page.text}`, schema: EVENTS_SCHEMA, maxTokens: 16000 })) ?? { events: [] };
-        for (const ev of out.events ?? []) {
+        let events: any[];
+        try { events = await readEvents(page.url, page.text, today); }
+        catch (e) {
+          if (e instanceof BudgetExceeded) throw e;
+          problems.push(`${page.url}: ${(e as Error).message}`); continue;
+        }
+        let failed = false;
+        for (const ev of events) {
           r.found++;
           if (!/^\d{4}-\d{2}-\d{2}$/.test(ev.start_date) || (ev.end_date ?? ev.start_date) < today) { r.skipped++; continue; }
           const reasons: string[] = [];
           if (!ev.for_children) reasons.push("nicht klar für Kinder");
-          if (!ev.evidence || !norm(page.text).includes(norm(ev.evidence))) reasons.push("Datum nicht wörtlich auf der Seite belegt");
+          if (!evidenceOnPage(ev.evidence, page.text)) reasons.push(NO_EVIDENCE);
           const startTime = /^\d{2}:\d{2}$/.test(ev.start_time ?? "") ? ev.start_time : null;
           const endTime = /^\d{2}:\d{2}$/.test(ev.end_time ?? "") ? ev.end_time : null;
           const endDate = /^\d{4}-\d{2}-\d{2}$/.test(ev.end_date ?? "") ? ev.end_date : null;
           // gleicher Termin kann auf mehreren Seiten derselben Quelle stehen → Schlüssel aus Quelle, Titel, Start
           const dedupe_key = `web:${src.id}:${slugify(String(ev.title))}#${ev.start_date}T${startTime ?? "00:00"}`;
-          const ageOk = (n: any) => Number.isInteger(n) && n >= 0 && n <= 18;
+          const age = ageRange(ev.age_min, ev.age_max);
+          const startsAt = zurichIso(ev.start_date, startTime ?? "00:00");
           const row: Record<string, unknown> = {
             dedupe_key, source_id: src.id, source_url: page.url,
             registration_url: ev.registration_url?.startsWith("http") && page.text.includes(ev.registration_url) ? ev.registration_url : page.url, // nur Links, die auf der Seite stehen
             title: String(ev.title).trim(), lang: (src.languages?.[0] ?? "de"),
-            starts_at: zurichIso(ev.start_date, startTime ?? "00:00"),
-            ends_at: endDate || endTime ? zurichIso(endDate ?? ev.start_date, endTime ?? "23:59") : null,
+            starts_at: startsAt,
+            ends_at: endOrNull(startsAt, endDate || endTime ? zurichIso(endDate ?? ev.start_date, endTime ?? "23:59") : null),
             all_day: !startTime,
             venue_name: ev.venue, address: ev.address, zip: ev.zip, locality: ev.locality,
             canton: /^[A-Z]{2}$/.test(ev.canton ?? "") ? ev.canton : (/^[A-Z]{2}$/.test(src.region ?? "") ? src.region : null),
-            age_min: ageOk(ev.age_min) ? ev.age_min : null, age_max: ageOk(ev.age_max) ? ev.age_max : null,
+            age_min: age.min, age_max: age.max,
             price_chf: typeof ev.price_chf === "number" && ev.price_chf >= 0 ? ev.price_chf : null, price_note: ev.price_note,
             organizer_name: ev.organizer, summary_de: ev.summary_de, summary_fr: ev.summary_fr, summary_it: ev.summary_it, summary_en: ev.summary_en,
             camp_kind: ["day", "overnight", "family"].includes(ev.camp_kind) ? ev.camp_kind : null,
@@ -216,30 +253,34 @@ async function run(db: any, params: any) {
             extracted_at: new Date().toISOString(), updated_at: new Date().toISOString(), themes_classified_at: new Date().toISOString(),
           };
           if (params.dryRun) { r.sample ??= []; if (r.sample.length < 3) r.sample.push({ ...row, reasons }); continue; }
-          let { data: prev } = await db.from("events").select("id").eq("dedupe_key", dedupe_key).maybeSingle();
+          let { data: prev } = await db.from("events").select("id,status,review_reason").eq("dedupe_key", dedupe_key).maybeSingle();
           if (!prev) {
             // gleiche Quelle, gleiche Startzeit, gleicher Ort = derselbe Termin (Titel variieren zwischen Seiten)
             const place = String(ev.venue ?? ev.locality ?? "").toLowerCase();
-            const { data: same } = await db.from("events").select("id,venue_name,locality")
+            const { data: same } = await db.from("events").select("id,status,review_reason,venue_name,locality")
               .eq("source_id", src.id).eq("starts_at", row.starts_at).neq("status", "rejected");
             prev = (same ?? []).find((x: any) => String(x.venue_name ?? x.locality ?? "").toLowerCase() === place) ?? null;
           }
           if (prev) {
             const upd = { ...row }; for (const k of ["summary_de", "summary_fr", "summary_it", "summary_en", "dedupe_key", "title", "source_url"]) delete upd[k];
-            await db.from("events").update(upd).eq("id", prev.id); r.updated++; continue;
+            // Wartete der Termin nur wegen des Zitats und ist es jetzt belegt, geht er online. Andere Gründe und Ablehnungen bleiben.
+            if (!reasons.length && prev.status === "review" && prev.review_reason === NO_EVIDENCE) { upd.status = "published"; upd.review_reason = null; r.published++; }
+            const { error } = await db.from("events").update(upd).eq("id", prev.id);
+            if (error) { failed = true; problems.push(`${row.title}: ${error.message}`); } else r.updated++;
+            continue;
           }
           const id = crypto.randomUUID();
           const status = reasons.length ? "review" : "published";
           const { error } = await db.from("events").insert({ ...row, id, status, review_reason: reasons.join("; ") || null,
             slug: `${slugify(row.title as string)}-${ev.start_date}-${await shortHash(dedupe_key)}` });
-          if (error) throw new Error(error.message);
+          if (error) { failed = true; problems.push(`${row.title}: ${error.message}`); continue; }
           const links = (ev.themes ?? []).map((k: string) => catId.get(k)).filter(Boolean).map((cid: string) => ({ event_id: id, category_id: cid }));
           if (links.length) await db.from("event_categories").upsert(links, { onConflict: "event_id,category_id", ignoreDuplicates: true });
           status === "published" ? r.published++ : r.review++;
         }
-        if (urls.length) await remember(page.url, pageHash);
+        if (urls.length && !failed) await remember(page.url, pageHash);
       }
-      if (!params.dryRun) await db.from("sources").update({ last_fetched_at: new Date().toISOString(), last_event_count: r.found, last_error: null, robots_checked_at: new Date().toISOString() }).eq("id", src.id);
+      if (!params.dryRun) await db.from("sources").update({ last_fetched_at: new Date().toISOString(), last_event_count: r.found, last_error: problems.length ? problems.join(" | ").slice(0, 500) : null, robots_checked_at: new Date().toISOString() }).eq("id", src.id);
     } catch (e) {
       r.error = String((e as Error).message ?? e);
       if (e instanceof BudgetExceeded) { report.push(r); break; }

@@ -59,7 +59,7 @@ const action=provider==="frilingue"?tr(lang,"Woche anfragen","Demander une semai
   {(summary(c, lang) || c.dates) && <p class="intro">{summary(c, lang)}</p>}
   {(facts.length > 0 || c.dates) && <ul class="facts">{facts.map((f) => <li>{f}</li>)}</ul>}
   {full&&provider&&!choose&&<p><a class="btn" href={target(c,"details_top")} rel="nofollow noopener" target="_blank">{action} · {brandName(provider)} ↗</a></p>}
-  {full&&provider&&<DayProgramme camp={c} {lang} tech={provider==="futurekids"}/>}
+  {full&&provider&&!/^https:\/\/(?:www\.)?frilingue\.ch\//.test(c.source_url||"")&&<DayProgramme camp={c} {lang} tech={provider==="futurekids"}/>}
   <details id={"dates-"+c.slug} open={full}>
     <summary hidden={full}>
       <span class="more">{otherDates.length ? (lang==="en" ? `View all ${otherDates.length+1} options` : lang==="it" ? `Vedi tutte le ${otherDates.length+1} opzioni` : lang==="fr" ? `Voir les ${otherDates.length+1} options` : `Alle ${otherDates.length+1} Varianten ansehen`) : (tr(lang,"Details anzeigen", "Voir les détails", "Show details", "Mostra dettagli"))}</span>

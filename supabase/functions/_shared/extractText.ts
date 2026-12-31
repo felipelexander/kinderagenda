@@ -140,10 +140,18 @@ const TOWNS: Record<string, string> = {
   zurich: "Zürich", zuerich: "Zürich", zurigo: "Zürich", geneva: "Genève", genf: "Genève", geneve: "Genève", ginevra: "Genève",
   berne: "Bern", berna: "Bern", bâle: "Basel", bale: "Basel", basle: "Basel", basilea: "Basel",
   lucerne: "Luzern", lucerna: "Luzern", zoug: "Zug", zugo: "Zug",
+  "st.gallen": "St. Gallen", "st gallen": "St. Gallen", "sankt gallen": "St. Gallen", yverdon: "Yverdon-les-Bains",
 };
 
 /** Ein Ort, eine Schreibweise. «Zurich» neben «Zürich» ergibt zwei Ortsseiten mit derselben Adresse und bricht den Build von daycamp.ch ab. */
 export function townName(town: string | null | undefined): string | null {
   const name = town?.trim();
   return name ? TOWNS[name.toLowerCase()] ?? name : null;
+}
+
+const KEEP = ["venue_name", "address", "zip", "locality", "canton", "camp_kind", "day_start", "day_end"];
+
+/** Beim Aktualisieren: Ort, Camp-Art und Tageszeiten nie mit «unbekannt» überschreiben. Sie sind oft von Hand ergänzt. */
+export function keepKnown<T extends Record<string, unknown>>(update: T): Partial<T> {
+  return Object.fromEntries(Object.entries(update).filter(([k, v]) => v != null || !KEEP.includes(k))) as Partial<T>;
 }

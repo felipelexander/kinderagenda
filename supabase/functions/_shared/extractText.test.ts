@@ -1,7 +1,7 @@
 // node --test supabase/functions/_shared/extractText.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ageRange, cantonOrNull, dateSupport, decodeEntities, endOrNull, evidenceOnPage, findSame, sameTitle, splitText, townName } from "./extractText.ts";
+import { ageRange, cantonOrNull, dateSupport, decodeEntities, endOrNull, evidenceOnPage, findSame, keepKnown, sameTitle, splitText, townName } from "./extractText.ts";
 
 test("numerische und benannte Entitäten", () => {
   assert.equal(decodeEntities("15.&#8211;19.&nbsp;Februar &ccedil;a &#x2013; Fe&shy;rien"), "15.–19. Februar ça – Ferien");
@@ -84,4 +84,10 @@ test("Orte haben nur eine Schreibweise", () => {
   assert.equal(townName("Zürich"), "Zürich");
   assert.equal(townName("Bernex"), "Bernex");
   assert.equal(townName(""), null);
+});
+test("Aktualisieren: Unbekanntes überschreibt Ort und Camp-Art nicht", () => {
+  assert.deepEqual(keepKnown({ locality: null, camp_kind: null, day_start: "09:00", price_chf: null }), { day_start: "09:00", price_chf: null });
+  assert.deepEqual(keepKnown({ locality: "Sion" }), { locality: "Sion" });
+  assert.equal(townName("St.Gallen"), "St. Gallen");
+  assert.equal(townName("Yverdon"), "Yverdon-les-Bains");
 });

@@ -1,7 +1,7 @@
 // node --test supabase/functions/_shared/extractText.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ageRange, dateSupport, decodeEntities, endOrNull, evidenceOnPage, findSame, sameTitle, splitText } from "./extractText.ts";
+import { ageRange, cantonOrNull, dateSupport, decodeEntities, endOrNull, evidenceOnPage, findSame, sameTitle, splitText, townName } from "./extractText.ts";
 
 test("numerische und benannte Entitäten", () => {
   assert.equal(decodeEntities("15.&#8211;19.&nbsp;Februar &ccedil;a &#x2013; Fe&shy;rien"), "15.–19. Februar ça – Ferien");
@@ -70,4 +70,18 @@ test("bekannter Termin wird erkannt, verschiedene Camps bleiben getrennt", () =>
   assert.equal(findSame({ title: "Fussballcamp 2027", starts_at: DAY, all_day: true, locality: "Zug" }, [a], new Set())?.id, "a");
   assert.equal(findSame({ title: "Fussballcamp", starts_at: DAY, all_day: true, locality: "Bern" }, [a], new Set()), null);
   assert.equal(findSame({ title: "Fussballcamp", starts_at: T, all_day: false }, [{ ...a, status: "rejected" }], new Set())?.id, "a"); // Abgelehntes nicht neu anlegen
+});
+
+test("CH ist kein Kanton", () => {
+  assert.equal(cantonOrNull("CH", "CH"), null);
+  assert.equal(cantonOrNull("CH", "ZH"), "ZH");
+  assert.equal(cantonOrNull("BE", "ZH"), "BE");
+});
+
+test("Orte haben nur eine Schreibweise", () => {
+  assert.equal(townName("Zurich"), "Zürich");
+  assert.equal(townName(" Geneva "), "Genève");
+  assert.equal(townName("Zürich"), "Zürich");
+  assert.equal(townName("Bernex"), "Bernex");
+  assert.equal(townName(""), null);
 });

@@ -16,7 +16,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 import { makeAI, BudgetExceeded, OutputTruncated } from "../_shared/ai.ts";
-import { ageRange, cantonOrNull, dateSupport, decodeEntities, endOrNull, findSame, splitText } from "../_shared/extractText.ts";
+import { ageRange, cantonOrNull, dateSupport, decodeEntities, endOrNull, findSame, splitText, townName } from "../_shared/extractText.ts";
 
 const UA = "kinderagenda.ch-bot/0.1 (+https://kinderagenda.ch)";
 const NO_EVIDENCE = "Datum nicht wörtlich auf der Seite belegt";
@@ -245,7 +245,7 @@ async function run(db: any, params: any) {
             starts_at: startsAt,
             ends_at: endOrNull(startsAt, endDate || endTime ? zurichIso(endDate ?? ev.start_date, endTime ?? "23:59") : null),
             all_day: !startTime,
-            venue_name: ev.venue, address: ev.address, zip: ev.zip, locality: ev.locality,
+            venue_name: ev.venue, address: ev.address, zip: ev.zip, locality: townName(ev.locality),
             canton: cantonOrNull(ev.canton, src.region),
             age_min: age.min, age_max: age.max,
             price_chf: typeof ev.price_chf === "number" && ev.price_chf >= 0 ? ev.price_chf : null, price_note: ev.price_note,

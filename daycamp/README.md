@@ -40,6 +40,13 @@ Fehlen die Spalten noch, baut die Seite ohne sie.
 3. Domain daycamp.ch verbinden.
 4. Search Console: URL-Präfix-Property mit HTML-Tag, Sitemap `https://daycamp.ch/sitemap.xml`.
 
+## Neue Anbieter vom 31.12.2026
+
+- 43 Anbieter aus der Websuche wurden mit `dryRun` geprüft; 38 liefern Termine und sind als `kinderagenda.sources` (`webpage`) aktiv. Ohne Termine und abgeschaltet: SC Aadorf, OFV (HTTP 403), TANZ-FABRIK, ADAC, Grimper.ch.
+- Skischule Elm: fünf Sportferienwochen 2027 mit Bus sind einzeln geprüft und von Hand erfasst (`kind = 'manual'`, kein Import). Campstandort ist Elm; die Busregion steht nur im Titel und Text.
+- Die Lanz Tennis Academy nennt auf der Campseite keinen Ort, ihre Termine warten in der Prüfliste.
+- Neue Termine erscheinen erst mit dem nächsten Build. Der tägliche Neubau (`rebuild.yml`) betrifft nur familymap.ch; daycamp.ch baut bei jedem Push auf `main`.
+
 ## Terminimport von MS Sports
 
 Der allgemeine Familymap-Import bleibt aktiv. Zusätzlich liest Supabase die beiden englischen Terminlisten für [Polysport](https://www.mssports.ch/en/polysport-camps/dates) und [Fussball](https://www.mssports.ch/en/football-camps/dates) direkt aus. Die SQL-Migration `20261220195156_kinderagenda_daycamp_sync` ist im gemeinsamen Projekt bereits angewendet.

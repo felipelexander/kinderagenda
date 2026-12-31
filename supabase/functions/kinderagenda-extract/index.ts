@@ -16,7 +16,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 import { makeAI, BudgetExceeded, OutputTruncated } from "../_shared/ai.ts";
-import { ageRange, cantonOrNull, dateSupport, decodeEntities, endOrNull, findSame, splitText, townName } from "../_shared/extractText.ts";
+import { ageRange, cantonOrNull, dateSupport, decodeEntities, endOrNull, findSame, keepKnown, splitText, townName } from "../_shared/extractText.ts";
 
 const UA = "kinderagenda.ch-bot/0.1 (+https://kinderagenda.ch)";
 const NO_EVIDENCE = "Datum nicht wörtlich auf der Seite belegt";
@@ -268,7 +268,7 @@ async function run(db: any, params: any) {
           // Die Übersicht weiss weniger als die Detailseite, und ein Termin ohne Uhrzeit weniger als einer mit: nichts überschreiben.
           if (prev && prev.source_url !== page.url && (page.overview || (row.all_day && !prev.all_day))) { r.skipped++; continue; }
           if (prev) {
-            const upd = { ...row }; for (const k of ["summary_de", "summary_fr", "summary_it", "summary_en", "dedupe_key", "title", "source_url"]) delete upd[k];
+            const upd: Record<string, unknown> = keepKnown(row); for (const k of ["summary_de", "summary_fr", "summary_it", "summary_en", "dedupe_key", "title", "source_url"]) delete upd[k];
             // Wartete der Termin nur wegen des Zitats und ist das Datum samt Jahr jetzt belegt, geht er online. Andere Gründe und Ablehnungen bleiben.
             if (!reasons.length && support === "strong" && prev.status === "review" && prev.review_reason === NO_EVIDENCE) { upd.status = "published"; upd.review_reason = null; r.published++; }
             const { error } = await db.from("events").update(upd).eq("id", prev.id);

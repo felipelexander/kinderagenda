@@ -128,3 +128,10 @@ export function findSame(row: Omit<Seen, "id">, known: Seen[], touched: Set<stri
     ?? free.find((e) => e.status !== "rejected" && at(e) === at(row) && !!place(row) && place(e) === place(row))
     ?? null;
 }
+
+const CANTONS = new Set("AG AI AR BE BL BS FR GE GL GR JU LU NE NW OW SG SH SO SZ TG TI UR VD VS ZG ZH".split(" "));
+
+/** Erster gültiger Kanton. "CH" (Quelle für die ganze Schweiz) ist keiner: sonst fehlt der Termin auf allen Kantonsseiten. */
+export function cantonOrNull(...values: (string | null | undefined)[]): string | null {
+  return values.find((v) => CANTONS.has(v ?? "")) ?? null;
+}

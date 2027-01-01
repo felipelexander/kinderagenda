@@ -6,6 +6,7 @@ import Motif from "./Motif.astro";
 import type { Lang, Place, EventItem } from "../lib/types";
 import { LANGS } from "../lib/types";
 import NearStay from "./NearStay.astro";
+import OrganizerCta from "./OrganizerCta.astro";
 import { eventIndexable } from "../lib/indexing";
 import AttractionCard from "./AttractionCard.astro";
 import { loadAttractions, attractionHasLang, distKm } from "../lib/attractions";
@@ -128,6 +129,8 @@ const desc = (text ?? `${e.title} – ${formatDate(lang, e.starts_at, false)}${e
     {e.canton && e.locality && localitiesWithPage(events, e.canton, lang).includes(e.locality)
       ? <p><a href={localityPath(lang, e.canton, e.locality)}>{T.allIn} {e.locality}</a></p>
       : e.canton && <p><a href={cantonPath(lang, e.canton)}>{T.allIn} {cantonName(lang, e.canton)}</a></p>}
+
+    <OrganizerCta lang={lang} kind="event" />
 
     {related.length + relatedFill.length > 0 && (
       <section class="related">

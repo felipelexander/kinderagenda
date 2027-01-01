@@ -16,6 +16,7 @@ import { t, cantonName, hasLang } from "../lib/i18n";
 import { loadData } from "../lib/data";
 import { loadHikes, hikeHasLang } from "../lib/hikes";
 import NearStay from "./NearStay.astro";
+import OrganizerCta from "./OrganizerCta.astro";
 import { loadAttractions, AT, attractionsPath, attractionPath, attractionSummary, attractionHasLang, attractionHighlights, kindName, KIND_MOTIF, commonsThumb, distKm, PHOTO } from "../lib/attractions";
 interface Props { lang: Lang; a: Attraction }
 const { lang, a } = Astro.props;
@@ -88,6 +89,7 @@ const myStories = (await loadStories()).filter((s) => s.attraction_id === a.id &
     {linked.length > 0 && <section class="rel"><h2>{T.events}</h2><div class="grid">{linked.map((e) => <EventCard lang={lang} e={e} categories={categories} />)}</div></section>}
     {hikes.length > 0 && <section class="rel"><h2>{T.hikes}</h2><div class="grid">{hikes.map((h) => <HikeCard lang={lang} h={h} />)}</div></section>}
     <NearStay lang={lang} lat={a.lat} lon={a.lon} canton={a.canton} />
+    <OrganizerCta lang={lang} kind="attraction" />
     {others.length > 0 && <section class="rel"><h2>{T.more}</h2><div class="grid">{others.map((x) => <AttractionCard lang={lang} a={x} />)}</div></section>}
   </div>
   <style>

@@ -1,0 +1,44 @@
+---
+// Kasten „Angebot eintragen“ auf Event- und Ausflugsseiten (1.1.2027, Philipp):
+// Veranstalter, die ihr Angebot selbst eintragen, sollen den Weg dorthin auf jeder Detailseite sehen, nicht nur im Kopf.
+import type { Lang } from "../lib/types";
+import { t } from "../lib/i18n";
+interface Props { lang: Lang; kind: "event" | "attraction" }
+const { lang, kind } = Astro.props;
+const T = t[lang];
+const TX: Record<Lang, { event: [string, string]; attraction: [string, string] }> = {
+  de: {
+    event: ["Sie organisieren etwas für Kinder?", "Tragen Sie Ihren Anlass, Kurs oder Ihr Lager kostenlos ein. Wir prüfen jeden Eintrag und schreiben den Text in vier Sprachen."],
+    attraction: ["Sie betreiben ein Ausflugsziel oder machen Angebote für Familien?", "Tragen Sie Führungen, Workshops, Ferienangebote oder Anlässe kostenlos ein. Wir prüfen jeden Eintrag und schreiben den Text in vier Sprachen."],
+  },
+  fr: {
+    event: ["Vous organisez quelque chose pour les enfants ?", "Inscrivez gratuitement votre événement, cours ou camp. Nous vérifions chaque proposition et rédigeons le texte en quatre langues."],
+    attraction: ["Vous gérez un lieu d'excursion ou proposez des activités pour les familles ?", "Inscrivez gratuitement visites guidées, ateliers, offres de vacances ou événements. Nous vérifions chaque proposition et rédigeons le texte en quatre langues."],
+  },
+  it: {
+    event: ["Organizzate qualcosa per bambini?", "Inserite gratuitamente il vostro evento, corso o campo. Controlliamo ogni proposta e scriviamo il testo in quattro lingue."],
+    attraction: ["Gestite una meta di gita o proponete attività per famiglie?", "Inserite gratuitamente visite guidate, laboratori, offerte per le vacanze o eventi. Controlliamo ogni proposta e scriviamo il testo in quattro lingue."],
+  },
+  en: {
+    event: ["Organising something for children?", "Add your event, course or camp for free. We check every entry and write the text in four languages."],
+    attraction: ["Running an attraction or offering activities for families?", "Add guided tours, workshops, holiday offers or events for free. We check every entry and write the text in four languages."],
+  },
+};
+const [title, lead] = TX[lang][kind];
+---
+<aside class="org-cta">
+  <div>
+    <h2>{title}</h2>
+    <p>{lead}</p>
+  </div>
+  <a class="btn primary" href={T.submitPath}>+ {T.submitCta}</a>
+</aside>
+<style>
+  .org-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px;
+    background: var(--paper); border: 2px dashed var(--line); border-radius: 18px; padding: clamp(16px, 4vw, 24px); }
+  .org-cta div { display: grid; gap: 6px; max-width: 62ch; }
+  .org-cta h2 { margin: 0; font-size: 1.2rem; font-weight: 800; }
+  .org-cta p { margin: 0; }
+  .org-cta .btn { display: inline-flex; align-items: center; gap: 6px; padding: 12px 18px; border-radius: 999px; font-weight: 700;
+    text-decoration: none; background: var(--pine); border: 1px solid var(--pine); color: var(--card); white-space: nowrap; }
+</style>

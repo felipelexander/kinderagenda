@@ -11,17 +11,21 @@ Reihenfolge:
 Pro Empfänger den Link auf **seine eigene** FamilyMap-Seite einsetzen
 (Ausflugsziel- oder Terminseite), nicht nur auf die Startseite.
 
-## Wo die Liste steht: Studio → People (Marke FamilyMap)
+## Versand: über Resend von familymap.ch (seit 1.1.2027)
 
-Alle Veranstalter stehen im Hub unter **Studio → People**, gefiltert auf die Marke **FamilyMap**
-(`social_studio_contacts`, Kategorie `tourism_partner`, Kanal `email`, Konto `linkedin:philipp`, also nur für
-Philipp sichtbar). Es gibt keine eigene FamilyMap-Liste. Die Mails selbst liegen als Entwürfe in Gmail, die
-Entwurf-Id steht in den Notizen des Kontakts. Gesendet wird von Hand.
+Philipp, 1.1.2027: nicht mehr aus Gmail, sondern über Resend. Absender «Philipp von FamilyMap <noreply@familymap.ch>»,
+Antworten gehen an `app_settings` `familymap_outreach_reply_to` (Philipps Postfach).
 
-Nach dem Senden: im Verlauf «message» eintragen und den Status auf «contacted» setzen; antwortet jemand, «interested»,
-hat jemand das Badge eingebaut, «joined». Neue Veranstalter legt man dort an (Marke FamilyMap), nicht hier.
+- Warteschlange `kinderagenda.outreach`: eine Zeile pro Ausflugsziel mit Adresse, Fundstelle (`email_source`, nur die
+  eigene Website des Anbieters) und Sprache. Status `draft` → `approved` (Philipp gibt frei) → `sent` / `failed` / `skipped`.
+- Funktion `kinderagenda-outreach`: `preview` (nichts senden), `test` (an die Antwortadresse), `send` (nur `approved`,
+  höchstens 20 in 24 Stunden). Der Text steht in der Funktion in vier Sprachen, inklusive Hinweis auf /eintragen.
+- Nach dem Senden trägt die Funktion den Kontakt in **Studio → People** ein (Marke FamilyMap, Status «contacted»,
+  Verlauf «message»). Antwortet jemand, dort «interested», hat jemand das Badge eingebaut, «joined».
+- Niemand wird zweimal angeschrieben: `attraction_slug` ist eindeutig.
+
 Erste Welle (16.12.2026): 14 Ausflugsziele, Migration `20261216140000_familymap_outreach_people.sql` im Repo
-accommodations-hub. Die E-Mail-Adressen fehlen noch.
+accommodations-hub; 12 davon haben eine Adresse und stehen in der Warteschlange.
 
 ## Badge
 

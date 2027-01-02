@@ -1,0 +1,57 @@
+---
+// Seite „Familienpass“: Pässe und Karten, mit denen Familien in der Schweiz günstiger wegkommen (2.1.2027).
+// Inhalt und Quellen in src/lib/familypass.ts.
+import Base from "../layouts/Base.astro";
+import Faq from "./Faq.astro";
+import type { Lang } from "../lib/types";
+import { LANGS } from "../lib/types";
+import { t } from "../lib/i18n";
+import { FP, familyPassPath } from "../lib/familypass";
+import { faqLd } from "../lib/faq";
+import { themePath } from "../lib/themes";
+import { specialPath } from "../lib/special";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const T = FP[lang], G = t[lang];
+const alternates = Object.fromEntries(LANGS.map((l) => [l, familyPassPath(l)]));
+const url = new URL(familyPassPath(lang), Astro.site).href;
+const ld = [{ "@context": "https://schema.org", "@type": "Article", headline: T.h1, description: T.desc, url, dateModified: "2027-01-02", inLanguage: lang }, faqLd(T.faq)].filter(Boolean);
+---
+<Base lang={lang} title={`${T.title} – ${G.siteName}`} description={T.desc} alternates={alternates} jsonLd={ld}>
+  <div class="wrap fp">
+    <header>
+      <h1>{T.h1}</h1>
+      {T.intro.map((p) => <p class="lead">{p}</p>)}
+    </header>
+    <div class="cards">
+      {T.items.map((x) => (
+        <section class="card" id={x.id}>
+          <h2>{x.name}</h2>
+          <p class="where">{x.where}</p>
+          <ul>{x.facts.map((f) => <li>{f}</li>)}</ul>
+          <a class="btn" href={x.url} rel="nofollow noopener" target="_blank">{T.more}: {x.source} ↗</a>
+        </section>
+      ))}
+    </div>
+    <p class="muted small">{T.checked}</p>
+    <section class="also">
+      <h2>{T.alsoH}</h2>
+      <p><a href={themePath(lang, "free")}>{T.also.free} →</a> · <a href={themePath(lang, "museum")}>{T.also.museums} →</a> · <a href={specialPath(lang, "camps")}>{T.also.camps} →</a></p>
+    </section>
+    <Faq lang={lang} items={T.faq} />
+  </div>
+  <style>
+    .fp { display: grid; gap: 24px; padding-block: 24px 0; }
+    .fp header { display: grid; gap: 10px; }
+    .fp h1 { font-size: clamp(1.7rem, 5vw, 2.6rem); font-weight: 800; }
+    .lead { margin: 0; max-width: 68ch; font-size: 1.08rem; }
+    .cards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); }
+    .card { background: var(--card); border-radius: 18px; box-shadow: var(--shadow); padding: clamp(16px, 4vw, 24px); display: grid; gap: 8px; align-content: start; }
+    .card h2 { font-size: 1.25rem; font-weight: 800; margin: 0; }
+    .where { margin: 0; color: var(--muted); font-weight: 600; font-size: .92rem; }
+    .card ul { margin: 4px 0; padding-left: 20px; display: grid; gap: 4px; }
+    .btn { justify-self: start; display: inline-flex; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--line); font-weight: 700; text-decoration: none; color: var(--ink); }
+    .small { font-size: .88rem; margin: 0; }
+    .also h2 { font-size: 1.3rem; font-weight: 800; }
+  </style>
+</Base>

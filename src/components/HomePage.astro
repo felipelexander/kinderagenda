@@ -64,6 +64,7 @@ const PH = {
 }[lang];
 import { MT, mapPath } from "../lib/map";
 import { THT, themePath } from "../lib/themes";
+import { FP_NAV, familyPassPath } from "../lib/familypass";
 const month = new Date().getMonth(); // Weihnachten nur Nov./Dez. hervorheben
 // Drei Bereiche statt einer langen Liste (Philipp, 11.12.2026): Heute & Wochenende · Ferien · Anlässe
 const osm = await loadOsm();
@@ -142,6 +143,7 @@ const siteLd = {
       <a href={specialPath(lang, "teens")}>{SPT.teens[lang].nav}</a>
       <a href={themePath(lang, "rain")}>☂ {THT.rain[lang].nav}</a>
       <a href={themePath(lang, "free")}>{THT.free[lang].nav}</a>
+      <a href={familyPassPath(lang)}>{FP_NAV[lang]}</a>
     </nav>
   </section>
 

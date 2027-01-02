@@ -10,6 +10,7 @@ import { THEMES, themeItems, themePath } from "../lib/themes";
 import { loadHikes, hikeHasLang, hikesPath, hikesLocalityPath, hikePath } from "../lib/hikes";
 import { STAY_REGIONS, stayRegionPath, inRegion } from "../lib/stays";
 import { loadOsm, OUT_KINDS, TEEN_KINDS, outPath, type OutKey } from "../lib/outdoor";
+import { familyPassPath } from "../lib/familypass";
 import { SPECIALS, specialPath, isCamp, isTeenEvent, isTeenAttraction, hasBirthday } from "../lib/special";
 import { ALL_CANTONS } from "../lib/i18n";
 
@@ -69,6 +70,7 @@ export const GET: APIRoute = async ({ site }) => {
     });
     if (ok.length) groups.push(Object.fromEntries(ok.map((l) => [l, specialPath(l, k)])));
   }
+  groups.push(Object.fromEntries(LANGS.map((l) => [l, familyPassPath(l)])));
   // Regionsseiten um unsere Häuser: nur mit mindestens 3 Einträgen (sonst noindex)
   for (const r of STAY_REGIONS) {
     const ok = LANGS.filter((l) => attrs.filter((a) => attractionHasLang(a, l) && inRegion(r, a)).length + hikes.filter((h) => hikeHasLang(h, l) && inRegion(r, h)).length >= 3);
